@@ -6,8 +6,8 @@ public class HUDSettings : MonoBehaviour
      [SerializeField] private Toggle _hudToggle;
      [SerializeField] private Toggle _crossHairToggle;
 
-    // [SerializeField] private GameObject hudObject;
-    // [SerializeField] private GameObject crossHairObject;
+    // [SerializeField] private GameObject _hudObject;
+    // [SerializeField] private GameObject _crossHairObject;
      
      private const string HUDKey = "HUD";
      private const string CrossHair = "Crosshair";
@@ -19,16 +19,16 @@ public class HUDSettings : MonoBehaviour
 
      public void SetHUD(bool enabled)
      {
-          // hudObject.SetActive(enabled);
+          // _hudObject.SetActive(enabled);
           PlayerPrefs.SetInt(HUDKey, enabled ? 1 : 0);
           Debug.Log("HUD: " + enabled);
      }
 
      public void SetCrossHair(bool enabled)
      {
-         //crosshairObject.SetActive(enabled);
+         //_crosshairObject.SetActive(enabled);
          PlayerPrefs.SetInt(CrossHair, enabled ? 1 : 0);
-         Debug.Log( "Crosshair" + enabled);
+         Debug.Log( "Crosshair: " + enabled);
      }
 
      private void LoadSettings()
