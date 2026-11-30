@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class Node : MonoBehaviour
 {
-    [SerializeField] public GameObject[] connectedPaths;
+    [SerializeField] public Node[] connectedPaths;
     [SerializeField] private bool isBodyNode;
-    
-    
 }

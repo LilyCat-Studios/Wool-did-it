@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -19,25 +21,56 @@ public class GenerationManager : MonoBehaviour
 
         _bodyLocation = _nodes[Random.Range(0, _nodes.Length)];
 
-        Debug.Log(_bodyLocation.name);
+        Debug.Log("Bodylocation: " + _bodyLocation.name);
 
         if ( /* Random.Range(0, 1) == 0 */ true)
         {
-            GeneratePathFromMiddle(_bodyLocation);
+            GeneratePathFromStart(_bodyLocation);
         }
         else
         {
-            GeneratePathFromStart(_bodyLocation);
+            GeneratePathFromMiddle(_bodyLocation);
         }
     }
 
     private void GeneratePathFromStart(Node startLocation)
     {
-        Debug.Log(startLocation.connectedPaths.Length);
+        FindValidPaths(startLocation);
     }
 
     private void GeneratePathFromMiddle(Node startLocation)
     {
         Debug.Log(startLocation.connectedPaths.Length);
+    }
+
+    private void FindValidPaths(Node startLocation)
+    {
+        Queue<(Node, int)> queue = new Queue<(Node, int)>();
+        List<Node> exploredNodes = new List<Node>();
+        List<Node> reachableNodes = new List<Node>();
+
+        queue.Enqueue((startLocation, 0));
+        exploredNodes.Add(startLocation);
+
+        while (queue.Count > 0)
+        {
+            (Node currentNode, int steps) = queue.Dequeue();
+            reachableNodes.Add(currentNode);
+
+            if (steps <= maxPathLength)
+            {
+                foreach (Node node in currentNode.connectedPaths)
+                {
+                    if (exploredNodes.Contains(node)) continue;
+                    queue.Enqueue((node, steps + 1));
+                }
+            }
+        }
+
+        foreach (Node n in reachableNodes)
+        {
+            n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
+            Debug.Log(n.name);
+        }
     }
 }

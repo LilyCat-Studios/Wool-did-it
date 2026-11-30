@@ -121,7 +121,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 176610867387144086}
-  - component: {fileID: 3708243623985797887}
+  - component: {fileID: 2238250348259330479}
   m_Layer: 0
   m_Name: Node
   m_TagString: Node
@@ -145,7 +145,7 @@ Transform:
   - {fileID: 3077796611060447838}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3708243623985797887
+--- !u!114 &2238250348259330479
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -157,5 +157,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23cc9f4957f766748a33a04cb490f485, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::Node
-  connectedNodes: []
+  connectedPaths: []
   isBodyNode: 0
