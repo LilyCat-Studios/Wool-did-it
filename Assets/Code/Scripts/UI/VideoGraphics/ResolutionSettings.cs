@@ -4,13 +4,13 @@ using TMPro;
 
 public class ResolutionSettings : MonoBehaviour
 {
-    [SerializeField] private TMP_Dropdown resolutionDropdown;
+    [SerializeField] private TMP_Dropdown _resolutionDropdown;
 
-    private readonly List<Resolution> availableResolutions = new List<Resolution>();
+    private readonly List<Resolution> _availableResolutions = new List<Resolution>();
 
     private void Start()
     {
-        if (resolutionDropdown == null)
+        if (_resolutionDropdown == null)
         {
             Debug.LogError("resolutionDropdown is not connected in the inspector!", this);
             return;
@@ -22,10 +22,10 @@ public class ResolutionSettings : MonoBehaviour
     {
         Debug.Log("Selected dropdown option: " + index);
 
-        if (index < 0 || index >= availableResolutions.Count)
+        if (index < 0 || index >= _availableResolutions.Count)
             return;
 
-        Resolution resolution = availableResolutions[index];
+        Resolution resolution = _availableResolutions[index];
 
         Screen.SetResolution(
             resolution.width,
@@ -43,7 +43,7 @@ public class ResolutionSettings : MonoBehaviour
 
     private void LoadResolutions()
     {
-        availableResolutions.Clear();
+        _availableResolutions.Clear();
 
         foreach (Resolution resolution in Screen.resolutions)
         {
@@ -52,29 +52,29 @@ public class ResolutionSettings : MonoBehaviour
         
         AddResolution(Screen.width, Screen.height);
         
-        availableResolutions.Sort((a, b) =>
+        _availableResolutions.Sort((a, b) =>
             (a.width * a.height).CompareTo(b.width * b.height));
 
         List<string> options = new List<string>();
 
-        foreach (Resolution resolution in availableResolutions)
+        foreach (Resolution resolution in _availableResolutions)
         {
             string ratio = GetAspectRatio(resolution.width, resolution.height);
             options.Add($"{resolution.width} x {resolution.height} ({ratio})");
         }
 
-        resolutionDropdown.ClearOptions();
-        resolutionDropdown.AddOptions(options);
+        _resolutionDropdown.ClearOptions();
+        _resolutionDropdown.AddOptions(options);
 
         int savedWidth = PlayerPrefs.GetInt("ResolutionWidth", Screen.width);
         int savedHeight = PlayerPrefs.GetInt("ResolutionHeight", Screen.height);
 
         int selectedIndex = FindResolutionIndex(savedWidth, savedHeight);
         
-        resolutionDropdown.onValueChanged.RemoveListener(OnDropdownValueChanged);
-        resolutionDropdown.SetValueWithoutNotify(selectedIndex);
-        resolutionDropdown.RefreshShownValue();
-        resolutionDropdown.onValueChanged.AddListener(OnDropdownValueChanged);
+        _resolutionDropdown.onValueChanged.RemoveListener(OnDropdownValueChanged);
+        _resolutionDropdown.SetValueWithoutNotify(selectedIndex);
+        _resolutionDropdown.RefreshShownValue();
+        _resolutionDropdown.onValueChanged.AddListener(OnDropdownValueChanged);
         
         if (PlayerPrefs.HasKey("ResolutionWidth") && PlayerPrefs.HasKey("ResolutionHeight"))
         {
@@ -90,13 +90,13 @@ public class ResolutionSettings : MonoBehaviour
 
     private void ApplyResolution(int index)
     {
-        if (index < 0 || index >= availableResolutions.Count)
+        if (index < 0 || index >= _availableResolutions.Count)
         {
             Debug.LogWarning($"Invalid resolution-index: {index}");
             return;
         }
 
-        Resolution target = availableResolutions[index];
+        Resolution target = _availableResolutions[index];
         
         PlayerPrefs.SetInt("ResolutionWidth", target.width);
         PlayerPrefs.SetInt("ResolutionHeight", target.height);
@@ -118,16 +118,16 @@ public class ResolutionSettings : MonoBehaviour
     {
         if (width <= 0 || height <= 0) return;
 
-        for (int i = 0; i < availableResolutions.Count; i++)
+        for (int i = 0; i < _availableResolutions.Count; i++)
         {
-            if (availableResolutions[i].width == width &&
-                availableResolutions[i].height == height)
+            if (_availableResolutions[i].width == width &&
+                _availableResolutions[i].height == height)
             {
                 return;
             }
         }
 
-        availableResolutions.Add(new Resolution
+        _availableResolutions.Add(new Resolution
         {
             width = width,
             height = height
@@ -136,19 +136,19 @@ public class ResolutionSettings : MonoBehaviour
 
     private int FindResolutionIndex(int width, int height)
     {
-        for (int i = 0; i < availableResolutions.Count; i++)
+        for (int i = 0; i < _availableResolutions.Count; i++)
         {
-            if (availableResolutions[i].width == width &&
-                availableResolutions[i].height == height)
+            if (_availableResolutions[i].width == width &&
+                _availableResolutions[i].height == height)
             {
                 return i;
             }
         }
 
-        for (int i = 0; i < availableResolutions.Count; i++)
+        for (int i = 0; i < _availableResolutions.Count; i++)
         {
-            if (availableResolutions[i].width == Screen.width &&
-                availableResolutions[i].height == Screen.height)
+            if (_availableResolutions[i].width == Screen.width &&
+                _availableResolutions[i].height == Screen.height)
             {
                 return i;
             }

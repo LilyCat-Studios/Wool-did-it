@@ -3,10 +3,10 @@ using TMPro;
 
 public class AntiAliasingSettings : MonoBehaviour
 {
-    [SerializeField] private TMP_Dropdown antiAliasingDropdown;
+    [SerializeField] private TMP_Dropdown _antiAliasingDropdown;
     
     private const string AntiAliasingKey = "AntiAliasing";
-    private readonly int[] antiAliasingOptions = { 0, 2, 4, 8 };
+    private readonly int[] _antiAliasingOptions = { 0, 2, 4, 8 };
 
     private void Start()
     {
@@ -15,10 +15,10 @@ public class AntiAliasingSettings : MonoBehaviour
 
     public void SetAntiAliasing(int index)
     {
-        if (index < 0 || index >= antiAliasingOptions.Length)
+        if (index < 0 || index >= _antiAliasingOptions.Length)
             return;
         
-        int samples = antiAliasingOptions[index];
+        int samples = _antiAliasingOptions[index];
         
         QualitySettings.antiAliasing = samples;
         
@@ -34,20 +34,20 @@ public class AntiAliasingSettings : MonoBehaviour
 
         int selectedIndex = 2;
 
-        for (int i = 0; i < antiAliasingOptions.Length; i++)
+        for (int i = 0; i < _antiAliasingOptions.Length; i++)
         {
-            if (antiAliasingOptions[i] == savedValue)
+            if (_antiAliasingOptions[i] == savedValue)
             {
                 selectedIndex = i;
                 break;
             }
         }
         
-        antiAliasingDropdown.SetValueWithoutNotify(selectedIndex);
-        antiAliasingDropdown.RefreshShownValue();
+        _antiAliasingDropdown.SetValueWithoutNotify(selectedIndex);
+        _antiAliasingDropdown.RefreshShownValue();
         
-        antiAliasingDropdown.onValueChanged.RemoveListener(SetAntiAliasing);
-        antiAliasingDropdown.onValueChanged.AddListener(SetAntiAliasing);
+        _antiAliasingDropdown.onValueChanged.RemoveListener(SetAntiAliasing);
+        _antiAliasingDropdown.onValueChanged.AddListener(SetAntiAliasing);
         
         SetAntiAliasing(selectedIndex);
     }

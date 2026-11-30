@@ -5,8 +5,8 @@ public class MaxFPSSettings : MonoBehaviour
 {
     [SerializeField] private TMP_Dropdown maxFPSDropdown;
 
-    private const string MaxFPSKey = "MaxFPS";
-    private readonly int[] fpsOptions = { 30, 60, 120, 144, 240, 0 };
+    private const string _maxFPSKey = "MaxFPS";
+    private readonly int[] _fpsOptions = { 30, 60, 120, 144, 240, 0 };
 
     private void Start()
     {
@@ -15,26 +15,26 @@ public class MaxFPSSettings : MonoBehaviour
 
     public void SetMaxFPS(int index)
     {
-        if (index < 0 || index >= fpsOptions.Length)
+        if (index < 0 || index >= _fpsOptions.Length)
             return;
         
-        int fps =  fpsOptions[index];
+        int fps =  _fpsOptions[index];
         
         Application.targetFrameRate = fps;
         
-        PlayerPrefs.SetInt(MaxFPSKey, fps);
+        PlayerPrefs.SetInt(_maxFPSKey, fps);
         PlayerPrefs.Save();
         
         Debug.Log("Max FPS set to: " + (fps == 0 ? "Unlimited" : fps.ToString()));
     }
     private void LoadSettings()
     {
-        int savedFPS = PlayerPrefs.GetInt(MaxFPSKey, 60);
+        int savedFPS = PlayerPrefs.GetInt(_maxFPSKey, 60);
         int selectedIndex = 1;
 
-        for (int i = 0; i < fpsOptions.Length; i++)
+        for (int i = 0; i < _fpsOptions.Length; i++)
         {
-            if (fpsOptions[i] == savedFPS)
+            if (_fpsOptions[i] == savedFPS)
             {
                 selectedIndex = i;
                 break;

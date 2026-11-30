@@ -3,8 +3,8 @@ using UnityEngine.UI;
 
 public class HUDSettings : MonoBehaviour
 {
-     [SerializeField] private Toggle hudToggle;
-     [SerializeField] private Toggle crossHairToggle;
+     [SerializeField] private Toggle _hudToggle;
+     [SerializeField] private Toggle _crossHairToggle;
 
     // [SerializeField] private GameObject hudObject;
     // [SerializeField] private GameObject crossHairObject;
@@ -36,14 +36,14 @@ public class HUDSettings : MonoBehaviour
           bool hudEnabled = PlayerPrefs.GetInt(HUDKey, 0) == 1;
           bool crossHairEnabled = PlayerPrefs.GetInt(CrossHair, 0) == 1;
           
-          hudToggle.SetIsOnWithoutNotify(hudEnabled);
-          crossHairToggle.SetIsOnWithoutNotify(crossHairEnabled);
+          _hudToggle.SetIsOnWithoutNotify(hudEnabled);
+          _crossHairToggle.SetIsOnWithoutNotify(crossHairEnabled);
           
-          hudToggle.onValueChanged.RemoveListener(SetHUD);
-          crossHairToggle.onValueChanged.RemoveListener(SetCrossHair);
+          _hudToggle.onValueChanged.RemoveListener(SetHUD);
+          _crossHairToggle.onValueChanged.RemoveListener(SetCrossHair);
           
-          hudToggle.onValueChanged.AddListener(SetHUD);
-          crossHairToggle.onValueChanged.AddListener(SetCrossHair);
+          _hudToggle.onValueChanged.AddListener(SetHUD);
+          _crossHairToggle.onValueChanged.AddListener(SetCrossHair);
           
           SetHUD(hudEnabled);
           SetCrossHair(crossHairEnabled);

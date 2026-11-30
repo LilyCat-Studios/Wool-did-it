@@ -3,8 +3,8 @@ using UnityEngine.UI;
 
 public class UIScaleSettings : MonoBehaviour
 {
-    [SerializeField] Slider uiScaleSlider;
-   // [SerializeField] RectTransform uiRoot;
+    [SerializeField] Slider _uiScaleSlider;
+   // [SerializeField] RectTransform _uiRoot;
 
     private void Start()
     {
@@ -13,7 +13,7 @@ public class UIScaleSettings : MonoBehaviour
 
     public void SetUIScale(float value)
     {
-     //   uiRoot.localScale =  Vector3.one * value;
+     //   _uiRoot.localScale =  Vector3.one * value;
         PlayerPrefs.SetFloat("UIScale", value);
         PlayerPrefs.Save();
         Debug.Log("UI Scale: " + value);
@@ -23,11 +23,11 @@ public class UIScaleSettings : MonoBehaviour
     {
         float uiScale = PlayerPrefs.GetFloat("UIScale", 1f);
         uiScale = Mathf.Clamp(uiScale, 0.75f, 1.5f);
-        uiScaleSlider.SetValueWithoutNotify(uiScale);
+        _uiScaleSlider.SetValueWithoutNotify(uiScale);
         
-        uiScaleSlider.onValueChanged.RemoveListener(SetUIScale);
-        uiScaleSlider.onValueChanged.AddListener(SetUIScale);
-    //    uiRoot.localScale = Vector3.one * uiScale;
+        _uiScaleSlider.onValueChanged.RemoveListener(SetUIScale);
+        _uiScaleSlider.onValueChanged.AddListener(SetUIScale);
+    //    _uiRoot.localScale = Vector3.one * uiScale;
     SetUIScale(uiScale);
     }
 }

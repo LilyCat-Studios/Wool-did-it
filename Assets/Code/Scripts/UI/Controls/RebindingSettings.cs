@@ -6,37 +6,37 @@ using TMPro;
 
 public class RebindingSettings : MonoBehaviour
 {
-    private const string PrefsKey = "InputBindings";
+    private const string _prefsKey = "InputBindings";
 
     [Header("Input")]
-    [SerializeField] private InputActionAsset inputActions;
-    [SerializeField] private string[] actionNames = { "Move", "Look", "SelectorWheel", "Sprint",
+    [SerializeField] private InputActionAsset _inputActions;
+    [SerializeField] private string[] _actionNames = { "Move", "Look", "SelectorWheel", "Sprint",
         "Interact", "Hold", "Jump", "OpenNotebook", "OpenMap", "OpenMenu" };
 
     [Header("UI")]
-    [SerializeField] private Transform bindingContainer;
-    [SerializeField] private RebindRow rowPrefab;
-    [SerializeField] private Button resetButton;
-    [SerializeField] private TMP_Text statusText;
+    [SerializeField] private Transform _bindingContainer;
+    [SerializeField] private RebindRow _rowPrefab;
+    [SerializeField] private Button _resetButton;
+    [SerializeField] private TMP_Text _statusText;
 
     private class Entry
     {
-        public InputAction action;
-        public int bindingIndex;
-        public RebindRow row;
+        public InputAction Action;
+        public int BindingIndex;
+        public RebindRow Row;
     }
 
-    private readonly List<Entry> entries = new();
-    private InputActionRebindingExtensions.RebindingOperation currentOperation;
+    private readonly List<Entry> _entries = new();
+    private InputActionRebindingExtensions.RebindingOperation _currentOperation;
 
     private void Awake()
     {
-        LoadOverrides(inputActions);
+        LoadOverrides(_inputActions);
         BuildUI();
 
-        if (resetButton != null)
-            resetButton.onClick.AddListener(ResetAll);
-        foreach (InputAction a in inputActions)
+        if (_resetButton != null)
+            _resetButton.onClick.AddListener(ResetAll);
+        foreach (InputAction a in _inputActions)
         {
             Debug.Log($"Action: {a.name}");
             for (int i = 0; i < a.bindings.Count; i++)
@@ -50,29 +50,29 @@ public class RebindingSettings : MonoBehaviour
 
     private void OnDisable()
     {
-        currentOperation?.Cancel();
+        _currentOperation?.Cancel();
     }
     
 
     public static void LoadOverrides(InputActionAsset asset)
     {
-        string json = PlayerPrefs.GetString(PrefsKey, string.Empty);
+        string json = PlayerPrefs.GetString(_prefsKey, string.Empty);
         if (!string.IsNullOrEmpty(json))
             asset.LoadBindingOverridesFromJson(json);
     }
 
     private static void SaveOverrides(InputActionAsset asset)
     {
-        PlayerPrefs.SetString(PrefsKey, asset.SaveBindingOverridesAsJson());
+        PlayerPrefs.SetString(_prefsKey, asset.SaveBindingOverridesAsJson());
         PlayerPrefs.Save();
     }
     
 
     private void BuildUI()
     {
-        foreach (string actionName in actionNames)
+        foreach (string actionName in _actionNames)
         {
-            InputAction action = inputActions.FindAction(actionName);
+            InputAction action = _inputActions.FindAction(actionName);
             if (action == null)
             {
                 Debug.LogWarning("No action with name: " + actionName);
@@ -98,7 +98,7 @@ public class RebindingSettings : MonoBehaviour
     {
         InputBinding binding = action.bindings[bindingIndex];
 
-        RebindRow row = Instantiate(rowPrefab, bindingContainer);
+        RebindRow row = Instantiate(_rowPrefab, _bindingContainer);
 
         string label = binding.isPartOfComposite
             ? $"{action.name} - {Capitalize(binding.name)}"
@@ -106,8 +106,8 @@ public class RebindingSettings : MonoBehaviour
 
         row.SetLabel(label);
 
-        Entry entry = new Entry { action = action, bindingIndex = bindingIndex, row = row };
-        entries.Add(entry);
+        Entry entry = new Entry { Action = action, BindingIndex = bindingIndex, Row = row };
+        _entries.Add(entry);
 
         RefreshRow(entry);
         row.Button.onClick.AddListener(() => StartRebinding(entry));
@@ -115,28 +115,28 @@ public class RebindingSettings : MonoBehaviour
 
     private void RefreshRow(Entry entry)
     {
-        entry.row.SetKey(entry.action.GetBindingDisplayString(entry.bindingIndex));
+        entry.Row.SetKey(entry.Action.GetBindingDisplayString(entry.BindingIndex));
     }
 
     private void RefreshAll()
     {
-        foreach (Entry entry in entries)
+        foreach (Entry entry in _entries)
             RefreshRow(entry);
     }
     
 
     private void StartRebinding(Entry entry)
     {
-        currentOperation?.Cancel();
+        _currentOperation?.Cancel();
 
-        InputAction action = entry.action;
+        InputAction action = entry.Action;
         bool wasEnabled = action.enabled;
         action.Disable();
 
-        entry.row.SetKey("Press a button");
+        entry.Row.SetKey("Press a button");
         SetStatus("Escape = cancel");
 
-        currentOperation = action.PerformInteractiveRebinding(entry.bindingIndex)
+        _currentOperation = action.PerformInteractiveRebinding(entry.BindingIndex)
             .WithControlsHavingToMatchPath("<Keyboard>")
             .WithControlsExcluding("<Mouse>")
             .WithCancelingThrough("<Keyboard>/escape")
@@ -145,13 +145,13 @@ public class RebindingSettings : MonoBehaviour
             {
                 if (IsDuplicate(entry))
                 {
-                    action.RemoveBindingOverride(entry.bindingIndex);
-                    SaveOverrides(inputActions);
+                    action.RemoveBindingOverride(entry.BindingIndex);
+                    SaveOverrides(_inputActions);
                     SetStatus("Key is in use");
                 }
                 else
                 {
-                    SaveOverrides(inputActions);
+                    SaveOverrides(_inputActions);
                     SetStatus("");
                 }
 
@@ -169,17 +169,17 @@ public class RebindingSettings : MonoBehaviour
         InputActionRebindingExtensions.RebindingOperation op)
     {
         op.Dispose();
-        if (currentOperation == op) currentOperation = null;
+        if (_currentOperation == op) _currentOperation = null;
 
-        if (wasEnabled) entry.action.Enable();
+        if (wasEnabled) entry.Action.Enable();
         RefreshRow(entry);
     }
 
     private bool IsDuplicate(Entry entry)
     {
-        InputBinding newBinding = entry.action.bindings[entry.bindingIndex];
+        InputBinding newBinding = entry.Action.bindings[entry.BindingIndex];
 
-        foreach (InputBinding other in entry.action.actionMap.bindings)
+        foreach (InputBinding other in entry.Action.actionMap.bindings)
         {
             if (other.id == newBinding.id) continue;      
             if (other.isComposite) continue;
@@ -194,9 +194,9 @@ public class RebindingSettings : MonoBehaviour
 
     private void ResetAll()
     {
-        currentOperation?.Cancel();
-        inputActions.RemoveAllBindingOverrides();
-        PlayerPrefs.DeleteKey(PrefsKey);
+        _currentOperation?.Cancel();
+        _inputActions.RemoveAllBindingOverrides();
+        PlayerPrefs.DeleteKey(_prefsKey);
         PlayerPrefs.Save();
         RefreshAll();
         SetStatus("Default settings recovered");
@@ -205,7 +205,7 @@ public class RebindingSettings : MonoBehaviour
 
     private void SetStatus(string message)
     {
-        if (statusText != null) statusText.text = message;
+        if (_statusText != null) _statusText.text = message;
     }
 
     private static string Capitalize(string s) =>

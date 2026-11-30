@@ -3,9 +3,9 @@ using TMPro;
 
 public class ShadowQualitySettings : MonoBehaviour
 {
-	[SerializeField] private TMP_Dropdown shadowQualityDropdown;
+	[SerializeField] private TMP_Dropdown _shadowQualityDropdown;
 
-	private const string ShadowQualityKey = "ShadowQuality";
+	private const string _shadowQualityKey = "ShadowQuality";
 
 	private void Start()
 	{
@@ -37,22 +37,22 @@ public class ShadowQualitySettings : MonoBehaviour
 				break;
 		}
 		
-		PlayerPrefs.SetInt(ShadowQualityKey, index);
+		PlayerPrefs.SetInt(_shadowQualityKey, index);
 		PlayerPrefs.Save();
 		
-		Debug.Log($"Shadow Quality Changed to: {shadowQualityDropdown.options[index].text}");
+		Debug.Log($"Shadow Quality Changed to: {_shadowQualityDropdown.options[index].text}");
 	}
 	private void LoadSettings()
 	{
-		int savedQuality = PlayerPrefs.GetInt(ShadowQualityKey, 2);
+		int savedQuality = PlayerPrefs.GetInt(_shadowQualityKey, 2);
 		savedQuality = Mathf.Clamp(savedQuality, 0, 3);
 
-		shadowQualityDropdown.SetValueWithoutNotify(savedQuality);
-		shadowQualityDropdown.RefreshShownValue();
+		_shadowQualityDropdown.SetValueWithoutNotify(savedQuality);
+		_shadowQualityDropdown.RefreshShownValue();
 
-		shadowQualityDropdown.onValueChanged.RemoveListener(
+		_shadowQualityDropdown.onValueChanged.RemoveListener(
 			SetShadowQuality);
-		shadowQualityDropdown.onValueChanged.AddListener(
+		_shadowQualityDropdown.onValueChanged.AddListener(
 			SetShadowQuality);
 
 		SetShadowQuality(savedQuality);

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class VSyncSettings : MonoBehaviour
 {
-    [SerializeField] private Toggle vSyncToggle;
+    [SerializeField] private Toggle _vSyncToggle;
     private const string VSyncKey = "VSync";
 
     private void Start()
@@ -26,10 +26,10 @@ public class VSyncSettings : MonoBehaviour
     {
         int savedValue = PlayerPrefs.GetInt(VSyncKey, 1);
         
-        vSyncToggle.SetIsOnWithoutNotify(savedValue == 1);
+        _vSyncToggle.SetIsOnWithoutNotify(savedValue == 1);
         
-        vSyncToggle.onValueChanged.RemoveListener(SetVSync);
-        vSyncToggle.onValueChanged.AddListener(SetVSync);
+        _vSyncToggle.onValueChanged.RemoveListener(SetVSync);
+        _vSyncToggle.onValueChanged.AddListener(SetVSync);
         
         SetVSync(savedValue == 1);
         

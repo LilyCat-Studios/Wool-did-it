@@ -3,10 +3,10 @@ using UnityEngine.UI;
 
 public class BrightnessSettings : MonoBehaviour
 {
-    [SerializeField] private Slider brightnessSlider;
-    [SerializeField] private Image brightnessOverlay;
+    [SerializeField] private Slider _brightnessSlider;
+    [SerializeField] private Image _brightnessOverlay;
     
-    private const string BrightnessKey = "Brightness";
+    private const string _brightnessKey = "Brightness";
 
     private void Start()
     {
@@ -20,9 +20,9 @@ public class BrightnessSettings : MonoBehaviour
         Color overlayColor = Color.black;
         overlayColor.a = alpha;
         
-        brightnessOverlay.color = overlayColor;
+        _brightnessOverlay.color = overlayColor;
         
-        PlayerPrefs.SetFloat(BrightnessKey, value);
+        PlayerPrefs.SetFloat(_brightnessKey, value);
         PlayerPrefs.Save();
         
         Debug.Log($"Brightness: {value}");
@@ -30,13 +30,13 @@ public class BrightnessSettings : MonoBehaviour
     }
     private void LoadSettings()
     {
-        float savedBrightness = PlayerPrefs.GetFloat(BrightnessKey, 1f);
+        float savedBrightness = PlayerPrefs.GetFloat(_brightnessKey, 1f);
         
         savedBrightness = Mathf.Clamp(savedBrightness, 0f, 2f);
-        brightnessSlider.SetValueWithoutNotify(savedBrightness);
+        _brightnessSlider.SetValueWithoutNotify(savedBrightness);
         
-        brightnessSlider.onValueChanged.RemoveListener(SetBrightness);
-        brightnessSlider.onValueChanged.AddListener(SetBrightness);
+        _brightnessSlider.onValueChanged.RemoveListener(SetBrightness);
+        _brightnessSlider.onValueChanged.AddListener(SetBrightness);
         
         SetBrightness(savedBrightness);
     }

@@ -4,8 +4,8 @@ using TMPro;
 
 public class DisplayModeSettings : MonoBehaviour
 {
-    [SerializeField] private TMP_Dropdown displayModeDropdown;
-    private const string DisplayModekey = "DisplayMode";
+    [SerializeField] private TMP_Dropdown _displayModeDropdown;
+    private const string _displayModekey = "DisplayMode";
 
     private void Start()
     {
@@ -32,20 +32,20 @@ public class DisplayModeSettings : MonoBehaviour
                 break;
         }
         Screen.fullScreenMode = mode;
-        PlayerPrefs.SetInt(DisplayModekey, index);
+        PlayerPrefs.SetInt(_displayModekey, index);
         PlayerPrefs.Save();
         
         Debug.Log("Changed display mode to: " + mode);
     }
     private void LoadSettings()
     {
-        int savedMode = PlayerPrefs.GetInt(DisplayModekey, 0);
+        int savedMode = PlayerPrefs.GetInt(_displayModekey, 0);
         
-        displayModeDropdown.SetValueWithoutNotify(savedMode);
-        displayModeDropdown.RefreshShownValue();
+        _displayModeDropdown.SetValueWithoutNotify(savedMode);
+        _displayModeDropdown.RefreshShownValue();
         
-        displayModeDropdown.onValueChanged.RemoveListener(SetDisplayMode);
-        displayModeDropdown.onValueChanged.AddListener(SetDisplayMode);
+        _displayModeDropdown.onValueChanged.RemoveListener(SetDisplayMode);
+        _displayModeDropdown.onValueChanged.AddListener(SetDisplayMode);
         
         SetDisplayMode(savedMode);
     }
