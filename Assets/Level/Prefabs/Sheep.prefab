@@ -238,17 +238,17 @@ MonoBehaviour:
   _parent: {fileID: 0}
   _invertedPathToNearestParent: 
   _directChildren: []
-  canvasGroup: {fileID: 5644440376335665235}
-  messageText: {fileID: 1135133668124199607}
-  messageDuration: 3
-  popInDuration: 0.3
-  popOutDuration: 0.25
-  startScale: 0.5
-  floatUpDistance: 0.15
-  shrinkStartDistance: 10
-  disappearDistance: 25
-  networkSendBuffer: 5
-  maxCharacterLength: 120
+  _canvasGroup: {fileID: 5644440376335665235}
+  _messageText: {fileID: 1135133668124199607}
+  _messageDuration: 3
+  _popInDuration: 0.3
+  _popOutDuration: 0.25
+  _startScale: 0.5
+  _floatUpDistance: 0.15
+  _shrinkStartDistance: 10
+  _disappearDistance: 25
+  _networkSendBuffer: 5
+  _maxCharacterLength: 120
 --- !u!1 &9125071037719191751
 GameObject:
   m_ObjectHideFlags: 0
