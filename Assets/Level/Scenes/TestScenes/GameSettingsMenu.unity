@@ -3371,7 +3371,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2977fcfbaf528b043ad723c3a10ab63f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::RebindingSettings
-  _inputActions: {fileID: 0}
+  _inputActions: {fileID: -944628639613478452, guid: e2f7c4d3825a40c46a16ad813b6c020a, type: 3}
   _actionNames:
   - Move
   - Look
