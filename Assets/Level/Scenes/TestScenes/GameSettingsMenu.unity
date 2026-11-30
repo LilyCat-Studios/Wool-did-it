@@ -2909,7 +2909,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc6e552e9cb243ac8ecfca3cb79abbe4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::CameraSmoothnessSettings
-  _cameraSmoothnessSlider: {fileID: 0}
+  _cameraSmoothnessSlider: {fileID: 320121434}
 --- !u!114 &320121434
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7131,7 +7131,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::HUDSettings
   _hudToggle: {fileID: 615615292}
-  _crossHairToggle: {fileID: 0}
+  _crossHairToggle: {fileID: 615615292}
 --- !u!114 &615615292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9074,7 +9074,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72ced6f853604acdafb90949435a7de6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::ColorBlindnessSettings
-  _colorBlindnessDropdown: {fileID: 0}
+  _colorBlindnessDropdown: {fileID: 810046943}
 --- !u!114 &810046943
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9785,7 +9785,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 411a5718bec44ec0b1ad34873d41fbd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::UIScaleSettings
-  _uiScaleSlider: {fileID: 0}
+  _uiScaleSlider: {fileID: 871648709}
 --- !u!114 &871648709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10729,7 +10729,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a78728ffa8174573bd1312c340456b04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::MotionBlurSettings
-  _motionBlurToggle: {fileID: 0}
+  _motionBlurToggle: {fileID: 979534169}
 --- !u!1 &982605981
 GameObject:
   m_ObjectHideFlags: 0
@@ -12752,8 +12752,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d9c9da38e184e3d9d09f34aeb4bcb12, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::InvertMouseSettings
-  _invertXToggle: {fileID: 0}
-  _invertYToggle: {fileID: 0}
+  _invertXToggle: {fileID: 2051891253}
+  _invertYToggle: {fileID: 1165678850}
 --- !u!1 &1178440654
 GameObject:
   m_ObjectHideFlags: 0
@@ -18540,7 +18540,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4945792ab95540e0a05131193a911ff1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::MouseSensitivitySettings
-  _sensitivitySlider: {fileID: 0}
+  _sensitivitySlider: {fileID: 1734928267}
 --- !u!1 &1738647127
 GameObject:
   m_ObjectHideFlags: 0
@@ -21017,8 +21017,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d9c9da38e184e3d9d09f34aeb4bcb12, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::InvertMouseSettings
-  _invertXToggle: {fileID: 0}
-  _invertYToggle: {fileID: 0}
+  _invertXToggle: {fileID: 2051891253}
+  _invertYToggle: {fileID: 1165678850}
 --- !u!1 &2065442564
 GameObject:
   m_ObjectHideFlags: 0

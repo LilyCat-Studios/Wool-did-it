@@ -182,9 +182,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb78ff18cb8d457f88dd74a2a7d611c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::RebindRow
-  labelText: {fileID: 1172270201145621013}
-  keyText: {fileID: 7045905412227276684}
-  button: {fileID: 3555150747045865679}
+  _labelText: {fileID: 1172270201145621013}
+  _keyText: {fileID: 7045905412227276684}
+  _button: {fileID: 3555150747045865679}
 --- !u!114 &8814588950833821688
 MonoBehaviour:
   m_ObjectHideFlags: 0
