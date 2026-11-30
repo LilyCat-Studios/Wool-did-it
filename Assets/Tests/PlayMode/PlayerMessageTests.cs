@@ -18,7 +18,7 @@ public class PlayerMessageTests
     private IEnumerator Load()
     {
 #if UNITY_EDITOR
-        yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode(_ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
         yield return null;
 
@@ -39,10 +39,10 @@ public class PlayerMessageTests
 
         Assert.That(_playerMessage, Is.Not.Null, "PlayerMessage never spawned.");
         Assert.That(_playerMessage.isOwner, Is.True, "Local client does not own PlayerMessage.");
-        Assert.That(_playerMessage.canvasGroup, Is.Not.Null, "CanvasGroup reference is missing on prefab.");
-        Assert.That(_playerMessage.messageText, Is.Not.Null, "TMP_Text reference is missing on prefab.");
+        Assert.That(_playerMessage._canvasGroup, Is.Not.Null, "CanvasGroup reference is missing on prefab.");
+        Assert.That(_playerMessage._messageText, Is.Not.Null, "TMP_Text reference is missing on prefab.");
 
-        _messageCanvas = _playerMessage.canvasGroup.GetComponentInParent<Canvas>();
+        _messageCanvas = _playerMessage._canvasGroup.GetComponentInParent<Canvas>();
         Assert.That(_messageCanvas, Is.Not.Null, "Parent Canvas is missing on prefab.");
     }
 
@@ -51,7 +51,7 @@ public class PlayerMessageTests
     {
         yield return Load();
 
-        Assert.That(_playerMessage.canvasGroup.alpha, Is.EqualTo(0f));
+        Assert.That(_playerMessage._canvasGroup.alpha, Is.EqualTo(0f));
         Assert.That(_messageCanvas.enabled, Is.False);
     }
 
@@ -64,27 +64,27 @@ public class PlayerMessageTests
 
         // Wait for ServerRpc -> TargetRpc roundtrip
         yield return new WaitUntil(
-            () => _messageCanvas.enabled && _playerMessage.messageText.text == "Hello world!",
+            () => _messageCanvas.enabled && _playerMessage._messageText.text == "Hello world!",
             System.TimeSpan.FromSeconds(2),
             () => Assert.Fail("Message never appeared on canvas after calling ShowMessage.")
         );
 
         // Wait for pop-in to reach full alpha
         yield return new WaitUntil(
-            () => Mathf.Approximately(_playerMessage.canvasGroup.alpha, 1f),
-            System.TimeSpan.FromSeconds(_playerMessage.popInDuration + 1f),
-            () => Assert.Fail($"Alpha never reached 1 after pop-in (was {_playerMessage.canvasGroup.alpha}).")
+            () => Mathf.Approximately(_playerMessage._canvasGroup.alpha, 1f),
+            System.TimeSpan.FromSeconds(_playerMessage._popInDuration + 1f),
+            () => Assert.Fail($"Alpha never reached 1 after pop-in (was {_playerMessage._canvasGroup.alpha}).")
         );
 
         // Wait for hold duration + pop-out to complete and disable the canvas
-        float totalRemaining = _playerMessage.messageDuration + _playerMessage.popOutDuration;
+        float totalRemaining = _playerMessage._messageDuration + _playerMessage._popOutDuration;
         yield return new WaitUntil(
             () => !_messageCanvas.enabled,
             System.TimeSpan.FromSeconds(totalRemaining + 1f),
-            () => Assert.Fail($"Canvas did not disable after pop-out (alpha was {_playerMessage.canvasGroup.alpha}).")
+            () => Assert.Fail($"Canvas did not disable after pop-out (alpha was {_playerMessage._canvasGroup.alpha}).")
         );
 
-        Assert.That(_playerMessage.canvasGroup.alpha, Is.EqualTo(0f));
+        Assert.That(_playerMessage._canvasGroup.alpha, Is.EqualTo(0f));
     }
 
 
@@ -97,7 +97,7 @@ public class PlayerMessageTests
         yield return new WaitForSeconds(0.2f);
 
         Assert.That(_messageCanvas.enabled, Is.False, "Canvas should not enable for whitespace-only messages.");
-        Assert.That(_playerMessage.canvasGroup.alpha, Is.EqualTo(0f));
+        Assert.That(_playerMessage._canvasGroup.alpha, Is.EqualTo(0f));
     }
 
     [UnityTest]
@@ -116,7 +116,7 @@ public class PlayerMessageTests
         );
 
         // ServerRpc should trim spaces and truncate to maxCharacterLength (120 by default)
-        Assert.That(_playerMessage.messageText.text.Length, Is.EqualTo(120));
-        Assert.That(_playerMessage.messageText.text, Is.EqualTo(new string('A', 120)));
+        Assert.That(_playerMessage._messageText.text.Length, Is.EqualTo(120));
+        Assert.That(_playerMessage._messageText.text, Is.EqualTo(new string('A', 120)));
     }
 }
