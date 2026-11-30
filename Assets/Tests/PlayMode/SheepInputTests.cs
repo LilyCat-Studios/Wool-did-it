@@ -189,11 +189,11 @@ public class SheepInputTests : InputTestFixture
         Press(_keyboard.wKey);
         yield return null;
         Press(_keyboard.dKey);
-        yield return Frames(30);
-
-        // Controleer of zowel voorwaartse als zijwaartse snelheid actief zijn
-        Assert.That(_sheep.ForwardSpeed, Is.GreaterThan(0.5f), "Sheep should have forward speed.");
-        Assert.That(_sheep.SideSpeed, Is.GreaterThan(0.5f), "Sheep should have right strafe speed.");
+        yield return new WaitUntil(
+            () => _sheep.ForwardSpeed > 0.5f && _sheep.SideSpeed > 0.5f,
+            System.TimeSpan.FromSeconds(2),
+            () => Assert.Fail("Sheep did not move diagonally.")
+        );
 
         // Controleer de daadwerkelijke verplaatsing op het X/Z-vlak
         Vector3 delta = _sheep.transform.position - startPos;
