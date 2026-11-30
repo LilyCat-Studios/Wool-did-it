@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.playeveryware.eos": "https://github.com/EOS-Contrib/eos_plugin_for_unity_upm.git",
     "com.unity.ai.navigation": "2.0.16",
     "com.unity.burst": "1.8.31",
     "com.unity.cinemachine": "3.1.7",
