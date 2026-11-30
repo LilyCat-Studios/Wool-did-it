@@ -10,8 +10,8 @@ public class ChickenAI : MonoBehaviour
 
     [Header("Movement")]
     [SerializeField] private float _detectionRange = 5f;
-    [SerializeField] private float _fleeDistance = 8f;
-    [SerializeField] private float _fleeExitRange = 7f;
+    [SerializeField] [Range(1, 15)] private float _fleeDistance = 8f;
+    [SerializeField] [Range(1, 15)] private float _fleeExitRange = 7f;
 
     [Header("Roaming")]
     [SerializeField] private float _roamingRadius = 8f;
@@ -120,10 +120,6 @@ public class ChickenAI : MonoBehaviour
     private void HandleFleeing()
     {
         if (_agent.pathPending)
-            return;
-
-        if (_agent.hasPath &&
-            _agent.remainingDistance > _agent.stoppingDistance)
             return;
 
         SetFleeDestination();
