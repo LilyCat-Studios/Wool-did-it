@@ -215,7 +215,7 @@ MonoBehaviour:
       Owner: {fileID: 994574874510473774}
       Enabled: 1
       Input:
-        InputAction: {fileID: -2697313581706098847, guid: e2f7c4d3825a40c46a16ad813b6c020a, type: 3}
+        InputAction: {fileID: -5630151704836100654, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
         Gain: 3
         CancelDeltaTime: 0
       InputValue: 0
@@ -226,7 +226,7 @@ MonoBehaviour:
       Owner: {fileID: 994574874510473774}
       Enabled: 1
       Input:
-        InputAction: {fileID: -2697313581706098847, guid: e2f7c4d3825a40c46a16ad813b6c020a, type: 3}
+        InputAction: {fileID: -5630151704836100654, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
         Gain: -1
         CancelDeltaTime: 0
       InputValue: 0
