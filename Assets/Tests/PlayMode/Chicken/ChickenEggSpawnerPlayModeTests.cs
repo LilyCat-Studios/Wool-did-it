@@ -73,6 +73,21 @@ public class ChickenEggSpawnerPlayModeTests
         Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(0));
     }
 
+    
+    [UnityTest]
+    public IEnumerator Update_WhenMaxActiveEggCountIsReached_DoesNotSpawnEgg()
+    {
+        SetPrivateField(_eggManager, "_maxActiveEggCount", 1);
+
+        _eggManager.RegisterEgg();
+
+        yield return new WaitForSeconds(0.15f);
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
+        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(1));
+    }
+
+    
     private void SetPrivateField(object target, string fieldName, object value)
     {
         var field = target.GetType().GetField(

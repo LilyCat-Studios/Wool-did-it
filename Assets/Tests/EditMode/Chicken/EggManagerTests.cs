@@ -208,6 +208,58 @@ public class EggManagerTests
 
         Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
     }
+    
+    
+    [Test]
+    public void CanRegisterEgg_WhenBelowMaxActiveEggCount_ReturnsTrue()
+    {
+        SetPrivateField(_eggManager, "_maxActiveEggCount", 2);
+
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.CanRegisterEgg(), Is.True);
+    }
+
+    [Test]
+    public void CanRegisterEgg_WhenMaxActiveEggCountIsReached_ReturnsFalse()
+    {
+        SetPrivateField(_eggManager, "_maxActiveEggCount", 1);
+
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.CanRegisterEgg(), Is.False);
+    }
+
+    [Test]
+    public void RegisterEgg_WhenMaxActiveEggCountIsReached_DoesNotIncreaseEggCounts()
+    {
+        SetPrivateField(_eggManager, "_maxActiveEggCount", 1);
+
+        _eggManager.RegisterEgg();
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
+        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void RegisterEgg_AfterEggIsStepped_AllowsNewEgg()
+    {
+        SetPrivateField(_eggManager, "_maxActiveEggCount", 1);
+
+        _eggManager.RegisterEgg();
+
+        _eggManager.HandleEggStepped(
+            Vector3.zero,
+            _playerObject.transform
+        );
+
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
+        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(2));
+    }
+
 
     private void SetChickenAttack(ChickenAI chickenAI, ChickenAttack chickenAttack)
     {
@@ -229,48 +281,6 @@ public class EggManagerTests
         Assert.That(targetField, Is.Not.Null);
 
         return (Transform)targetField.GetValue(chickenAttack);
-    }
-    
-    [Test]
-    public void RegisterEgg_WhenMaxEggCountIsReached_DoesNotIncreaseActiveEggCount()
-    {
-        SetPrivateField(_eggManager, "_maxEggCount", 2);
-
-        _eggManager.RegisterEgg();
-        _eggManager.RegisterEgg();
-        _eggManager.RegisterEgg();
-
-        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(2));
-    }
-    
-    [Test]
-    public void RegisterEgg_WhenMaxEggCountIsReached_DoesNotIncreaseTotalEggCount()
-    {
-        SetPrivateField(_eggManager, "_maxEggCount", 2);
-
-        _eggManager.RegisterEgg();
-        _eggManager.RegisterEgg();
-        _eggManager.RegisterEgg();
-
-        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(2));
-    }
-    
-    [Test]
-    public void RegisterEgg_AfterEggIsStepped_AllowsNewEgg()
-    {
-        SetPrivateField(_eggManager, "_maxEggCount", 1);
-
-        _eggManager.RegisterEgg();
-
-        _eggManager.HandleEggStepped(
-            Vector3.zero,
-            _playerObject.transform
-        );
-
-        _eggManager.RegisterEgg();
-
-        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
-        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(2));
     }
 
     private void SetPrivateField(object target, string fieldName, object value)

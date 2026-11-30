@@ -98,6 +98,30 @@ public class ChickenEggSpawnerTests
         Assert.That(eggCountAfter, Is.EqualTo(eggCountBefore));
         Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(0));
     }
+    
+    
+    [Test]
+    public void SpawnEgg_WhenMaxActiveEggCountIsReached_DoesNotSpawnEgg()
+    {
+        SetPrivateField(_eggManager, "_maxActiveEggCount", 1);
+
+        _eggManager.RegisterEgg();
+
+        int eggCountBefore = Object.FindObjectsByType<Egg>(
+            FindObjectsSortMode.None
+        ).Length;
+
+        InvokeSpawnEgg();
+
+        int eggCountAfter = Object.FindObjectsByType<Egg>(
+            FindObjectsSortMode.None
+        ).Length;
+
+        Assert.That(eggCountAfter, Is.EqualTo(eggCountBefore));
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
+        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(1));
+    }
+
 
     private void InvokeSpawnEgg()
     {

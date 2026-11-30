@@ -1,29 +1,30 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class EggManager : MonoBehaviour
 {
-    [Header("Chicken Settings")]
-    [SerializeField] private float _angerRadius = 10f;
-    
-    [FormerlySerializedAs("_maxEggCount")]
     [Header("Egg Settings")]
     [SerializeField] private int _maxActiveEggCount = 20;
-    
+
+    [Header("Chicken Settings")]
+    [SerializeField] private float _angerRadius = 10f;
+
     public int ActiveEggCount => _activeEggCount;
     public int TotalEggCount => _totalEggCount;
-    
+    public int MaxActiveEggCount => _maxActiveEggCount;
+
     private int _activeEggCount;
     private int _totalEggCount;
-    
+
+    public bool CanRegisterEgg()
+    {
+        return _activeEggCount < _maxActiveEggCount;
+    }
 
     public void RegisterEgg()
     {
-        if (_activeEggCount >= _maxActiveEggCount)
-        {
+        if (!CanRegisterEgg())
             return;
-        }
-        
+
         _activeEggCount++;
         _totalEggCount++;
 
@@ -44,15 +45,10 @@ public class EggManager : MonoBehaviour
 
         foreach (ChickenAI chicken in chickens)
         {
-            float distance = Vector3.Distance(
-                eggPosition,
-                chicken.transform.position
-            );
+            float distance = Vector3.Distance(eggPosition, chicken.transform.position);
 
             if (distance <= _angerRadius)
-            {
                 chicken.BecomeAngry(player);
-            }
         }
     }
 }

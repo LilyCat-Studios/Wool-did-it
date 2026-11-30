@@ -34,6 +34,9 @@ public class ChickenEggSpawner : MonoBehaviour
             return;
         }
 
+        if (!_eggManager.CanRegisterEgg())
+            return;
+
         GameObject eggObject = Instantiate(
             _eggPrefab,
             _eggSpawnPoint.position,
