@@ -3169,11 +3169,11 @@ PrefabInstance:
     - target: {fileID: 2238250348259330479, guid: 1f0dfe96288aa0644928e6cbb6eb1381, type: 3}
       propertyPath: 'connectedPaths.Array.data[1]'
       value: 
-      objectReference: {fileID: 1386836709}
+      objectReference: {fileID: 1285738231}
     - target: {fileID: 2238250348259330479, guid: 1f0dfe96288aa0644928e6cbb6eb1381, type: 3}
       propertyPath: 'connectedPaths.Array.data[2]'
       value: 
-      objectReference: {fileID: 570897356}
+      objectReference: {fileID: 1708768124}
     - target: {fileID: 2238250348259330479, guid: 1f0dfe96288aa0644928e6cbb6eb1381, type: 3}
       propertyPath: 'connectedPaths.Array.data[3]'
       value: 

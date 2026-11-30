@@ -21,8 +21,6 @@ public class GenerationManager : MonoBehaviour
 
         _bodyLocation = _nodes[Random.Range(0, _nodes.Length)];
 
-        Debug.Log("Bodylocation: " + _bodyLocation.name);
-
         if ( /* Random.Range(0, 1) == 0 */ true)
         {
             GeneratePathFromStart(_bodyLocation);
@@ -67,10 +65,12 @@ public class GenerationManager : MonoBehaviour
             }
         }
 
+
+        //Debug check
         foreach (Node n in reachableNodes)
         {
             n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
-            Debug.Log(n.name);
+            startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
         }
     }
 }
