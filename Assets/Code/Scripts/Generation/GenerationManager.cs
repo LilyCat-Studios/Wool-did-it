@@ -33,7 +33,7 @@ public class GenerationManager : MonoBehaviour
 
     private void GeneratePathFromStart(Node startLocation)
     {
-        FindValidPaths(startLocation);
+        FindValidPaths(startLocation, Random.Range(minPathLength, maxPathLength));
     }
 
     private void GeneratePathFromMiddle(Node startLocation)
@@ -41,7 +41,7 @@ public class GenerationManager : MonoBehaviour
         Debug.Log(startLocation.connectedPaths.Length);
     }
 
-    private void FindValidPaths(Node startLocation)
+    private void FindValidPaths(Node startLocation, int pathLength)
     {
         Queue<(Node, int)> queue = new Queue<(Node, int)>();
         List<Node> exploredNodes = new List<Node>();
@@ -53,9 +53,13 @@ public class GenerationManager : MonoBehaviour
         while (queue.Count > 0)
         {
             (Node currentNode, int steps) = queue.Dequeue();
-            reachableNodes.Add(currentNode);
 
-            if (steps <= maxPathLength)
+            if (steps == pathLength)
+            {
+                reachableNodes.Add(currentNode);
+            }
+
+            if (steps < pathLength)
             {
                 foreach (Node node in currentNode.connectedPaths)
                 {
