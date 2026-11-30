@@ -230,6 +230,48 @@ public class EggManagerTests
 
         return (Transform)targetField.GetValue(chickenAttack);
     }
+    
+    [Test]
+    public void RegisterEgg_WhenMaxEggCountIsReached_DoesNotIncreaseActiveEggCount()
+    {
+        SetPrivateField(_eggManager, "_maxEggCount", 2);
+
+        _eggManager.RegisterEgg();
+        _eggManager.RegisterEgg();
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(2));
+    }
+    
+    [Test]
+    public void RegisterEgg_WhenMaxEggCountIsReached_DoesNotIncreaseTotalEggCount()
+    {
+        SetPrivateField(_eggManager, "_maxEggCount", 2);
+
+        _eggManager.RegisterEgg();
+        _eggManager.RegisterEgg();
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(2));
+    }
+    
+    [Test]
+    public void RegisterEgg_AfterEggIsStepped_AllowsNewEgg()
+    {
+        SetPrivateField(_eggManager, "_maxEggCount", 1);
+
+        _eggManager.RegisterEgg();
+
+        _eggManager.HandleEggStepped(
+            Vector3.zero,
+            _playerObject.transform
+        );
+
+        _eggManager.RegisterEgg();
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
+        Assert.That(_eggManager.TotalEggCount, Is.EqualTo(2));
+    }
 
     private void SetPrivateField(object target, string fieldName, object value)
     {

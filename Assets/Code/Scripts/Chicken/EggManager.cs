@@ -1,18 +1,29 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class EggManager : MonoBehaviour
 {
     [Header("Chicken Settings")]
     [SerializeField] private float _angerRadius = 10f;
     
+    [FormerlySerializedAs("_maxEggCount")]
+    [Header("Egg Settings")]
+    [SerializeField] private int _maxActiveEggCount = 20;
+    
     public int ActiveEggCount => _activeEggCount;
     public int TotalEggCount => _totalEggCount;
     
     private int _activeEggCount;
     private int _totalEggCount;
+    
 
     public void RegisterEgg()
     {
+        if (_activeEggCount >= _maxActiveEggCount)
+        {
+            return;
+        }
+        
         _activeEggCount++;
         _totalEggCount++;
 

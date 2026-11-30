@@ -35,7 +35,7 @@ public class ChickenEggSpawnerPlayModeTests
     [TearDown]
     public void TearDown()
     {
-        Object[] eggs = Object.FindObjectsOfType<Egg>();
+        Object[] eggs = Object.FindObjectsByType<Egg>(FindObjectsSortMode.None);
 
         foreach (Object egg in eggs)
         {
@@ -52,13 +52,13 @@ public class ChickenEggSpawnerPlayModeTests
     [UnityTest]
     public IEnumerator Update_WhenSpawnIntervalExpires_SpawnsEgg()
     {
-        int eggCountBefore = Object.FindObjectsOfType<Egg>().Length;
+        int eggCountBefore = Object.FindObjectsByType<Egg>(FindObjectsSortMode.None).Length;
 
         yield return new WaitForSeconds(0.15f);
 
         Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(1));
 
-        int eggCountAfter = Object.FindObjectsOfType<Egg>().Length;
+        int eggCountAfter = Object.FindObjectsByType<Egg>(FindObjectsSortMode.None).Length;
 
         Assert.That(eggCountAfter, Is.EqualTo(eggCountBefore + 1));
     }
