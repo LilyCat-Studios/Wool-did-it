@@ -272,6 +272,13 @@
       },
       "url": "https://packages.unity.com"
     },
+    "dev.purrnet.eostransport": {
+      "version": "https://github.com/PurrNet/PurrNetEOSTransport.git?path=/Assets/EOSTransport#v1.0.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "9a4d27aa9de7182cb4e7f27d390b1915e8bab3bd"
+    },
     "dev.purrnet.purrnet": {
       "version": "https://github.com/PurrNet/PurrNet.git?path=/Assets/PurrNet#release",
       "depth": 0,

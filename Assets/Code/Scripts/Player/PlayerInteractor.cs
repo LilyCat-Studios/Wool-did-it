@@ -1,0 +1,125 @@
+using PurrNet;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(PlayerInput))]
+[RequireComponent(typeof(SheepMovement))]
+// [RequireComponent(typeof(SheepController))]
+public class PlayerInteractor : NetworkBehaviour
+{
+    [Header("Interaction Settings")]
+    [SerializeField] private float _interactRadius = 3f;
+    [SerializeField] private LayerMask _interactLayer;
+
+    [Header("Camera Blend Settings")]
+    [SerializeField] private float _vcamBlendDuration = 0.5f;
+
+    private PlayerInput _playerInput;
+    private SheepMovement _movement;
+    private CinemachineBrain _cinemachineBrain;
+    private CinemachineInputAxisController _camInputController;
+    private IInteractable _activeInteractable;
+
+    // Public property so Clues can easily call SheepController methods
+    // public SheepController Sheep { get; private set; }
+
+    private void Awake()
+    {
+        _playerInput = GetComponent<PlayerInput>();
+        _movement = GetComponent<SheepMovement>();
+        // Sheep = GetComponent<SheepController>();
+    }
+
+    protected override void OnSpawned(bool asServer)
+    {
+        base.OnSpawned(asServer);
+        if (!isOwner) return;
+
+        if (Camera.main != null)
+        {
+            _cinemachineBrain = Camera.main.GetComponent<CinemachineBrain>();
+            SetCameraBlendSpeed(_vcamBlendDuration);
+        }
+
+        CinemachineCamera vcam = FindAnyObjectByType<CinemachineCamera>();
+        if (vcam != null)
+            _camInputController = vcam.GetComponent<CinemachineInputAxisController>();
+    }
+
+    // Called automatically by PlayerInput (Send Messages) on "Interact" (E)
+    private void OnInteract(InputValue value)
+    {
+        if (!isOwner || !value.isPressed) return;
+        Debug.Log($"PlayerInteractor.OnInteract() called by {gameObject.name}");
+
+        // 1. If currently locked onto a World Canvas, pressing E exits it
+        if (_activeInteractable != null)
+        {
+            _activeInteractable.Interact(this);
+            return;
+        }
+
+        // 2. Find the closest interactable object around the player
+        IInteractable closest = GetClosestInteractable();
+        if (closest != null)
+        {
+            closest.Interact(this);
+        }
+    }
+
+    private IInteractable GetClosestInteractable()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, _interactRadius, _interactLayer);
+        
+        IInteractable closestInteractable = null;
+        float closestDistanceSqr = Mathf.Infinity;
+
+        foreach (Collider hit in hits)
+        {
+            IInteractable interactable = hit.GetComponentInParent<IInteractable>();
+            if (interactable == null) continue;
+
+            // Use sqrMagnitude for faster distance comparison
+            float distSqr = (hit.transform.position - transform.position).sqrMagnitude;
+            if (distSqr < closestDistanceSqr)
+            {
+                closestDistanceSqr = distSqr;
+                closestInteractable = interactable;
+            }
+        }
+
+        return closestInteractable;
+    }
+
+    public void SetCameraBlendSpeed(float duration)
+    {
+        if (_cinemachineBrain == null) return;
+
+        var blend = _cinemachineBrain.DefaultBlend;
+        blend.Time = duration;
+        _cinemachineBrain.DefaultBlend = blend;
+    }
+
+    public void SetActiveInteractable(IInteractable interactable, bool lockPlayer)
+    {
+        _activeInteractable = lockPlayer ? interactable : null;
+
+        _movement.InputEnabled = !lockPlayer;
+
+        if (_camInputController != null)
+            _camInputController.enabled = !lockPlayer;
+
+        Cursor.lockState = lockPlayer ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = lockPlayer;
+
+        _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
+    }
+
+    // Visualizes the interaction radius in the Scene view
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, _interactRadius);
+    }
+}
