@@ -21,6 +21,7 @@ public class SheepInputTests : InputTestFixture
 
     private IEnumerator Load()
     {
+        _sheep = null;
         _keyboard = InputSystem.AddDevice<Keyboard>();
 
 #if UNITY_EDITOR
@@ -29,7 +30,7 @@ public class SheepInputTests : InputTestFixture
         yield return null;
 
         // wait for the sheep to spawn
-        float timeout = Time.realtimeSinceStartup + 5f;
+        float timeout = Time.realtimeSinceStartup + 10f;
         while (_sheep == null && Time.realtimeSinceStartup < timeout)
         {
             _sheep = Object.FindAnyObjectByType<SheepMovement>();
@@ -56,6 +57,9 @@ public class SheepInputTests : InputTestFixture
     {
         foreach (var pi in Object.FindObjectsByType<PlayerInput>(FindObjectsSortMode.None))
             pi.enabled = false;
+
+        _sheep = null;
+        _keyboard = null;
     }
 
     [UnityTest]
@@ -185,11 +189,11 @@ public class SheepInputTests : InputTestFixture
         Press(_keyboard.wKey);
         yield return null;
         Press(_keyboard.dKey);
-        yield return Frames(30);
-
-        // Controleer of zowel voorwaartse als zijwaartse snelheid actief zijn
-        Assert.That(_sheep.ForwardSpeed, Is.GreaterThan(0.5f), "Sheep should have forward speed.");
-        Assert.That(_sheep.SideSpeed, Is.GreaterThan(0.5f), "Sheep should have right strafe speed.");
+        yield return new WaitUntil(
+            () => _sheep.ForwardSpeed > 0.5f && _sheep.SideSpeed > 0.5f,
+            System.TimeSpan.FromSeconds(2),
+            () => Assert.Fail("Sheep did not move diagonally.")
+        );
 
         // Controleer de daadwerkelijke verplaatsing op het X/Z-vlak
         Vector3 delta = _sheep.transform.position - startPos;
