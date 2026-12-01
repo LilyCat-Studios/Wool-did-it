@@ -131,8 +131,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46999101e7cea2b45b99d1f3d26d4039, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  _contentRoot: {fileID: 0}
-  _lobbyPrefab: {fileID: 0}
+  _contentRoot: {fileID: 1023566255}
+  _lobbyPrefab: {fileID: 210570544920376214, guid: 1a9075c5f1b22ac4dbff983f528c5862, type: 3}
 --- !u!1 &33223766
 GameObject:
   m_ObjectHideFlags: 0
@@ -2115,9 +2115,21 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 26515453}
     - target: {fileID: 6340460995698560360, guid: d76744a9566521b48adaa0bf22115f75, type: 3}
+      propertyPath: _lobbyBrowser
+      value: 
+      objectReference: {fileID: 26515453}
+    - target: {fileID: 6340460995698560360, guid: d76744a9566521b48adaa0bf22115f75, type: 3}
       propertyPath: networkManager
       value: 
       objectReference: {fileID: 1158858350}
+    - target: {fileID: 6340460995698560360, guid: d76744a9566521b48adaa0bf22115f75, type: 3}
+      propertyPath: _networkManager
+      value: 
+      objectReference: {fileID: 1158858350}
+    - target: {fileID: 6340460995698560360, guid: d76744a9566521b48adaa0bf22115f75, type: 3}
+      propertyPath: _transportSwitcher
+      value: 
+      objectReference: {fileID: 2043563986}
     - target: {fileID: 7686615458165577949, guid: d76744a9566521b48adaa0bf22115f75, type: 3}
       propertyPath: m_LocalPosition.x
       value: 30.67084
@@ -2972,6 +2984,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2043563986 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1568461721613458609, guid: d2b7a258119a9fd4e80b35c499d43505, type: 3}
+  m_PrefabInstance: {fileID: 1158858348}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87eff71583bc7bb40999f437a2ee15f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TransportSwitcher
 --- !u!1 &2079511062
 GameObject:
   m_ObjectHideFlags: 0
