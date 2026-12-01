@@ -46,6 +46,14 @@ public class PlayerMessageTests
         Assert.That(_messageCanvas, Is.Not.Null, "Parent Canvas is missing on prefab.");
     }
 
+    [UnityTearDown]
+    public IEnumerator Cleanup()
+    {
+        yield return NetworkTestCleanup.StopNetwork();
+        _playerMessage = null;
+        _messageCanvas = null;
+    }
+
     [UnityTest]
     public IEnumerator InitialState_StartsHidden()
     {
