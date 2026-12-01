@@ -2547,14 +2547,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5957538798325976543, guid: 8d7e19258812eaa49b53bd6424b86ea3, type: 3}
-      propertyPath: m_ControllerManager.Controllers.Array.data[0].Input.InputAction
-      value: 
-      objectReference: {fileID: -5630151704836100654, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
-    - target: {fileID: 5957538798325976543, guid: 8d7e19258812eaa49b53bd6424b86ea3, type: 3}
-      propertyPath: m_ControllerManager.Controllers.Array.data[1].Input.InputAction
-      value: 
-      objectReference: {fileID: -5630151704836100654, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
     - target: {fileID: 8317790959349653426, guid: 8d7e19258812eaa49b53bd6424b86ea3, type: 3}
       propertyPath: m_Name
       value: CinemachineCamera
