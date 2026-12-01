@@ -13,6 +13,8 @@ public class WorldCanvasInteract : MonoBehaviour, IInteractable
 
     private bool _isInteracting = false;
 
+    public int InteractionPriority => 20;
+
     private void Start()
     {
         // Keep disabled at start so SheepMovement's FindAnyObjectByType always finds the Player Camera

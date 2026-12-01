@@ -52,26 +52,42 @@ public class PlayerInteractor : NetworkBehaviour
     {
         if (!isOwner || !value.isPressed) return;
 
-        // 1. If currently locked onto a World Canvas, pressing E exits it
+        // If currently locked onto a World Canvas, pressing E exits it
         if (_activeInteractable != null)
         {
             _activeInteractable.Interact(this);
             return;
         }
 
-        // 2. Find the closest interactable object around the player
+        // Find the closest interactable object around the player
         IInteractable closest = GetClosestInteractable();
-        if (closest != null)
+
+        if (closest != null && closest.InteractionPriority > 0)
         {
             closest.Interact(this);
+            return;
         }
+
+        if (Sheep != null && Sheep.Carried != null)
+        {
+            Sheep.RequestDropClue();
+            return;
+        }
+
+        // Otherwise interact with nearby clue or other default object
+        closest?.Interact(this);
     }
 
     private IInteractable GetClosestInteractable()
     {
-        Collider[] hits = Physics.OverlapSphere(transform.position, _interactRadius, _interactLayer);
+        Collider[] hits = Physics.OverlapSphere(
+            transform.position, 
+            _interactRadius, 
+            _interactLayer
+        );
         
         IInteractable closestInteractable = null;
+        int highestPriority = int.MinValue;
         float closestDistanceSqr = Mathf.Infinity;
 
         foreach (Collider hit in hits)
@@ -79,10 +95,13 @@ public class PlayerInteractor : NetworkBehaviour
             IInteractable interactable = hit.GetComponentInParent<IInteractable>();
             if (interactable == null) continue;
 
-            // Use sqrMagnitude for faster distance comparison
+            int priority = interactable.InteractionPriority;
             float distSqr = (hit.transform.position - transform.position).sqrMagnitude;
-            if (distSqr < closestDistanceSqr)
+            
+            if (priority > highestPriority ||
+                (priority == highestPriority && distSqr < closestDistanceSqr))
             {
+                highestPriority = priority;
                 closestDistanceSqr = distSqr;
                 closestInteractable = interactable;
             }

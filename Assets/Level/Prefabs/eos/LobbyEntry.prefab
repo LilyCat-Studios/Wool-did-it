@@ -93,7 +93,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 7.45
+  m_fontSize: 72
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -251,7 +251,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 7.45
+  m_fontSize: 72
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -408,7 +408,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 7.45
+  m_fontSize: 72
   m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -592,9 +592,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 117320bc283e09e42a846f4487e6cfe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  _lobbyNameText: {fileID: 0}
-  _detailsText: {fileID: 0}
-  _joinButton: {fileID: 0}
+  _lobbyNameText: {fileID: 7617942013223349424}
+  _detailsText: {fileID: 9068444999648039089}
+  _joinButton: {fileID: 7734185243902103173}
 --- !u!1 &6956293540860780879
 GameObject:
   m_ObjectHideFlags: 0
