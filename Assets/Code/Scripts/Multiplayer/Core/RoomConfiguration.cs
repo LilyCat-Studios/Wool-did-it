@@ -18,12 +18,12 @@ public enum GameDifficulty
 public class RoomConfiguration
 {
     [Header("Lobby Settings")]
-    public string roomName = "My Room";
-    public RoomVisibility visibility = RoomVisibility.Public;
+    public string RoomName = "My Room";
+    public RoomVisibility Visibility = RoomVisibility.Public;
     [Range(2, 8)]
-    public int maxPlayers = 8;
+    public int MaxPlayers = 8;
 
     [Header("Gameplay Settings")]
-    public GameDifficulty difficulty = GameDifficulty.Normal;
-    public int startingSheep = 5;
+    public GameDifficulty Difficulty = GameDifficulty.Normal;
+    public int StartingSheep = 5;
 }

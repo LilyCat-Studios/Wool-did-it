@@ -25,6 +25,10 @@ public class TransportSwitcher : MonoBehaviour
     private bool _isSwitching;
     private bool _wasConnected;
 
+    public bool IsUsingEOS =>
+        _networkManager != null &&
+        _networkManager.transport == _eosTransport;
+
     private void Awake()
     {
         ResolveComponents();
@@ -88,10 +92,23 @@ public class TransportSwitcher : MonoBehaviour
     private IEnumerator SwitchToLocal()
     {
         _isSwitching = true;
+
         yield return ShutdownAndWait();
 
-        _networkManager.transport = _localTransport;
-        _networkManager.StartHost();
+        // Only change transport if it is actually different.
+        // Avoid assigning the same transport while PurrNet is using it.
+        if (_networkManager.transport != _localTransport)
+        {
+            _networkManager.transport = _localTransport;
+        }
+
+        // Don't start another host if one is already running.
+        if (_networkManager.serverState == ConnectionState.Disconnected &&
+            _networkManager.clientState == ConnectionState.Disconnected)
+        {
+            _networkManager.StartHost();
+        }
+
         _isSwitching = false;
     }
 

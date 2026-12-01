@@ -237,10 +237,11 @@ MonoBehaviour:
   _parent: {fileID: 0}
   _invertedPathToNearestParent: 
   _directChildren: []
-  _interactDistance: 4
+  _interactRadius: 6
   _interactLayer:
     serializedVersion: 2
     m_Bits: 64
+  _vcamBlendDuration: 0.5
 --- !u!1 &9125071037719191751
 GameObject:
   m_ObjectHideFlags: 0

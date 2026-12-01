@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 public class LobbyEntryUI : MonoBehaviour
 {
-    [SerializeField] private TMP_Text lobbyNameText;
-    [SerializeField] private TMP_Text detailsText;
-    [SerializeField] private Button joinButton;
+    [SerializeField] private TMP_Text _lobbyNameText;
+    [SerializeField] private TMP_Text _detailsText;
+    [SerializeField] private Button _joinButton;
 
     public void Setup(
         string lobbyId,
@@ -15,16 +15,16 @@ public class LobbyEntryUI : MonoBehaviour
         int currentPlayers,
         int maxPlayers)
     {
-        lobbyNameText.text = lobbyName;
+        _lobbyNameText.text = lobbyName;
 
-        detailsText.text =
+        _detailsText.text =
             $"Code: {roomCode} | {currentPlayers}/{maxPlayers}";
 
-        joinButton.onClick.RemoveAllListeners();
+        _joinButton.onClick.RemoveAllListeners();
 
-        joinButton.onClick.AddListener(() =>
+        _joinButton.onClick.AddListener(() =>
         {
-            EOSLobbyManager.Instance.JoinLobby(lobbyId);
+            MultiplayerManager.Instance.JoinLobby(lobbyId);
         });
     }
 }

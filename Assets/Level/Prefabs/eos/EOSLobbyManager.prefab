@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3f144f1d7bde2047b9212b02b301799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  gameSceneName: GameScene
+  gameSceneName: SheepExampleScene
   lobbyBrowser: {fileID: 0}
   networkManager: {fileID: 0}
   eosTransport: {fileID: 0}

@@ -51,7 +51,6 @@ public class PlayerInteractor : NetworkBehaviour
     private void OnInteract(InputValue value)
     {
         if (!isOwner || !value.isPressed) return;
-        Debug.Log($"PlayerInteractor.OnInteract() called by {gameObject.name}");
 
         // 1. If currently locked onto a World Canvas, pressing E exits it
         if (_activeInteractable != null)

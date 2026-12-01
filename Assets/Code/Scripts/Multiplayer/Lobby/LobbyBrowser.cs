@@ -3,25 +3,25 @@ using UnityEngine;
 
 public class LobbyBrowser : MonoBehaviour
 {
-    [SerializeField] private Transform contentRoot;
-    [SerializeField] private LobbyEntryUI lobbyPrefab;
+    [SerializeField] private Transform _contentRoot;
+    [SerializeField] private LobbyEntryUI _lobbyPrefab;
 
-    private readonly List<GameObject> spawnedEntries =
+    private readonly List<GameObject> _spawnedEntries =
         new();
 
     private void Start()
     {
-        EOSLobbyManager.Instance.SetLobbyBrowser(this);
+        MultiplayerManager.Instance.SetLobbyBrowser(this);
     }
 
     public void ClearList()
     {
-        foreach (GameObject obj in spawnedEntries)
+        foreach (GameObject obj in _spawnedEntries)
         {
             Destroy(obj);
         }
 
-        spawnedEntries.Clear();
+        _spawnedEntries.Clear();
     }
 
     public void AddLobby(
@@ -32,7 +32,7 @@ public class LobbyBrowser : MonoBehaviour
         int maxPlayers)
     {
         LobbyEntryUI entry =
-            Instantiate(lobbyPrefab, contentRoot);
+            Instantiate(_lobbyPrefab, _contentRoot);
 
         entry.Setup(
             lobbyId,
@@ -41,6 +41,6 @@ public class LobbyBrowser : MonoBehaviour
             currentPlayers,
             maxPlayers);
 
-        spawnedEntries.Add(entry.gameObject);
+        _spawnedEntries.Add(entry.gameObject);
     }
 }

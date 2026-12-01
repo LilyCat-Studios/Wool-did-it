@@ -9,33 +9,34 @@ using PurrNet.Transports;
 using UnityEngine;
 using Attribute = Epic.OnlineServices.Lobby.Attribute;
 
-public class EOSLobbyManager : MonoBehaviour
+public class MultiplayerManager : MonoBehaviour
 {
-    public static EOSLobbyManager Instance { get; private set; }
+    public static MultiplayerManager Instance { get; private set; }
 
-    private const string BucketId = "WoolDidItBucket_v0.0.1";
-    private const string GameTag = "WOOLDIDIT";
-    private const string RoomCodeChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    private const int RoomCodeLength = 6;
-    private const uint MaxPlayers = 8;
+    private const string _bucketId = "WoolDidItBucket_v0.0.1";
+    private const string _gameTag = "WOOLDIDIT";
+    private const string _roomCodeChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private const int _roomCodeLength = 6;
+    private const uint _maxPlayers = 8;
 
     [Header("Scenes")]
-    [SerializeField] private string gameSceneName = "GameScene";
+    [SerializeField] private string _gameSceneName = "GameScene";
 
     [Header("References")]
-    [SerializeField] private LobbyBrowser lobbyBrowser;
-    [SerializeField] private NetworkManager networkManager;
-    [SerializeField] private EOSTransport eosTransport;
+    [SerializeField] private LobbyBrowser _lobbyBrowser;
+    [SerializeField] private NetworkManager _networkManager;
+    // [SerializeField] private EOSTransport eosTransport;
+    [SerializeField] private TransportSwitcher _transportSwitcher;
 
-    private ProductUserId localUserId;
-    private string currentLobbyId;
-    private bool isHost;
-    private bool deviceIdRetried;
-    private bool isJoiningLobby;
-    private bool isInLobby;
-    private bool userCreated;
+    private ProductUserId _localUserId;
+    private string _currentLobbyId;
+    private bool _isHost;
+    private bool _deviceIdRetried;
+    private bool _isJoiningLobby;
+    private bool _isInLobby;
+    private bool _userCreated;
 
-    public bool IsLoggedIn => localUserId != null && localUserId.IsValid();
+    public bool IsLoggedIn => _localUserId != null && _localUserId.IsValid();
 
     private void Awake()
     {
@@ -53,8 +54,23 @@ public class EOSLobbyManager : MonoBehaviour
 
     private IEnumerator Start()
     {
-        while (EOSManager.Instance == null || EOSManager.Instance.GetEOSPlatformInterface() == null)
+        ResolveReferences();
+
+        if (_transportSwitcher == null)
+        {
+            Debug.LogError("[EOS] TransportSwitcher reference is missing.");
+            yield break;
+        }
+
+        // Start the initial scene using LocalTransport.
+        _transportSwitcher.StartOffline();
+
+        // Wait for EOS to initialize.
+        while (EOSManager.Instance == null ||
+               EOSManager.Instance.GetEOSPlatformInterface() == null)
+        {
             yield return null;
+        }
 
         CreateDeviceId(EOSManager.Instance.GetEOSConnectInterface());
     }
@@ -65,9 +81,9 @@ public class EOSLobbyManager : MonoBehaviour
             Instance = null;
 
         // Clean up if this object is destroyed mid-connection
-        if (networkManager != null)
+        if (_networkManager != null)
         {
-            networkManager.onServerConnectionState -= OnServerConnectionState;
+            _networkManager.onServerConnectionState -= OnServerConnectionState;
         }
     }
 
@@ -78,18 +94,21 @@ public class EOSLobbyManager : MonoBehaviour
 
     public void SetLobbyBrowser(LobbyBrowser browser)
     {
-        lobbyBrowser = browser;
+        _lobbyBrowser = browser;
         if (IsLoggedIn)
             RefreshLobbies();
     }
 
     private void ResolveReferences()
     {
-        if (networkManager == null)
-            networkManager = FindFirstObjectByType<NetworkManager>();
+        if (_networkManager == null)
+            _networkManager = FindFirstObjectByType<NetworkManager>();
 
-        if (eosTransport == null)
-            eosTransport = FindFirstObjectByType<EOSTransport>();
+        // if (eosTransport == null)
+        //     eosTransport = FindFirstObjectByType<EOSTransport>();
+
+        if (_transportSwitcher == null)
+            _transportSwitcher = FindFirstObjectByType<TransportSwitcher>();
     }
 
     #region Login
@@ -119,11 +138,11 @@ public class EOSLobbyManager : MonoBehaviour
                     OnLoggedIn(info.LocalUserId);
                     break;
 
-                case Result.InvalidUser when info.ContinuanceToken != null && !userCreated:
+                case Result.InvalidUser when info.ContinuanceToken != null && !_userCreated:
                     CreateUser(connect, info.ContinuanceToken);   // first launch on this device
                     break;
 
-                case Result.NotFound when !deviceIdRetried:
+                case Result.NotFound when !_deviceIdRetried:
                     ResetDeviceId(connect);
                     break;
 
@@ -136,7 +155,7 @@ public class EOSLobbyManager : MonoBehaviour
 
     private void CreateUser(ConnectInterface connect, ContinuanceToken token)
     {
-        userCreated = true;
+        _userCreated = true;
         CreateUserOptions options = new() { ContinuanceToken = token };
 
         connect.CreateUser(ref options, null, (ref CreateUserCallbackInfo info) =>
@@ -150,7 +169,7 @@ public class EOSLobbyManager : MonoBehaviour
 
     private void ResetDeviceId(ConnectInterface connect)
     {
-        deviceIdRetried = true;
+        _deviceIdRetried = true;
         Debug.LogWarning("[EOS] Device ID not found. Recreating it...");
 
         DeleteDeviceIdOptions options = new();
@@ -159,8 +178,8 @@ public class EOSLobbyManager : MonoBehaviour
 
     private void OnLoggedIn(ProductUserId userId)
     {
-        localUserId = userId;
-        Debug.Log($"[EOS] Logged in: {localUserId}");
+        _localUserId = userId;
+        Debug.Log($"[EOS] Logged in: {_localUserId}");
         Debug.Log($"HasLoggedInWithConnect = {EOSManager.Instance.HasLoggedInWithConnect()}");
         RefreshLobbies();
     }
@@ -179,7 +198,7 @@ public class EOSLobbyManager : MonoBehaviour
 
         ResolveReferences();
 
-        if (networkManager == null)
+        if (_networkManager == null)
         {
             Debug.LogError("[EOS] NetworkManager reference is missing.");
             return;
@@ -190,11 +209,11 @@ public class EOSLobbyManager : MonoBehaviour
 
         CreateLobbyOptions options = new()
         {
-            LocalUserId = localUserId,
-            MaxLobbyMembers = MaxPlayers,
+            LocalUserId = _localUserId,
+            MaxLobbyMembers = _maxPlayers,
             PermissionLevel = LobbyPermissionLevel.Publicadvertised,
             PresenceEnabled = false,
-            BucketId = BucketId,
+            BucketId = _bucketId,
             AllowInvites = true
         };
 
@@ -206,8 +225,8 @@ public class EOSLobbyManager : MonoBehaviour
                 return;
             }
 
-            currentLobbyId = info.LobbyId;
-            isHost = true;
+            _currentLobbyId = info.LobbyId;
+            _isHost = true;
             SetLobbyAttributes(lobby, info.LobbyId, "Wool Did It Room", roomCode);
         });
     }
@@ -217,16 +236,16 @@ public class EOSLobbyManager : MonoBehaviour
         UpdateLobbyModificationOptions modOptions = new()
         {
             LobbyId = lobbyId,
-            LocalUserId = localUserId
+            LocalUserId = _localUserId
         };
 
         if (lobby.UpdateLobbyModification(ref modOptions, out LobbyModification mod) != Result.Success)
             return;
 
-        AddAttribute(mod, "HOST_PUID", localUserId.ToString());
+        AddAttribute(mod, "HOST_PUID", _localUserId.ToString());
         AddAttribute(mod, "LOBBY_NAME", lobbyName);
         AddAttribute(mod, "ROOM_CODE", roomCode);
-        AddAttribute(mod, "GAME_TAG", GameTag);
+        AddAttribute(mod, "GAME_TAG", _gameTag);
 
         UpdateLobbyOptions updateOptions = new() { LobbyModificationHandle = mod };
 
@@ -245,36 +264,66 @@ public class EOSLobbyManager : MonoBehaviour
         });
     }
 
-    private bool isStartingHost = false;
+    private bool _isStartingHost = false;
 
     private void StartHostSafe()
     {
-        if (networkManager == null)
+        ResolveReferences();
+
+        if (_transportSwitcher == null || _networkManager == null)
         {
-            Debug.LogError("[EOS] Cannot start host: NetworkManager is null.");
+            Debug.LogError("[EOS] TransportSwitcher or NetworkManager is missing.");
             return;
         }
 
-        if (isStartingHost || networkManager.isServer)
+        if (_isStartingHost)
         {
             Debug.LogWarning("[EOS] Host is already starting or running.");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(gameSceneName))
+        if (_networkManager.isServer && _transportSwitcher.IsUsingEOS)
         {
-            Debug.LogError("[EOS] Cannot start host: gameSceneName is empty.");
+            Debug.LogWarning("[EOS] EOS host is already running.");
             return;
         }
 
-        isStartingHost = true;
+        _isStartingHost = true;
 
-        // Ensure we don't accidentally double-subscribe
-        networkManager.onServerConnectionState -= OnServerConnectionState;
-        networkManager.onServerConnectionState += OnServerConnectionState;
+        _networkManager.onServerConnectionState -= OnServerConnectionState;
+        _networkManager.onServerConnectionState += OnServerConnectionState;
 
-        Debug.Log("[HOST] Calling StartHost()");
-        networkManager.StartHost();
+        Debug.Log("[EOS] Switching to EOS and starting host.");
+
+        _transportSwitcher.StartEOSHost();
+
+
+        // if (_networkManager == null)
+        // {
+        //     Debug.LogError("[EOS] Cannot start host: NetworkManager is null.");
+        //     return;
+        // }
+
+        // if (_isStartingHost || _networkManager.isServer)
+        // {
+        //     Debug.LogWarning("[EOS] Host is already starting or running.");
+        //     return;
+        // }
+
+        // if (string.IsNullOrWhiteSpace(_gameSceneName))
+        // {
+        //     Debug.LogError("[EOS] Cannot start host: gameSceneName is empty.");
+        //     return;
+        // }
+
+        // _isStartingHost = true;
+
+        // // Ensure we don't accidentally double-subscribe
+        // _networkManager.onServerConnectionState -= OnServerConnectionState;
+        // _networkManager.onServerConnectionState += OnServerConnectionState;
+
+        // Debug.Log("[HOST] Calling StartHost()");
+        // _networkManager.StartHost();
     }
 
     private void OnServerConnectionState(ConnectionState state)
@@ -284,15 +333,15 @@ public class EOSLobbyManager : MonoBehaviour
         if (state == ConnectionState.Connecting)
             return;
 
-        networkManager.onServerConnectionState -= OnServerConnectionState;
-        isStartingHost = false;
+        _networkManager.onServerConnectionState -= OnServerConnectionState;
+        _isStartingHost = false;
 
         if (state == ConnectionState.Connected)
         {
             Debug.Log("[HOST] Server is running!");
-            Debug.Log($"[HOST] Loading scene: {gameSceneName}");
+            Debug.Log($"[HOST] Loading scene: {_gameSceneName}");
 
-            networkManager.sceneModule.LoadSceneAsync(gameSceneName);
+            _networkManager.sceneModule.LoadSceneAsync(_gameSceneName);
         }
         else
         {
@@ -321,7 +370,7 @@ public class EOSLobbyManager : MonoBehaviour
 
     public void RefreshLobbies()
     {
-        if (lobbyBrowser == null || !IsLoggedIn)
+        if (_lobbyBrowser == null || !IsLoggedIn)
             return;
 
         LobbyInterface lobby = EOSManager.Instance.GetEOSLobbyInterface();
@@ -336,16 +385,16 @@ public class EOSLobbyManager : MonoBehaviour
             Parameter = new AttributeData
             {
                 Key = "GAME_TAG",
-                Value = new AttributeDataValue { AsUtf8 = GameTag }
+                Value = new AttributeDataValue { AsUtf8 = _gameTag }
             }
         };
         search.SetParameter(ref paramOptions);
 
-        LobbySearchFindOptions findOptions = new() { LocalUserId = localUserId };
+        LobbySearchFindOptions findOptions = new() { LocalUserId = _localUserId };
 
         search.Find(ref findOptions, null, (ref LobbySearchFindCallbackInfo info) =>
         {
-            if (info.ResultCode == Result.Success && lobbyBrowser != null)
+            if (info.ResultCode == Result.Success && _lobbyBrowser != null)
                 PopulateBrowser(search);
 
             search.Release();
@@ -354,7 +403,7 @@ public class EOSLobbyManager : MonoBehaviour
 
     private void PopulateBrowser(LobbySearch search)
     {
-        lobbyBrowser.ClearList();
+        _lobbyBrowser.ClearList();
 
         LobbySearchGetSearchResultCountOptions countOptions = new();
         uint count = search.GetSearchResultCount(ref countOptions);
@@ -379,7 +428,7 @@ public class EOSLobbyManager : MonoBehaviour
         int maxPlayers = (int)info.Value.MaxMembers;
         int currentPlayers = maxPlayers - (int)info.Value.AvailableSlots;
 
-        lobbyBrowser.AddLobby(
+        _lobbyBrowser.AddLobby(
             info.Value.LobbyId,
             GetAttribute(details, "LOBBY_NAME", "Unnamed Room"),
             GetAttribute(details, "ROOM_CODE", "------"),
@@ -392,19 +441,26 @@ public class EOSLobbyManager : MonoBehaviour
         if (!IsLoggedIn)
             return;
 
-        if (isJoiningLobby || isInLobby)
+        if (_isJoiningLobby || _isInLobby)
         {
             Debug.LogWarning("[EOS] Already joining or in a lobby!");
             return;
         }
 
-        isJoiningLobby = true;
+        _isJoiningLobby = true;
 
         ResolveReferences();
 
-        if (networkManager == null || eosTransport == null)
+        // if (_networkManager == null || eosTransport == null)
+        // {
+        //     Debug.LogError("[EOS] NetworkManager or EOSTransport reference is missing.");
+        //     return;
+        // }
+
+        if (_transportSwitcher == null)
         {
-            Debug.LogError("[EOS] NetworkManager or EOSTransport reference is missing.");
+            Debug.LogError("[EOS] TransportSwitcher reference is missing.");
+            _isJoiningLobby = false;
             return;
         }
 
@@ -417,7 +473,7 @@ public class EOSLobbyManager : MonoBehaviour
         LobbySearchSetLobbyIdOptions idOptions = new() { LobbyId = lobbyId };
         search.SetLobbyId(ref idOptions);
 
-        LobbySearchFindOptions findOptions = new() { LocalUserId = localUserId };
+        LobbySearchFindOptions findOptions = new() { LocalUserId = _localUserId };
 
         search.Find(ref findOptions, null, (ref LobbySearchFindCallbackInfo findInfo) =>
         {
@@ -435,7 +491,7 @@ public class EOSLobbyManager : MonoBehaviour
             JoinLobbyOptions joinOptions = new()
             {
                 LobbyDetailsHandle = details,
-                LocalUserId = localUserId,
+                LocalUserId = _localUserId,
                 PresenceEnabled = false
             };
 
@@ -450,66 +506,92 @@ public class EOSLobbyManager : MonoBehaviour
                     return;
                 }
 
-                currentLobbyId = lobbyId;
-                isHost = false;
-                isInLobby = true;
-                isJoiningLobby = false;
+                _currentLobbyId = lobbyId;
+                _isHost = false;
+                _isInLobby = true;
+                _isJoiningLobby = false;
 
                 Debug.Log($"[EOS] Joined lobby: {lobbyId}");
                 Debug.Log($"[EOS] Host PUID: {hostPuid}");
 
-                eosTransport.remoteProductUserId = hostPuid;
+                // eosTransport.remoteProductUserId = hostPuid;
 
-                // Listen for PurrNet connection status
-                networkManager.onClientConnectionState -= OnClientConnectionState;
-                networkManager.onClientConnectionState += OnClientConnectionState;
+                // // Listen for PurrNet connection status
+                // _networkManager.onClientConnectionState -= OnClientConnectionState;
+                // _networkManager.onClientConnectionState += OnClientConnectionState;
 
-                Debug.Log("[PurrNet] Starting client...");
+                // Debug.Log("[PurrNet] Starting client...");
 
-                networkManager.StartClient();
+                // _networkManager.StartClient();
+
+                Debug.Log("[EOS] Starting client through TransportSwitcher.");
+
+                _transportSwitcher.StartEOSClient(hostPuid);
             });
         });
     }
 
-    private void OnClientConnectionState(ConnectionState state)
-    {
-        Debug.Log($"[PurrNet] Client state: {state}");
+    // private void OnClientConnectionState(ConnectionState state)
+    // {
+    //     Debug.Log($"[PurrNet] Client state: {state}");
 
-        if (state == ConnectionState.Connected)
-        {
-            Debug.Log("[PurrNet] Successfully connected to host!");
-        }
-        else if (state == ConnectionState.Disconnected)
-        {
-            Debug.LogError("[PurrNet] Client disconnected!");
-        }
-    }
+    //     if (state == ConnectionState.Connected)
+    //     {
+    //         Debug.Log("[PurrNet] Successfully connected to host!");
+    //     }
+    //     else if (state == ConnectionState.Disconnected)
+    //     {
+    //         Debug.LogError("[PurrNet] Client disconnected!");
+    //     }
+    // }
 
     #endregion
 
     #region Cleanup
 
-    private void LeaveCurrentLobby()
+    public void LeaveCurrentLobby()
     {
-        if (string.IsNullOrEmpty(currentLobbyId) || !IsLoggedIn || EOSManager.Instance == null)
+        if (_transportSwitcher != null)
+            _transportSwitcher.StopNetworking();
+
+        if (string.IsNullOrEmpty(_currentLobbyId) ||
+            !IsLoggedIn ||
+            EOSManager.Instance == null)
+        {
             return;
+        }
 
         LobbyInterface lobby = EOSManager.Instance.GetEOSLobbyInterface();
-        if (lobby == null)
-            return;
 
-        if (isHost)
+        if (lobby == null) return;
+
+        if (_isHost)
         {
-            DestroyLobbyOptions options = new() { LobbyId = currentLobbyId, LocalUserId = localUserId };
-            lobby.DestroyLobby(ref options, null, (ref DestroyLobbyCallbackInfo _) => { });
+            DestroyLobbyOptions options = new()
+            {
+                LobbyId = _currentLobbyId,
+                LocalUserId = _localUserId
+            };
+
+            lobby.DestroyLobby(ref options, null,
+                (ref DestroyLobbyCallbackInfo _) => { });
         }
         else
         {
-            LeaveLobbyOptions options = new() { LobbyId = currentLobbyId, LocalUserId = localUserId };
-            lobby.LeaveLobby(ref options, null, (ref LeaveLobbyCallbackInfo _) => { });
+            LeaveLobbyOptions options = new()
+            {
+                LobbyId = _currentLobbyId,
+                LocalUserId = _localUserId
+            };
+
+            lobby.LeaveLobby(ref options, null,
+                (ref LeaveLobbyCallbackInfo _) => { });
         }
 
-        currentLobbyId = null;
+        _currentLobbyId = null;
+        _isHost = false;
+        _isInLobby = false;
+        _isJoiningLobby = false;
     }
 
     #endregion
@@ -532,9 +614,9 @@ public class EOSLobbyManager : MonoBehaviour
 
     private static string GenerateRoomCode()
     {
-        char[] code = new char[RoomCodeLength];
+        char[] code = new char[_roomCodeLength];
         for (int i = 0; i < code.Length; i++)
-            code[i] = RoomCodeChars[Random.Range(0, RoomCodeChars.Length)];
+            code[i] = _roomCodeChars[Random.Range(0, _roomCodeChars.Length)];
 
         return new string(code);
     }
