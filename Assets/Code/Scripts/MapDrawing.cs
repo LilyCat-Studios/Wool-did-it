@@ -7,10 +7,15 @@ public class MapDrawing : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private RawImage _drawingLayer;
-
+    [SerializeField] private Slider _brushSizeSlider;
+    
     [Header("Drawing Settings")]
     [SerializeField] private int _textureSize = 1024;
+    
     [SerializeField] private int _brushSize = 5;
+    [SerializeField] private int _minBrushSize = 1;
+    [SerializeField] private int _maxBrushSize = 30;
+    
     [SerializeField] private Color _drawColor = Color.red;
 
     private Texture2D _drawingTexture;
@@ -36,9 +41,28 @@ public class MapDrawing : MonoBehaviour
         _drawColor = Color.yellow;
     }
     
+    public void SetEraser()
+    {
+        _drawColor = Color.clear;
+    }
+    
+    public void SetBrushSize(float size)
+    {
+        _brushSize = Mathf.Clamp(
+            Mathf.RoundToInt(size),
+            _minBrushSize,
+            _maxBrushSize
+        );
+
+        Debug.Log($"Brush size: {_brushSize}");
+    }
+    
     private void Awake()
     {
         CreateDrawingTexture();
+
+        if (_brushSizeSlider)
+            _brushSizeSlider.value = _brushSize;
     }
 
     private void Update()
@@ -58,7 +82,7 @@ public class MapDrawing : MonoBehaviour
         if (!Mouse.current.leftButton.isPressed)
             return;
 
-        if (EventSystem.current != null &&
+        if (EventSystem.current &&
             EventSystem.current.IsPointerOverGameObject())
         {
             _lastDrawPosition = null;
