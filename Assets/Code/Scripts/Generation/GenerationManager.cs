@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -55,30 +57,57 @@ public class GenerationManager : MonoBehaviour
         destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
     }
 
-    private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength)
+    // /// <summary>
+    // /// Returns possible paths from a start location to a destination
+    // /// </summary>
+    // /// <param name="startLocation">Node that is the start location of the path</param>
+    // /// <param name="destination">Node that is the destination of the path</param>
+    // /// <param name="pathLength">Int that is the length of the path</param>
+    // /// <returns></returns>
+    // private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength)
+    // {
+    //     var allPaths = new List<List<Node>>();
+    //     var currentPath = new List<Node> { startLocation };
+    //     var visited = new List<Node> { startLocation };
+    //
+    //     RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths);
+    //     return allPaths;
+    // }
+
+    /// <summary>
+    /// Returns possible paths from a start location to a destination through a specified Node  
+    /// </summary>
+    /// <param name="startLocation">Node that is the start location of the path</param>
+    /// <param name="destination">Node that is the destination of the path</param>
+    /// <param name="pathLength">Int that is the length of the path</param>
+    /// <param name="waypoints">Node the path has to go through</param>
+    /// <returns></returns>
+    private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength,
+        List<Node> waypoints)
     {
         var allPaths = new List<List<Node>>();
         var currentPath = new List<Node> { startLocation };
         var visited = new List<Node> { startLocation };
 
-        RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths);
+        RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths, waypoints);
         return allPaths;
     }
 
     private void RecursivePathSearch(Node current, Node destination, int remainingSteps, List<Node> currentPath,
-        List<Node> visited, List<List<Node>> allPaths)
+        List<Node> visited, List<List<Node>> allPaths, List<Node> waypoints)
     {
         if (remainingSteps == 0)
         {
             if (current == destination)
             {
-                allPaths.Add(new List<Node>(currentPath));
+                if (CheckWaypoints(currentPath, waypoints))
+                {
+                    allPaths.Add(new List<Node>(currentPath));
+                }
             }
 
             return;
         }
-
-        // if (!_adjList.ContainsKey(current)) return;
 
         foreach (Node neighbor in current.connectedPaths)
         {
@@ -90,11 +119,16 @@ public class GenerationManager : MonoBehaviour
             currentPath.Add(neighbor);
             visited.Add(neighbor);
 
-            RecursivePathSearch(neighbor, destination, remainingSteps - 1, currentPath, visited, allPaths);
+            RecursivePathSearch(neighbor, destination, remainingSteps - 1, currentPath, visited, allPaths, waypoints);
 
             currentPath.RemoveAt(currentPath.Count - 1);
             visited.Remove(neighbor);
         }
+    }
+
+    private bool CheckWaypoints(List<Node> currentPath, List<Node> waypoints)
+    {
+        return waypoints.All(currentPath.Contains);
     }
 
     private void GeneratePathFromMiddle(Node startLocation)
