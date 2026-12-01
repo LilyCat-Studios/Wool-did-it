@@ -1,13 +1,11 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class GenerationManager : MonoBehaviour
 {
     private Node[] _nodes;
-    private NodePath[] _paths;
+    // private NodePath[] _paths;
 
     private Node _bodyLocation;
 
@@ -17,7 +15,7 @@ public class GenerationManager : MonoBehaviour
     private void Start()
     {
         _nodes = FindObjectsByType<Node>(FindObjectsSortMode.None);
-        _paths = FindObjectsByType<NodePath>(FindObjectsSortMode.None);
+        // _paths = FindObjectsByType<NodePath>(FindObjectsSortMode.None);
 
         _bodyLocation = _nodes[Random.Range(0, _nodes.Length)];
 
@@ -41,7 +39,12 @@ public class GenerationManager : MonoBehaviour
         Debug.Log(startLocation.connectedPaths.Length);
     }
 
-    private void FindValidPaths(Node startLocation, int pathLength)
+    /// <summary>
+    /// Returns the end nodes of all possible paths calculated from the starting location.
+    /// </summary>
+    /// <param name="startLocation"> Node the algorithm starts from </param>
+    /// <param name="pathLength"> Int that defines the length of the path </param>
+    private List<Node> FindValidPaths(Node startLocation, int pathLength)
     {
         Queue<(Node, int)> queue = new Queue<(Node, int)>();
         List<Node> exploredNodes = new List<Node>();
@@ -69,12 +72,13 @@ public class GenerationManager : MonoBehaviour
             }
         }
 
-
         //Debug check
         foreach (Node n in reachableNodes)
         {
             n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
             startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
         }
+
+        return reachableNodes;
     }
 }
