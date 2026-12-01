@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class LobbyBrowser : MonoBehaviour
 {
     [SerializeField] private Transform _contentRoot;
     [SerializeField] private LobbyEntryUI _lobbyPrefab;
+    [SerializeField] private TMP_InputField roomCodeInput;
 
     private readonly List<GameObject> _spawnedEntries =
         new();
@@ -13,6 +15,28 @@ public class LobbyBrowser : MonoBehaviour
     {
         MultiplayerManager.Instance.SetLobbyBrowser(this);
     }
+
+    public void JoinByCode()
+    {
+        MultiplayerManager.Instance.JoinLobbyByRoomCode(
+            roomCodeInput.text
+        );
+    }
+
+    public void RefreshRooms()
+    {
+        MultiplayerManager.Instance.RefreshLobbies();
+    }
+
+    public void HostRoom()
+    {
+        MultiplayerManager.Instance.CreateDefaultLobby();
+    }
+
+    // public void LeaveRoom()
+    // {
+    //     MultiplayerManager.Instance.LeaveCurrentLobby();
+    // }
 
     public void ClearList()
     {

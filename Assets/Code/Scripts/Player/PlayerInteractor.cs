@@ -22,13 +22,13 @@ public class PlayerInteractor : NetworkBehaviour
     private IInteractable _activeInteractable;
 
     // Public property so Clues can easily call SheepController methods
-    // public SheepController Sheep { get; private set; }
+    // public SheepController _sheep { get; private set; }
 
     private void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
         _movement = GetComponent<SheepMovement>();
-        // Sheep = GetComponent<SheepController>();
+        // _sheep = GetComponent<SheepController>();
     }
 
     protected override void OnSpawned(bool asServer)
@@ -68,11 +68,11 @@ public class PlayerInteractor : NetworkBehaviour
             return;
         }
 
-        if (Sheep != null && Sheep.Carried != null)
-        {
-            Sheep.RequestDropClue();
-            return;
-        }
+        // if (_sheep != null && _sheep.Carried != null)
+        // {
+        //     _sheep.RequestDropClue();
+        //     return;
+        // }
 
         // Otherwise interact with nearby clue or other default object
         closest?.Interact(this);
