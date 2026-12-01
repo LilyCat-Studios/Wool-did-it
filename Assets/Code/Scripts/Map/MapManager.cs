@@ -9,12 +9,18 @@ public class MapManager : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_openMapAction == null)
+            return;
+
         _openMapAction.action.performed += OnOpenMap;
         _openMapAction.action.Enable();
     }
 
     private void OnDisable()
     {
+        if (_openMapAction == null)
+            return;
+
         _openMapAction.action.performed -= OnOpenMap;
         _openMapAction.action.Disable();
     }
@@ -26,6 +32,9 @@ public class MapManager : MonoBehaviour
 
     private void ToggleMap()
     {
+        if (_mapPanel == null)
+            return;
+
         _mapPanel.SetActive(!_mapPanel.activeSelf);
     }
 }

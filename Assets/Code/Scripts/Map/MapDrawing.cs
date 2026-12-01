@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -8,44 +9,36 @@ public class MapDrawing : MonoBehaviour
     [Header("References")]
     [SerializeField] private RawImage _drawingLayer;
     [SerializeField] private Slider _brushSizeSlider;
-    
+    [SerializeField] private Image _brushPreview;
+
     [Header("Drawing Settings")]
     [SerializeField] private int _textureSize = 1024;
-    
     [SerializeField] private int _brushSize = 5;
     [SerializeField] private int _minBrushSize = 1;
     [SerializeField] private int _maxBrushSize = 30;
-    
     [SerializeField] private Color _drawColor = Color.red;
 
     private Texture2D _drawingTexture;
     private Vector2? _lastDrawPosition;
 
-    public void SetRedColor()
+    public void SetDrawColor(Color color)
     {
-        _drawColor = Color.red;
+        _drawColor = color;
     }
 
-    public void SetBlueColor()
-    {
-        _drawColor = Color.blue;
-    }
-
-    public void SetGreenColor()
-    {
-        _drawColor = Color.green;
-    }
-
-    public void SetYellowColor()
-    {
-        _drawColor = Color.yellow;
-    }
-    
     public void SetEraser()
     {
         _drawColor = Color.clear;
     }
-    
+
+    public void SetEraseAll()
+    {
+        if (_drawingTexture != null)
+            Destroy(_drawingTexture);
+
+        CreateDrawingTexture();
+    }
+
     public void SetBrushSize(float size)
     {
         _brushSize = Mathf.Clamp(
@@ -53,10 +46,8 @@ public class MapDrawing : MonoBehaviour
             _minBrushSize,
             _maxBrushSize
         );
-
-        Debug.Log($"Brush size: {_brushSize}");
     }
-    
+
     private void Awake()
     {
         CreateDrawingTexture();
@@ -67,11 +58,23 @@ public class MapDrawing : MonoBehaviour
 
     private void Update()
     {
-        if (!_drawingLayer || !_drawingLayer.isActiveAndEnabled)
-            return;
-
         if (Mouse.current == null)
+        {
+            if (_brushPreview)
+                _brushPreview.enabled = false;
+
             return;
+        }
+
+        if (!_drawingLayer || !_drawingLayer.isActiveAndEnabled)
+        {
+            if (_brushPreview)
+                _brushPreview.enabled = false;
+
+            return;
+        }
+
+        UpdateBrushPreview();
 
         if (Mouse.current.leftButton.wasReleasedThisFrame)
         {
@@ -94,6 +97,9 @@ public class MapDrawing : MonoBehaviour
 
     private void CreateDrawingTexture()
     {
+        if (!_drawingLayer)
+            return;
+
         _drawingTexture = new Texture2D(
             _textureSize,
             _textureSize,
@@ -119,10 +125,20 @@ public class MapDrawing : MonoBehaviour
     {
         RectTransform rectTransform = _drawingLayer.rectTransform;
 
+        Canvas canvas = _drawingLayer.canvas;
+
+        Camera eventCamera = null;
+
+        if (canvas != null &&
+            canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+        {
+            eventCamera = canvas.worldCamera;
+        }
+
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 rectTransform,
                 Mouse.current.position.ReadValue(),
-                null,
+                eventCamera,
                 out Vector2 localPosition))
         {
             return;
@@ -154,6 +170,7 @@ public class MapDrawing : MonoBehaviour
         }
 
         _lastDrawPosition = drawPosition;
+
         _drawingTexture.Apply();
     }
 
@@ -165,6 +182,7 @@ public class MapDrawing : MonoBehaviour
         for (int i = 0; i <= steps; i++)
         {
             float t = steps == 0 ? 0f : (float)i / steps;
+
             Vector2 position = Vector2.Lerp(start, end, t);
 
             DrawBrush(position);
@@ -176,12 +194,18 @@ public class MapDrawing : MonoBehaviour
         int centerX = Mathf.RoundToInt(position.x);
         int centerY = Mathf.RoundToInt(position.y);
 
-        int radius = _brushSize / 2;
+        float radius = _brushSize / 2f;
+        float radiusSquared = radius * radius;
 
-        for (int x = -radius; x <= radius; x++)
+        int bounds = Mathf.CeilToInt(radius);
+
+        for (int x = -bounds; x <= bounds; x++)
         {
-            for (int y = -radius; y <= radius; y++)
+            for (int y = -bounds; y <= bounds; y++)
             {
+                if (x * x + y * y > radiusSquared)
+                    continue;
+
                 int pixelX = centerX + x;
                 int pixelY = centerY + y;
 
@@ -189,8 +213,65 @@ public class MapDrawing : MonoBehaviour
                     pixelY < 0 || pixelY >= _textureSize)
                     continue;
 
-                _drawingTexture.SetPixel(pixelX, pixelY, _drawColor);
+                _drawingTexture.SetPixel(
+                    pixelX,
+                    pixelY,
+                    _drawColor
+                );
             }
         }
+    }
+
+    private void UpdateBrushPreview()
+    {
+        if (!_brushPreview || !_drawingLayer)
+            return;
+
+        RectTransform drawingRect = _drawingLayer.rectTransform;
+        RectTransform previewRect = _brushPreview.rectTransform;
+
+        Canvas canvas = _drawingLayer.canvas;
+
+        Camera eventCamera = null;
+
+        if (canvas != null &&
+            canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+        {
+            eventCamera = canvas.worldCamera;
+        }
+
+        bool isInsideMap =
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                drawingRect,
+                Mouse.current.position.ReadValue(),
+                eventCamera,
+                out Vector2 localPosition
+            );
+
+        isInsideMap &= drawingRect.rect.Contains(localPosition);
+
+        bool isOverUI = EventSystem.current &&
+                        EventSystem.current.IsPointerOverGameObject();
+
+        _brushPreview.enabled = isInsideMap && !isOverUI;
+
+        if (!_brushPreview.enabled)
+            return;
+
+        previewRect.anchoredPosition = localPosition;
+
+        float width = drawingRect.rect.width *
+                      _brushSize / (float)_textureSize;
+
+        float height = drawingRect.rect.height *
+                       _brushSize / (float)_textureSize;
+
+        previewRect.sizeDelta = new Vector2(width, height);
+    }
+
+    private void OnDestroy()
+    {
+        if (_drawingTexture != null)
+            Destroy(_drawingTexture);
     }
 }
