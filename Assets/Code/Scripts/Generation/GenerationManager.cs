@@ -31,7 +31,70 @@ public class GenerationManager : MonoBehaviour
 
     private void GeneratePathFromStart(Node startLocation)
     {
-        FindValidPaths(startLocation, Random.Range(minPathLength, maxPathLength));
+        int pathLength = Random.Range(minPathLength, maxPathLength);
+
+        Node destination =
+            FindValidPaths(startLocation, pathLength)[Random.Range(0, maxPathLength)];
+
+        List<List<Node>> possiblePaths = FindPossiblePaths(startLocation, destination, pathLength);
+
+        List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
+
+        //TODO Remove debug checks
+        foreach (Node n in _nodes)
+        {
+            n.GetComponentInChildren<MeshRenderer>().material.color = Color.gray;
+        }
+
+        foreach (Node n in path)
+        {
+            n.GetComponentInChildren<MeshRenderer>().material.color = Color.green;
+        }
+
+        startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
+        destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
+    }
+
+    private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength)
+    {
+        var allPaths = new List<List<Node>>();
+        var currentPath = new List<Node> { startLocation };
+        var visited = new List<Node> { startLocation };
+
+        RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths);
+        return allPaths;
+    }
+
+    private void RecursivePathSearch(Node current, Node destination, int remainingSteps, List<Node> currentPath,
+        List<Node> visited, List<List<Node>> allPaths)
+    {
+        if (remainingSteps == 0)
+        {
+            if (current == destination)
+            {
+                allPaths.Add(new List<Node>(currentPath));
+            }
+
+            return;
+        }
+
+        // if (!_adjList.ContainsKey(current)) return;
+
+        foreach (Node neighbor in current.connectedPaths)
+        {
+            if (visited.Contains(neighbor))
+            {
+                continue;
+            }
+
+            currentPath.Add(neighbor);
+            visited.Add(neighbor);
+
+            RecursivePathSearch(neighbor, destination, remainingSteps - 1, currentPath, visited, allPaths);
+
+            currentPath.RemoveAt(currentPath.Count - 1);
+            visited.Remove(neighbor);
+        }
     }
 
     private void GeneratePathFromMiddle(Node startLocation)
