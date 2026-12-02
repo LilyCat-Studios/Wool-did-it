@@ -14,6 +14,7 @@ public class MapColorSelector : MonoBehaviour
 
     
     [Header("Color Settings")]
+    // TODO: Get colors from the sheep in the lobby
     [SerializeField] private List<Color> _sheepColors = new List<Color>
     {
         new Color(0.90f, 0.10f, 0.10f), // Red
