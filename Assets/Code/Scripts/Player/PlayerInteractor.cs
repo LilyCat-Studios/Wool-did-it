@@ -9,22 +9,46 @@ using UnityEngine.InputSystem;
 public class PlayerInteractor : NetworkBehaviour
 {
     [Header("Interaction Settings")]
-    [SerializeField] private float _interactRadius = 3f;
-    [SerializeField] private LayerMask _interactLayer;
+    [SerializeField] internal float _interactRadius = 3f;
+    [SerializeField] internal LayerMask _interactLayer;
 
     [Header("Camera Blend Settings")]
     [SerializeField] private float _vcamBlendDuration = 0.5f;
 
-    private PlayerInput _playerInput;
-    private SheepMovement _movement;
-    private CinemachineBrain _cinemachineBrain;
-    private CinemachineInputAxisController _camInputController;
-    private IInteractable _activeInteractable;
+    internal PlayerInput _playerInput;
+    internal SheepMovement _movement;
+    internal CinemachineBrain _cinemachineBrain;
+    internal CinemachineInputAxisController _camInputController;
+    internal IInteractable _activeInteractable;
 
     // Public property so Clues can easily call SheepController methods
     // public SheepController _sheep { get; private set; }
 
-    private void Awake()
+    public void SetCameraBlendSpeed(float duration)
+    {
+        if (_cinemachineBrain == null) return;
+
+        var blend = _cinemachineBrain.DefaultBlend;
+        blend.Time = duration;
+        _cinemachineBrain.DefaultBlend = blend;
+    }
+
+    public void SetActiveInteractable(IInteractable interactable, bool lockPlayer)
+    {
+        _activeInteractable = lockPlayer ? interactable : null;
+
+        _movement.InputEnabled = !lockPlayer;
+
+        if (_camInputController != null)
+            _camInputController.enabled = !lockPlayer;
+
+        Cursor.lockState = lockPlayer ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = lockPlayer;
+
+        _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
+    }
+
+    internal void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
         _movement = GetComponent<SheepMovement>();
@@ -51,7 +75,11 @@ public class PlayerInteractor : NetworkBehaviour
     private void OnInteract(InputValue value)
     {
         if (!isOwner || !value.isPressed) return;
+        HandleInteractPressed();
+    }
 
+    internal void HandleInteractPressed()
+    {
         // If currently locked onto a World Canvas, pressing E exits it
         if (_activeInteractable != null)
         {
@@ -78,14 +106,14 @@ public class PlayerInteractor : NetworkBehaviour
         closest?.Interact(this);
     }
 
-    private IInteractable GetClosestInteractable()
+    internal IInteractable GetClosestInteractable()
     {
         Collider[] hits = Physics.OverlapSphere(
-            transform.position, 
-            _interactRadius, 
+            transform.position,
+            _interactRadius,
             _interactLayer
         );
-        
+
         IInteractable closestInteractable = null;
         int highestPriority = int.MinValue;
         float closestDistanceSqr = Mathf.Infinity;
@@ -97,7 +125,7 @@ public class PlayerInteractor : NetworkBehaviour
 
             int priority = interactable.InteractionPriority;
             float distSqr = (hit.transform.position - transform.position).sqrMagnitude;
-            
+
             if (priority > highestPriority ||
                 (priority == highestPriority && distSqr < closestDistanceSqr))
             {
@@ -108,30 +136,6 @@ public class PlayerInteractor : NetworkBehaviour
         }
 
         return closestInteractable;
-    }
-
-    public void SetCameraBlendSpeed(float duration)
-    {
-        if (_cinemachineBrain == null) return;
-
-        var blend = _cinemachineBrain.DefaultBlend;
-        blend.Time = duration;
-        _cinemachineBrain.DefaultBlend = blend;
-    }
-
-    public void SetActiveInteractable(IInteractable interactable, bool lockPlayer)
-    {
-        _activeInteractable = lockPlayer ? interactable : null;
-
-        _movement.InputEnabled = !lockPlayer;
-
-        if (_camInputController != null)
-            _camInputController.enabled = !lockPlayer;
-
-        Cursor.lockState = lockPlayer ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = lockPlayer;
-
-        _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
     }
 
     // Visualizes the interaction radius in the Scene view
