@@ -96,14 +96,14 @@ public class MapDrawingPlayModeTests
     }
 
     [UnityTest]
-    public IEnumerator SetEraseAll_CreatesNewEmptyTexture()
+    public IEnumerator EraseAll_CreatesNewEmptyTexture()
     {
         Texture2D oldTexture = GetDrawingTexture();
 
         oldTexture.SetPixel(5, 5, Color.red);
         oldTexture.Apply();
 
-        _mapDrawing.SetEraseAll();
+        _mapDrawing.EraseAll();
 
         Texture2D newTexture = GetDrawingTexture();
 

@@ -31,7 +31,7 @@ public class MapDrawing : MonoBehaviour
         _drawColor = Color.clear;
     }
 
-    public void SetEraseAll()
+    public void EraseAll()
     {
         if (_drawingTexture != null)
             Destroy(_drawingTexture);
