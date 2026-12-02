@@ -31,12 +31,23 @@ public class MapColorSelector : MonoBehaviour
 
     public void SelectButton(Button button)
     {
+        if (button == null)
+        {
+            Debug.LogError("SelectButton: Button reference is missing!");
+            return;
+        }
+
         if (_selectedButton != null)
         {
             Outline oldOutline = _selectedButton.GetComponent<Outline>();
 
             if (oldOutline != null)
-                Destroy(oldOutline);
+            {
+                if (Application.isPlaying)
+                    Destroy(oldOutline);
+                else
+                    DestroyImmediate(oldOutline);
+            }
         }
 
         _selectedButton = button;
