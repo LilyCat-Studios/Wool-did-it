@@ -6,7 +6,7 @@ public class LobbyBrowser : MonoBehaviour
 {
     [SerializeField] private Transform _contentRoot;
     [SerializeField] private LobbyEntryUI _lobbyPrefab;
-    [SerializeField] private TMP_InputField roomCodeInput;
+    [SerializeField] private TMP_InputField _roomCodeInput;
 
     private readonly List<GameObject> _spawnedEntries =
         new();
@@ -19,7 +19,7 @@ public class LobbyBrowser : MonoBehaviour
     public void JoinByCode()
     {
         MultiplayerManager.Instance.JoinLobbyByRoomCode(
-            roomCodeInput.text
+            _roomCodeInput.text
         );
     }
 
