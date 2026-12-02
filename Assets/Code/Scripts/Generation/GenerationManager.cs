@@ -72,9 +72,9 @@ public class GenerationManager : MonoBehaviour
     private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength,
         List<Node> waypoints)
     {
-        var allPaths = new List<List<Node>>();
-        var currentPath = new List<Node> { startLocation };
-        var visited = new List<Node> { startLocation };
+        List<List<Node>> allPaths = new List<List<Node>>();
+        List<Node> currentPath = new List<Node> { startLocation };
+        List<Node> visited = new List<Node> { startLocation };
 
         RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths, waypoints);
         return allPaths;
