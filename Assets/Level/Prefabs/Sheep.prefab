@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 1437350269766067804}
   - component: {fileID: 7925536262234261230}
   - component: {fileID: 3440803816314268564}
+  - component: {fileID: 695845911484387594}
   - component: {fileID: 965443745685956214}
   m_Layer: 0
   m_Name: Sheep
@@ -215,6 +216,34 @@ MonoBehaviour:
   _gravity: -20
   _remoteSmoothing: 10
   _teleportDistance: 3
+--- !u!114 &695845911484387594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92fb9bc9b2fa77f40934170b49e6110c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::PlayerInteractor
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _interactRadius: 3
+  _interactLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  _vcamBlendDuration: 0.5
 --- !u!114 &965443745685956214
 MonoBehaviour:
   m_ObjectHideFlags: 0
