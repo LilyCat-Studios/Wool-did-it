@@ -10,9 +10,6 @@ using Attribute = Epic.OnlineServices.Lobby.Attribute;
 
 public class MultiplayerManager : MonoBehaviour
 {
-    [Header("Scenes")]
-    [SerializeField] private string _gameSceneName = "GameScene";
-
     [Header("References")]
     [SerializeField] private LobbyBrowser _lobbyBrowser;
     [SerializeField] private NetworkManager _networkManager;
@@ -265,9 +262,6 @@ public class MultiplayerManager : MonoBehaviour
     {
         if (Instance == this)
             Instance = null;
-
-        if (_networkManager != null)
-            _networkManager.onServerConnectionState -= OnServerConnectionState;
     }
 
     // ──────────────────────────── Private methods ─────────────────────────────
@@ -420,31 +414,8 @@ public class MultiplayerManager : MonoBehaviour
 
         _isStartingHost = true;
 
-        _networkManager.onServerConnectionState -= OnServerConnectionState;
-        _networkManager.onServerConnectionState += OnServerConnectionState;
-
         Debug.Log("[EOS] Switching to EOS and starting host.");
         _transportSwitcher.StartEOSHost();
-    }
-
-    private void OnServerConnectionState(ConnectionState state)
-    {
-        Debug.Log($"[HOST] Server state: {state}");
-
-        if (state == ConnectionState.Connecting)
-            return;
-
-        _networkManager.onServerConnectionState -= OnServerConnectionState;
-        _isStartingHost = false;
-
-        if (state != ConnectionState.Connected)
-        {
-            Debug.LogError($"[HOST] Server stopped: {state}");
-            return;
-        }
-
-        Debug.Log($"[HOST] Server is running! Loading scene: {_gameSceneName}");
-        _networkManager.sceneModule.LoadSceneAsync(_gameSceneName);
     }
 
     // Search & join
