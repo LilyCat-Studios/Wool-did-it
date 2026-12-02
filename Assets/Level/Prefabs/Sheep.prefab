@@ -242,7 +242,7 @@ MonoBehaviour:
   _interactRadius: 3
   _interactLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
   _vcamBlendDuration: 0.5
 --- !u!114 &965443745685956214
 MonoBehaviour:
