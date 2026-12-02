@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 public class GenerationManager : MonoBehaviour
@@ -13,6 +13,10 @@ public class GenerationManager : MonoBehaviour
 
     [SerializeField] private int minPathLength;
     [SerializeField] private int maxPathLength;
+
+    //TODO Remove temp variable
+    [FormerlySerializedAs("waypoints")] [SerializeField]
+    private List<Node> waypointsTemp;
 
     private void Start()
     {
@@ -38,7 +42,7 @@ public class GenerationManager : MonoBehaviour
         Node destination =
             FindValidPaths(startLocation, pathLength)[Random.Range(0, maxPathLength)];
 
-        List<List<Node>> possiblePaths = FindPossiblePaths(startLocation, destination, pathLength);
+        List<List<Node>> possiblePaths = FindPossiblePaths(startLocation, destination, pathLength, waypointsTemp);
 
         List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
 
@@ -56,23 +60,6 @@ public class GenerationManager : MonoBehaviour
         startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
         destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
     }
-
-    // /// <summary>
-    // /// Returns possible paths from a start location to a destination
-    // /// </summary>
-    // /// <param name="startLocation">Node that is the start location of the path</param>
-    // /// <param name="destination">Node that is the destination of the path</param>
-    // /// <param name="pathLength">Int that is the length of the path</param>
-    // /// <returns></returns>
-    // private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength)
-    // {
-    //     var allPaths = new List<List<Node>>();
-    //     var currentPath = new List<Node> { startLocation };
-    //     var visited = new List<Node> { startLocation };
-    //
-    //     RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths);
-    //     return allPaths;
-    // }
 
     /// <summary>
     /// Returns possible paths from a start location to a destination through a specified Node  
@@ -98,12 +85,10 @@ public class GenerationManager : MonoBehaviour
     {
         if (remainingSteps == 0)
         {
-            if (current == destination)
+            if (current != destination) return;
+            if (CheckWaypoints(currentPath, waypoints) || waypoints.Count == 0)
             {
-                if (CheckWaypoints(currentPath, waypoints))
-                {
-                    allPaths.Add(new List<Node>(currentPath));
-                }
+                allPaths.Add(new List<Node>(currentPath));
             }
 
             return;
@@ -159,17 +144,15 @@ public class GenerationManager : MonoBehaviour
                 reachableNodes.Add(currentNode);
             }
 
-            if (steps < pathLength)
+            if (steps >= pathLength) continue;
+            foreach (Node node in currentNode.connectedPaths)
             {
-                foreach (Node node in currentNode.connectedPaths)
-                {
-                    if (exploredNodes.Contains(node)) continue;
-                    queue.Enqueue((node, steps + 1));
-                }
+                if (exploredNodes.Contains(node)) continue;
+                queue.Enqueue((node, steps + 1));
             }
         }
 
-        //Debug check
+        //TODO Remove debug check
         foreach (Node n in reachableNodes)
         {
             n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
