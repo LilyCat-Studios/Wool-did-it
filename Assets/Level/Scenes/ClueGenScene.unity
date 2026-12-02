@@ -10008,7 +10008,19 @@ PrefabInstance:
     - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
       propertyPath: 'waypoints.Array.data[0]'
       value: 
-      objectReference: {fileID: 88609325}
+      objectReference: {fileID: 1044639290}
+    - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
+      propertyPath: 'waypoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1044639290}
+    - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
+      propertyPath: waypointsTemp.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
+      propertyPath: 'waypointsTemp.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1044639290}
     - target: {fileID: 8253968456727946960, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

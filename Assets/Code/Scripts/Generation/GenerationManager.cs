@@ -7,7 +7,6 @@ using Random = UnityEngine.Random;
 public class GenerationManager : MonoBehaviour
 {
     private Node[] _nodes;
-    // private NodePath[] _paths;
 
     private Node _bodyLocation;
 
@@ -21,21 +20,17 @@ public class GenerationManager : MonoBehaviour
     private void Start()
     {
         _nodes = FindObjectsByType<Node>(FindObjectsSortMode.None);
-        // _paths = FindObjectsByType<NodePath>(FindObjectsSortMode.None);
 
         _bodyLocation = _nodes[Random.Range(0, _nodes.Length)];
 
-        if ( /* Random.Range(0, 1) == 0 */ true)
-        {
-            GeneratePathFromStart(_bodyLocation);
-        }
-        else
-        {
-            GeneratePathFromMiddle(_bodyLocation);
-        }
+        GeneratePathFromStart(_bodyLocation, Color.yellow);
+        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.orange);
+        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.purple);
+        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.red);
+        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.darkGreen);
     }
 
-    private void GeneratePathFromStart(Node startLocation)
+    private void GeneratePathFromStart(Node startLocation, Color color)
     {
         int pathLength = Random.Range(minPathLength, maxPathLength);
 
@@ -47,18 +42,18 @@ public class GenerationManager : MonoBehaviour
         List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
 
         //TODO Remove debug checks
-        foreach (Node n in _nodes)
-        {
-            n.GetComponentInChildren<MeshRenderer>().material.color = Color.gray;
-        }
+        // foreach (Node n in _nodes)
+        // {
+        //     n.GetComponentInChildren<MeshRenderer>().material.color = Color.gray;
+        // }
 
         foreach (Node n in path)
         {
-            n.GetComponentInChildren<MeshRenderer>().material.color = Color.green;
+            n.GetComponentInChildren<MeshRenderer>().material.color = color;
         }
 
-        startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
-        destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
+        // startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
+        // destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
     }
 
     /// <summary>
@@ -116,11 +111,6 @@ public class GenerationManager : MonoBehaviour
         return waypoints.All(currentPath.Contains);
     }
 
-    private void GeneratePathFromMiddle(Node startLocation)
-    {
-        Debug.Log(startLocation.connectedPaths.Length);
-    }
-
     /// <summary>
     /// Returns the end nodes of all possible paths calculated from the starting location.
     /// </summary>
@@ -153,11 +143,11 @@ public class GenerationManager : MonoBehaviour
         }
 
         //TODO Remove debug check
-        foreach (Node n in reachableNodes)
-        {
-            n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
-            startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
-        }
+        // foreach (Node n in reachableNodes)
+        // {
+        //     n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
+        //     startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
+        // }
 
         return reachableNodes;
     }
