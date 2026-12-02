@@ -58,15 +58,7 @@ public class MapDrawing : MonoBehaviour
 
     private void Update()
     {
-        if (Mouse.current == null)
-        {
-            if (_brushPreview)
-                _brushPreview.enabled = false;
-
-            return;
-        }
-
-        if (!_drawingLayer || !_drawingLayer.isActiveAndEnabled)
+        if (Mouse.current == null || !_drawingLayer || !_drawingLayer.isActiveAndEnabled)
         {
             if (_brushPreview)
                 _brushPreview.enabled = false;
