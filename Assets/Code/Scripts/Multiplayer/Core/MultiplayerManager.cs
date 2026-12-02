@@ -20,12 +20,19 @@ public class MultiplayerManager : MonoBehaviour
 
     public static MultiplayerManager Instance { get; private set; }
 
-    public bool IsLoggedIn => _localUserId != null && _localUserId.IsValid();
+    /// <summary>
+    /// Test seam. When true, IsLoggedIn reports true without a real EOS login.
+    /// Only use it in tests that return before the first EOS call. 
+    /// Never set it in production code.
+    /// </summary>
+    internal bool _loggedInOverride;
+    public bool IsLoggedIn => 
+        _loggedInOverride || (_localUserId != null && _localUserId.IsValid());
 
     private const string _bucketId = "WoolDidItBucket_v0.0.1";
     private const string _gameTag = "WOOLDIDIT";
-    private const string _roomCodeChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    private const int _roomCodeLength = 6;
+    internal const string _roomCodeChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    internal const int _roomCodeLength = 6;
     private const uint _maxPlayers = 8;
     private const uint _maxBrowserResults = 25;
 
@@ -34,13 +41,13 @@ public class MultiplayerManager : MonoBehaviour
     private const string _roomCodeKey = "ROOM_CODE";
     private const string _gameTagKey = "GAME_TAG";
 
-    private ProductUserId _localUserId;
-    private string _currentLobbyId;
+    internal ProductUserId _localUserId;
+    internal string _currentLobbyId;
 
-    private bool _isHost;
-    private bool _isInLobby;
-    private bool _isJoiningLobby;
-    private bool _isSearchingRoomCode;
+    internal bool _isHost;
+    internal bool _isInLobby;
+    internal bool _isJoiningLobby;
+    internal bool _isSearchingRoomCode;
     private bool _isStartingHost;
     private bool _deviceIdRetried;
     private bool _userCreated;
@@ -252,7 +259,7 @@ public class MultiplayerManager : MonoBehaviour
         CreateDeviceId();
     }
 
-    private void OnApplicationQuit() => LeaveCurrentLobby();
+    internal void OnApplicationQuit() => LeaveCurrentLobby();
 
     private void OnDestroy()
     {
@@ -596,7 +603,7 @@ public class MultiplayerManager : MonoBehaviour
             : fallback;
     }
 
-    private static string GenerateRoomCode()
+    internal static string GenerateRoomCode()
     {
         char[] code = new char[_roomCodeLength];
 
