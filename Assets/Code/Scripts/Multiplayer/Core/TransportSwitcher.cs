@@ -10,11 +10,6 @@ using UnityEngine;
 [RequireComponent(typeof(EOSTransport))]
 public class TransportSwitcher : MonoBehaviour
 {
-    [Header("References (Auto-Resolved)")]
-    [SerializeField] private NetworkManager _networkManager;
-    [SerializeField] private LocalTransport _localTransport;
-    [SerializeField] private EOSTransport _eosTransport;
-
     [Header("Settings")]
     [SerializeField] private float _shutdownTimeoutSeconds = 5f;
 
@@ -22,48 +17,15 @@ public class TransportSwitcher : MonoBehaviour
     public event Action OnDisconnected;
     public event Action<string> OnConnectionFailed;
 
-    private bool _isSwitching;
-    private bool _wasConnected;
-
     public bool IsUsingEOS =>
         _networkManager != null &&
         _networkManager.transport == _eosTransport;
 
-    private void Awake()
-    {
-        ResolveComponents();
-    }
-
-    private void Reset()
-    {
-        ResolveComponents();
-    }
-
-    private void ResolveComponents()
-    {
-        if (_networkManager == null)
-            _networkManager = GetComponent<NetworkManager>();
-
-        if (_localTransport == null)
-            _localTransport = GetComponent<LocalTransport>();
-
-        if (_eosTransport == null)
-            _eosTransport = GetComponent<EOSTransport>();
-    }
-
-    private void OnEnable()
-    {
-        if (_networkManager == null) return;
-        _networkManager.onClientConnectionState += HandleClientConnectionState;
-        _networkManager.onServerConnectionState += HandleServerConnectionState;
-    }
-
-    private void OnDisable()
-    {
-        if (_networkManager == null) return;
-        _networkManager.onClientConnectionState -= HandleClientConnectionState;
-        _networkManager.onServerConnectionState -= HandleServerConnectionState;
-    }
+    private NetworkManager _networkManager;
+    private LocalTransport _localTransport;
+    private EOSTransport _eosTransport;
+    private bool _isSwitching;
+    private bool _wasConnected;
 
     public void StartOffline()
     {
@@ -87,6 +49,27 @@ public class TransportSwitcher : MonoBehaviour
     {
         if (_isSwitching) return;
         StartCoroutine(StopNetworkingRoutine());
+    }
+
+    private void Awake()
+    {
+        _networkManager = GetComponent<NetworkManager>();
+        _localTransport = GetComponent<LocalTransport>();
+        _eosTransport = GetComponent<EOSTransport>();
+    }
+
+    private void OnEnable()
+    {
+        if (_networkManager == null) return;
+        _networkManager.onClientConnectionState += HandleClientConnectionState;
+        _networkManager.onServerConnectionState += HandleServerConnectionState;
+    }
+
+    private void OnDisable()
+    {
+        if (_networkManager == null) return;
+        _networkManager.onClientConnectionState -= HandleClientConnectionState;
+        _networkManager.onServerConnectionState -= HandleServerConnectionState;
     }
 
     private IEnumerator SwitchToLocal()
