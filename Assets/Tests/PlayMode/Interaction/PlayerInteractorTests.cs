@@ -125,7 +125,7 @@ public class PlayerInteractorTests : InteractionTestBase
 
         GameObject child = new("Collider child");
         child.transform.SetParent(root.transform);
-        child.layer = TestLayer;
+        child.layer = _testLayer;
         child.transform.position = _near;
         child.AddComponent<SphereCollider>().radius = 0.1f;
         Physics.SyncTransforms();
@@ -139,7 +139,7 @@ public class PlayerInteractorTests : InteractionTestBase
         PlayerInteractor player = CreatePlayer();
 
         GameObject decoy = Track(new GameObject("Decoy"));
-        decoy.layer = TestLayer;
+        decoy.layer = _testLayer;
         decoy.transform.position = _nearer;
         decoy.AddComponent<SphereCollider>().radius = 0.1f;
         TestInteractable target = CreateInteractable(_far, priority: 0);

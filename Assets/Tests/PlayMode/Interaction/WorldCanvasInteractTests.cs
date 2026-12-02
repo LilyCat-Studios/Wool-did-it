@@ -188,7 +188,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
 
         GameObject go = Track(new GameObject("WorldCanvas (test)"));
         go.SetActive(false); // Start() does not run until a test activates it.
-        go.layer = TestLayer;
+        go.layer = _testLayer;
         go.transform.position = position;
 
         if (withCollider)
