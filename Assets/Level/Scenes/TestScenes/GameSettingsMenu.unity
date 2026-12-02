@@ -3388,7 +3388,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2977fcfbaf528b043ad723c3a10ab63f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::RebindingSettings
-  _inputActions: {fileID: -944628639613478452, guid: e2f7c4d3825a40c46a16ad813b6c020a, type: 3}
+  _inputActions: {fileID: -944628639613478452, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
   _actionNames:
   - Move
   - Look
@@ -3400,10 +3400,10 @@ MonoBehaviour:
   - OpenNotebook
   - OpenMap
   - OpenMenu
-  _bindingContainer: {fileID: 0}
-  _rowPrefab: {fileID: 0}
-  _resetButton: {fileID: 0}
-  _statusText: {fileID: 0}
+  _bindingContainer: {fileID: 393438647}
+  _rowPrefab: {fileID: 3918121234834778960, guid: d06b4e137989d9a4b92779355ebcfafa, type: 3}
+  _resetButton: {fileID: 1202277819}
+  _statusText: {fileID: 343232058}
 --- !u!114 &345525050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20109,7 +20109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4a4959ded2bd4a7c851f2c89049456f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SubtitleSettings
-  _subtitleToggle: {fileID: 0}
+  _subtitleToggle: {fileID: 1960155185}
 --- !u!1 &1970603868
 GameObject:
   m_ObjectHideFlags: 0
