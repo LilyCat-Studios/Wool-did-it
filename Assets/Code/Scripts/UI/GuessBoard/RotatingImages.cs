@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,53 +8,82 @@ public class RotatingImages : MonoBehaviour
     [Serializable]
     private class Panel
     {
-        public string saveKey = "ImageNumber_Panel1"; 
-        public Image image;
-        public Sprite[] sprites;
-        public Button previousButton;
-        public Button nextButton;
-        [NonSerialized] public int index;
+        [SerializeField] private string _saveKey = "ImageNumber_Panel1";
+        [SerializeField] private Image _image;
+        [SerializeField] private Sprite[] _sprites;
+        [SerializeField] private Button _previousButton;
+        [SerializeField] private Button _nextButton;
+
+        [NonSerialized] private int _index;
+
+        public int Index => _index;
+
+        public void Initialize()
+        {
+            _index = PlayerPrefs.GetInt(_saveKey, 0);
+
+            if (_sprites == null || _sprites.Length == 0)
+                return;
+
+            _index = ((_index % _sprites.Length) + _sprites.Length) % _sprites.Length;
+
+            _previousButton.onClick.AddListener(() => Step(-1));
+            _nextButton.onClick.AddListener(() => Step(1));
+
+            UpdateImage();
+            Save();
+        }
+
+        private void Step(int direction)
+        {
+            if (_sprites == null || _sprites.Length == 0)
+                return;
+
+            _index += direction;
+            _index = ((_index % _sprites.Length) + _sprites.Length) % _sprites.Length;
+
+            UpdateImage();
+            Save();
+        }
+
+        private void UpdateImage()
+        {
+            if (_image != null)
+                _image.sprite = _sprites[_index];
+        }
+
+        public void Save()
+        {
+            PlayerPrefs.SetInt(_saveKey, _index);
+            PlayerPrefs.Save();
+        }
     }
 
-    [SerializeField] private Panel[] _panels;
-    [SerializeField] private Button _confirmButton;
+    [SerializeField] private Panel[] panels;
 
     private void Start()
     {
-        for (int i = 0; i < _panels.Length; i++)
+        foreach (Panel panel in panels)
         {
-            Panel panel = _panels[i]; 
+            panel.Initialize();
+        }
+    }
 
-            panel.index = PlayerPrefs.GetInt(panel.saveKey, 0);
-            panel.previousButton.onClick.AddListener(() => Step(panel, -1));
-            panel.nextButton.onClick.AddListener(() => Step(panel, 1));
-            UpdateImage(panel);
+    public void Confirm()
+    {
+        foreach (Panel panel in panels)
+        {
+            panel.Save();
         }
 
-        if (_confirmButton != null)
-            _confirmButton.onClick.AddListener(Save);
+        Debug.Log("Selections confirmed!");
     }
 
-    private void Step(Panel panel, int direction)
+    public int GetSelection(int panelIndex)
     {
-        panel.index += direction;
-        UpdateImage(panel);
-    }
+        if (panelIndex < 0 || panelIndex >= panels.Length)
+            return -1;
 
-    private void UpdateImage(Panel panel)
-    {
-        if (panel.sprites == null || panel.sprites.Length == 0) return;
-
-        int length = panel.sprites.Length;
-        panel.index = ((panel.index % length) + length) % length;
-        panel.image.sprite = panel.sprites[panel.index];
-    }
-
-    private void Save()
-    {
-        foreach (Panel panel in _panels)
-            PlayerPrefs.SetInt(panel.saveKey, panel.index);
-
-        PlayerPrefs.Save();
+        return panels[panelIndex].Index;
     }
 }
