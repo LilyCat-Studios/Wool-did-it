@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 4b786a60986771148bfedaa82d94fa2f
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - mixer: {fileID: 24100000, guid: cc3bccca0c2ce0e4d95308259eb23b49, type: 2}
+  - _masterSlider: {instanceID: 0}
+  - _musicSlider: {instanceID: 0}
+  - _sfxSlider: {instanceID: 0}
+  - _ambianceSlider: {instanceID: 0}
+  - _proximityChatSlider: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,38 @@
+{
+  "ProductName": "Wool Did It",
+  "ProductId": "a90391692fd54c1bb29d56ce1b9365a6",
+  "ProductVersion": "1.0.0",
+  "imported": true,
+  "Clients": [
+    {
+      "Value": {
+        "ClientId": "xyza7891NyONG6oCJJVbDsixx3f7SIuB",
+        "ClientSecret": "aA0JRkZlzn34Igxsf3sKfpXDwQgGTOC6WhdN/NGIGho",
+        "EncryptionKey": "8BFDA72638FBB7C9343FC31A4586BBB716F02ECAB3B86805DCFCF9C968EA7074"
+      },
+      "Name": "Client"
+    }
+  ],
+  "Environments": {
+    "Deployments": [
+      {
+        "Value": {
+          "SandboxId": {
+            "Value": "a8ad4740c8a241948efd12c680fc5659"
+          },
+          "DeploymentId": "119f5aa95a584e4485afc36897ca6663"
+        },
+        "Name": "Deployment"
+      }
+    ],
+    "Sandboxes": [
+      {
+        "Value": {
+          "Value": "a8ad4740c8a241948efd12c680fc5659"
+        },
+        "Name": "Sandbox"
+      }
+    ]
+  },
+  "schemaVersion": "1.0"
+}

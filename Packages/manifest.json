@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.playeveryware.eos": "https://github.com/EOS-Contrib/eos_plugin_for_unity_upm.git",
     "com.unity.ai.navigation": "2.0.16",
     "com.unity.burst": "1.8.31",
     "com.unity.cinemachine": "3.1.7",
@@ -14,6 +15,7 @@
     "com.unity.render-pipelines.universal": "17.3.0",
     "com.unity.shadergraph": "17.3.0",
     "com.unity.timeline": "1.8.13",
+    "com.unity.toonshader": "0.16.1-preview",
     "com.unity.visualeffectgraph": "17.3.0",
     "com.unity.visualscripting": "1.9.13",
     "dev.purrnet.purrnet": "https://github.com/PurrNet/PurrNet.git?path=/Assets/PurrNet#release",
@@ -50,6 +52,10 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
-    "com.unity.modules.xr": "1.0.0"
-  }
+    "com.unity.modules.xr": "1.0.0",
+    "dev.purrnet.eostransport": "https://github.com/PurrNet/PurrNetEOSTransport.git?path=/Assets/EOSTransport#v1.0.0"
+  },
+  "testables": [
+    "com.unity.inputsystem"
+  ]
 }
