@@ -1,6 +1,7 @@
 using UnityEngine;
 
-[CreateAssetMenu]
+// [CreateAssetMenu]
+[CreateAssetMenu(fileName = "NewClue", menuName = "Game/Clue Data")]
 public class ClueBase : ScriptableObject
 {
     public int id;
@@ -8,8 +9,8 @@ public class ClueBase : ScriptableObject
 
     public string clueName;
 
-    public bool destroyable;
-    public bool visible;
-    public bool movable;
-    public bool directional;
+    public bool CanBeDestroyed;
+    public bool IsVisible;
+    public bool IsMovable;
+    public bool IsDirectional;
 }
