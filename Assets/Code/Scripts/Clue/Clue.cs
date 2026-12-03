@@ -1,13 +1,31 @@
+using PurrNet;
 using UnityEngine;
 
-public class Clue : MonoBehaviour
+public class Clue : NetworkBehaviour, IInteractable
 {
-    [SerializeField] private ClueBase clueBase;
+    [SerializeField] private ClueBase _clueBase;
 
-    public int Interact()
+    public ClueBase Data => _clueBase;
+    public int InteractionPriority => 0;
+
+    public void Interact(PlayerInteractor player)
     {
-        Destroy(gameObject);
+        if (_clueBase == null || player == null)
+        {
+            return;
+        }
 
-        return clueBase.id;
+        if (_clueBase.IsMovable)
+        {
+            player._Sheep.RequestPickupClue(this);
+        }
+        else if (_clueBase.CanBeDestroyed)
+        {
+            player._Sheep.RequestDestroyClue(this);
+        }
+        else
+        {
+            player._Sheep.RequestCheckClue(this);
+        }
     }
 }
