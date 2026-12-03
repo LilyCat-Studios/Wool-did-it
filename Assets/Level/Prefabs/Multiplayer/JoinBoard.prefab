@@ -1076,7 +1076,7 @@ MonoBehaviour:
   _canvasCamera: {fileID: 542213505070599180}
   _activePriority: 20
   _inactivePriority: 0
-  _interactionCollider: {fileID: 0}
+  _interactionCollider: {fileID: 5271811294644101142}
 --- !u!1 &2918943371841250272
 GameObject:
   m_ObjectHideFlags: 0
