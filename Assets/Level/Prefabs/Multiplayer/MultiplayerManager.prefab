@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7686615458165577949}
   - component: {fileID: 6340460995698560360}
   m_Layer: 0
-  m_Name: Multiplayer Manager
+  m_Name: MultiplayerManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
