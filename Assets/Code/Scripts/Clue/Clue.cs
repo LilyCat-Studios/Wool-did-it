@@ -30,6 +30,11 @@ public class Clue : NetworkBehaviour, IInteractable
 
     private void Awake()
     {
+        CacheComponents();
+    }
+
+    private void CacheComponents()
+    {
         _networkTransform = GetComponent<NetworkTransform>();
         _rigidbody = GetComponent<Rigidbody>();
         _colliders = GetComponentsInChildren<Collider>();
@@ -89,9 +94,12 @@ public class Clue : NetworkBehaviour, IInteractable
         _carrier.value = sheep;
     }
 
-    private void ApplyHeldState(SheepController carrier)
+    internal void ApplyHeldState(SheepController carrier)
     {
         bool isHeld = carrier != null;
+        
+        if (_rigidbody == null || _colliders == null)
+            CacheComponents();
 
         if (_networkTransform != null)
             _networkTransform.enabled = !isHeld;
