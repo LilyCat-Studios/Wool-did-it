@@ -1,31 +1,144 @@
+using System;
 using PurrNet;
 using UnityEngine;
 
 public class Clue : NetworkBehaviour, IInteractable
 {
+    [Header("Configuration")]
     [SerializeField] private ClueBase _clueBase;
 
+    [Header("Runtime")]
+    [SerializeField] private int _clueId;
+
+    // Server writes these. They synchronize to all clients.
+    [SerializeField] private SyncVar<PlayerID> _firstFinderId = new();
+    [SerializeField] private SyncVar<bool> _hasFirstFinder = new();
+    [SerializeField] private SyncVar<SheepController> _carrier = new();
+
+    private NetworkTransform _networkTransform;
+    private Rigidbody _rigidbody;
+    private Collider[] _colliders;
+
     public ClueBase Data => _clueBase;
+    public int ClueId => _clueId;
+    public bool IsHeld => _carrier.value != null;
+    public bool HasFirstFinder => _hasFirstFinder.value;
+    public PlayerID? FirstFinderId => HasFirstFinder ? _firstFinderId.value : null;
     public int InteractionPriority => 0;
+
+    public event Action<PlayerID?> OnFirstFinderChanged;
+
+    private void Awake()
+    {
+        _networkTransform = GetComponent<NetworkTransform>();
+        _rigidbody = GetComponent<Rigidbody>();
+        _colliders = GetComponentsInChildren<Collider>();
+    }
+
+    protected override void OnSpawned(bool asServer)
+    {
+        base.OnSpawned(asServer);
+        _firstFinderId.onChanged -= HandleFinderIdChanged;
+        _hasFirstFinder.onChanged -= HandleHasFirstFinderChanged;
+        _carrier.onChanged -= HandleCarrierChanged;
+
+        _firstFinderId.onChanged += HandleFinderIdChanged;
+        _hasFirstFinder.onChanged += HandleHasFirstFinderChanged;
+        _carrier.onChanged += HandleCarrierChanged;
+
+        // Apply initial state for Host and late joiners
+        HandleFirstFinderChanged();
+        HandleCarrierChanged(_carrier.value);
+    }
+
+    protected override void OnDespawned(bool asServer)
+    {
+        _firstFinderId.onChanged -= HandleFinderIdChanged;
+        _hasFirstFinder.onChanged -= HandleHasFirstFinderChanged;
+        _carrier.onChanged -= HandleCarrierChanged;
+
+        if (asServer)
+            _carrier.value = null;
+
+        ApplyHeldState(null);
+        base.OnDespawned(asServer);
+    }
+
+    private void LateUpdate()
+    {
+        if (_carrier.value != null && _carrier.value.CarryPoint != null)
+        {
+            Transform target = _carrier.value.CarryPoint;
+            transform.SetPositionAndRotation(target.position, target.rotation);
+        }
+    }
+
+    // Called by the server when a player discovers this clue.
+    public void Check(PlayerID finderId)
+    {
+        if (!isServer || HasFirstFinder) return;
+
+        _firstFinderId.value = finderId;
+        _hasFirstFinder.value = true;
+    }
+
+    // Called by the server from SheepController when picked up or dropped.
+    public void SetCarrierServer(SheepController sheep)
+    {
+        if (!isServer) return;
+        _carrier.value = sheep;
+    }
+
+    private void ApplyHeldState(SheepController carrier)
+    {
+        bool isHeld = carrier != null;
+
+        if (_networkTransform != null)
+            _networkTransform.enabled = !isHeld;
+
+        if (_rigidbody != null)
+        {
+            _rigidbody.isKinematic = isHeld;
+            if (!isHeld)
+            {
+                _rigidbody.linearVelocity = Vector3.zero;
+                _rigidbody.angularVelocity = Vector3.zero;
+            }
+        }
+
+        if (_colliders != null)
+        {
+            foreach (var col in _colliders)
+                col.enabled = !isHeld;
+        }
+
+        if (isHeld && carrier.CarryPoint != null)
+        {
+            transform.SetPositionAndRotation(carrier.CarryPoint.position, carrier.CarryPoint.rotation);
+        }
+    }
+
+    private void HandleFinderIdChanged(PlayerID value) => HandleFirstFinderChanged();
+    private void HandleHasFirstFinderChanged(bool value) => HandleFirstFinderChanged();
+    private void HandleFirstFinderChanged() => OnFirstFinderChanged?.Invoke(FirstFinderId);
+    private void HandleCarrierChanged(SheepController newCarrier) => ApplyHeldState(newCarrier);
+
+    // Initialize before the network object is spawned.
+    public void Initialize(int id, ClueBase data)
+    {
+        _clueId = id;
+        _clueBase = data;
+    }
 
     public void Interact(PlayerInteractor player)
     {
-        if (_clueBase == null || player == null)
-        {
-            return;
-        }
+        if (_clueBase == null || player == null) return;
 
         if (_clueBase.IsMovable)
-        {
-            player._Sheep.RequestPickupClue(this);
-        }
+            player.Sheep.RequestPickupClue(this);
         else if (_clueBase.CanBeDestroyed)
-        {
-            player._Sheep.RequestDestroyClue(this);
-        }
+            player.Sheep.RequestDestroyClue(this);
         else
-        {
-            player._Sheep.RequestCheckClue(this);
-        }
+            player.Sheep.RequestCheckClue(this);
     }
 }

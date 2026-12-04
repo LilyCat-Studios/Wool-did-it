@@ -32,6 +32,7 @@ public class SheepController : NetworkBehaviour
     public IReadOnlyCollection<int> ClueIds => _clues;
     public Clue Carried => _carried.value;
     public SheepData Data => _sheepData.value;
+    public Transform CarryPoint => _carryPoint;
 
     protected override void OnSpawned(bool asServer)
     {
@@ -51,12 +52,11 @@ public class SheepController : NetworkBehaviour
     protected override void OnDespawned(bool asServer)
     {
         if (asServer)
+        {
+            if (_carried.value != null)
+                _carried.value.SetCarrierServer(null);
             _carried.value = null;
-
-        // Release the clue locally so it isn't destroyed with this sheep.
-        if (_attached != null)
-            _attached.SetHeld(null);
-        _attached = null;
+        }
 
         _carried.onChanged -= HandleCarriedChanged;
         _sheepData.onChanged -= HandleDataChanged;
@@ -71,13 +71,13 @@ public class SheepController : NetworkBehaviour
     // Called the interaction script on the owner's client.
     public void RequestPickupClue(Clue clue)
     {
-        if (isOwner && clue != null && clue.Data.isMovable)
+        if (isOwner && clue != null && clue.Data.IsMovable)
             PickupClueServer(clue);
     }
 
     public void RequestDestroyClue(Clue clue)
     {
-        if (isOwner && clue != null && clue.Data.canBeDestroyed)
+        if (isOwner && clue != null && clue.Data.CanBeDestroyed)
             DestroyClueServer(clue);
     }
 
@@ -97,9 +97,10 @@ public class SheepController : NetworkBehaviour
     [ServerRpc(requireOwnership: true)]
     private void PickupClueServer(Clue clue)
     {
-        if (!CanInteract(clue) || !clue.Data.isMovable || clue.IsHeld) return;
+        if (!CanInteract(clue) || !clue.Data.IsMovable || clue.IsHeld) return;
 
         // Assigning replaces the old clue; HandleCarriedChanged drops it first.
+        clue.SetCarrierServer(this);
         _carried.value = clue;
         Collect(clue);
     }
@@ -107,7 +108,7 @@ public class SheepController : NetworkBehaviour
     [ServerRpc(requireOwnership: true)]
     private void DestroyClueServer(Clue clue)
     {
-        if (!CanInteract(clue) || !clue.Data.canBeDestroyed || clue.IsHeld) return;
+        if (!CanInteract(clue) || !clue.Data.CanBeDestroyed || clue.IsHeld) return;
 
         Collect(clue);
         Destroy(clue.gameObject); // on the server this despawns it for all clients
@@ -121,12 +122,25 @@ public class SheepController : NetworkBehaviour
     }
 
     [ServerRpc(requireOwnership: true)]
-    private void DropClueServer() => _carried.value = null;
+    private void DropClueServer()
+    {
+        if (_carried.value != null)
+            _carried.value.SetCarrierServer(null);
+
+        _carried.value = null;
+    }
 
     // Records the first finder and adds the clue to this player's list.
     private void Collect(Clue clue)
     {
+        if (clue == null || !owner.HasValue)
+        return;
+
+        // This executes on the server inside the ServerRpc.
+        // Only the first player is recorded.
         clue.Check(owner.Value);
+
+        // Notify the discovering player's client.
         GiveClueTarget(owner.Value, clue.ClueId);
     }
 
@@ -142,12 +156,6 @@ public class SheepController : NetworkBehaviour
 
     private void HandleCarriedChanged(Clue newClue)
     {
-        if (_attached == newClue) return;
-
-        if (_attached != null) _attached.SetHeld(null);   // drop the old one first
-        if (newClue != null) newClue.SetHeld(_carryPoint);
-        _attached = newClue;
-
         OnCarriedChanged?.Invoke(newClue);
     }
 

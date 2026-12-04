@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(PlayerInput))]
 [RequireComponent(typeof(SheepMovement))]
-// [RequireComponent(typeof(SheepController))]
+[RequireComponent(typeof(SheepController))]
 public class PlayerInteractor : NetworkBehaviour
 {
     [Header("Interaction Settings")]
@@ -22,7 +22,7 @@ public class PlayerInteractor : NetworkBehaviour
     internal IInteractable _activeInteractable;
 
     // Public property so Clues can easily call SheepController methods
-    // public SheepController _sheep { get; private set; }
+    public SheepController Sheep { get; private set; }
 
     public void SetCameraBlendSpeed(float duration)
     {
@@ -52,13 +52,14 @@ public class PlayerInteractor : NetworkBehaviour
     {
         _playerInput = GetComponent<PlayerInput>();
         _movement = GetComponent<SheepMovement>();
-        // _sheep = GetComponent<SheepController>();
+        Sheep = GetComponent<SheepController>();
     }
 
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
         if (!isOwner) return;
+        LogInputState();
 
         if (Camera.main != null)
         {
@@ -96,11 +97,11 @@ public class PlayerInteractor : NetworkBehaviour
             return;
         }
 
-        // if (_sheep != null && _sheep.Carried != null)
-        // {
-        //     _sheep.RequestDropClue();
-        //     return;
-        // }
+        if (Sheep != null && Sheep.Carried != null)
+        {
+            Sheep.RequestDropClue();
+            return;
+        }
 
         // Otherwise interact with nearby clue or other default object
         closest?.Interact(this);

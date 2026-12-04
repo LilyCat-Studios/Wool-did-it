@@ -85,13 +85,14 @@ public class SheepMovement : NetworkBehaviour
         base.OnSpawned(asServer);
 
         // Only the owning client simulates physics and reads local input devices.
-        _controller.enabled = isOwner;
-        _playerInput.enabled = isOwner;
         _lastPosition = transform.position;
         _active = true;
 
         if (!isOwner || _ownerInitialised) return;
         _ownerInitialised = true;
+
+        _controller.enabled = isOwner;
+        _playerInput.enabled = isOwner;
 
         if (Camera.main != null)
             _cam = Camera.main.transform;
