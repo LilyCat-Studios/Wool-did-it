@@ -19,14 +19,19 @@ public class BaahSentence
     public string Text { get; private set; } = string.Empty;
 
     public bool IsEmpty => _entries.Count == 0;
+    // This only blocks words not punctuation because that would fill up the word count very fast
     public bool IsFull => WordCount >= MaxWordCount;
 
     public BaahSentence(int maxWordCount = DefaultMaxWordCount, int maxCharacterCount = DefaultMaxCharacterCount)
     {
         if (maxWordCount < 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(maxWordCount), "Max word count must be at least 1.");
+        }
         if (maxCharacterCount < 1)
+        {
             throw new ArgumentOutOfRangeException(nameof(maxCharacterCount), "Max character count must be at least 1.");
+        }
 
         MaxWordCount = maxWordCount;
         MaxCharacterCount = maxCharacterCount;
@@ -46,6 +51,7 @@ public class BaahSentence
             return false;
         }
 
+        // Check if adding this word would exceed the max character count
         return Build(_entries.Append(entry)).Length <= MaxCharacterCount;
     }
 
@@ -121,8 +127,10 @@ public class BaahSentence
         {
             if (IsPunctuation(entry))
             {
+                // Punctuation doesn't get a space before it
                 builder.Append(entry);
 
+                // Next word should be capitalized if it ended the sentence
                 if (EndsSentence(entry))
                 {
                     capitalizeNext = true;
@@ -136,6 +144,7 @@ public class BaahSentence
                 builder.Append(' ');
             }
 
+            // Capitalizes the i if it's a standalone word
             string word = string.Equals(entry, "i", StringComparison.Ordinal) ? "I" : entry;
 
             if (capitalizeNext)

@@ -8,6 +8,7 @@ public enum BaahWheelTargetKind
     Cancel
 }
 
+// This is an IEquatable so target comparisons can be done efficiently
 public readonly struct BaahWheelTarget : IEquatable<BaahWheelTarget>
 {
     public BaahWheelTargetKind Kind { get; }
@@ -27,6 +28,7 @@ public readonly struct BaahWheelTarget : IEquatable<BaahWheelTarget>
 
     public bool Equals(BaahWheelTarget other) => Kind == other.Kind && SlotIndex == other.SlotIndex;
     public override bool Equals(object obj) => obj is BaahWheelTarget other && Equals(other);
+    // Combines the kind and slot index to generate a hash code to uniquely identify this target
     public override int GetHashCode() => HashCode.Combine(Kind, SlotIndex);
 
     public static bool operator ==(BaahWheelTarget left, BaahWheelTarget right) => left.Equals(right);

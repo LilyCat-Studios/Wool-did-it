@@ -7,7 +7,9 @@ public static class RingSegmentGeometry
     
     public static Vector2 GetPoint(float radius, float angleDegrees)
     {
+        // Converts the angle from degrees to radians and calculates the point on the circle at the given radius and angle
         float radians = angleDegrees * Mathf.Deg2Rad;
+        // Sin for x and Cos for y to match the clockwise angle calculation from north
         return new Vector2(Mathf.Sin(radians), Mathf.Cos(radians)) * radius;
     }
 
@@ -19,6 +21,7 @@ public static class RingSegmentGeometry
         }
 
         degreesPerStep = Mathf.Max(degreesPerStep, MinDegreesPerStep);
+        // Ensures that the degrees per step is not smaller than the minimum allowed to avoid too many steps
         return Mathf.Max(1, Mathf.CeilToInt(sweepAngle / degreesPerStep));
     }
 
@@ -37,6 +40,7 @@ public static class RingSegmentGeometry
 
         int steps = GetStepCount(sweepAngle, degreesPerStep);
 
+        // All segments can use the same inner point if the inner radius is zero, forming a fan shape
         if (innerRadius <= 0f)
         {
             BuildFan(outerRadius, startAngle, sweepAngle, steps, vertices, triangles);
@@ -57,6 +61,7 @@ public static class RingSegmentGeometry
             int inner1 = inner0 + 2;
             int outer1 = inner0 + 3;
 
+            // Defines the two triangles for the current segment using the inner and outer vertices
             triangles.Add(inner0);
             triangles.Add(inner1);
             triangles.Add(outer1);
@@ -78,6 +83,7 @@ public static class RingSegmentGeometry
 
         for (int i = 0; i < steps; i++)
         {
+            // Every triangle works from the center point and connects to two consecutive outer vertices
             triangles.Add(0);
             triangles.Add(i + 1);
             triangles.Add(i + 2);

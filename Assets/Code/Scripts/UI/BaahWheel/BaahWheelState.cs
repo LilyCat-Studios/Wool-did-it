@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class BaahWheelState
 {
     public const int SlotCount = 8;
+    // Slot 0 = north and the rest go clockwise
     public const int BackSlotIndex = 4;
     public const int WordsPerPage = SlotCount - 1;
 
@@ -92,6 +93,7 @@ public class BaahWheelState
             return false;
         }
 
+        // Negative mod can result in a negative page number. Adding the mod and then taking mod again ensures it stays positive.
         int newPage = ((Page + steps) % PageCount + PageCount) % PageCount;
 
         if (newPage == Page)
@@ -106,11 +108,13 @@ public class BaahWheelState
 
     internal static int GetWordSlotIndex(int positionOnPage)
     {
+        // Skips the back slot when calculating the word slot index
         return positionOnPage < BackSlotIndex ? positionOnPage : positionOnPage + 1;
     }
 
     internal static int GetPageCount(int wordCount)
     {
+        // Calculates the number of pages and ensures at least one page exists
         return Math.Max(1, (wordCount + WordsPerPage - 1) / WordsPerPage);
     }
 

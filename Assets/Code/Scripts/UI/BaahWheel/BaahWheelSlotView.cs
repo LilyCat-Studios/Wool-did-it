@@ -8,6 +8,7 @@ public class BaahWheelSlotView : MonoBehaviour
 
     public string LabelText => _label.text;
     public Color BackgroundColor => _background.color;
+    public Color LabelColor => _label.color;
 
     public void SetShape(float innerRadius, float outerRadius, float startAngle, float sweepAngle)
     {

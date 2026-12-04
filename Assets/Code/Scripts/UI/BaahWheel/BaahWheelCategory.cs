@@ -11,8 +11,6 @@ public class BaahWheelCategory
     public string Name => _name;
     public IReadOnlyList<string> Words => _words;
 
-    // public BaahWheelCategory() { }
-
     public BaahWheelCategory(string name, params string[] words)
     {
         _name = name;
