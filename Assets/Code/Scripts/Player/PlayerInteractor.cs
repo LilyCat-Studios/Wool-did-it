@@ -59,7 +59,6 @@ public class PlayerInteractor : NetworkBehaviour
     {
         base.OnSpawned(asServer);
         if (!isOwner) return;
-        LogInputState();
 
         if (Camera.main != null)
         {
