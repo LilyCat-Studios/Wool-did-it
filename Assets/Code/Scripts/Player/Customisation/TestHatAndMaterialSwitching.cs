@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class TestTest : MonoBehaviour
+public class TestHatAndMaterialSwitching : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private SheepCustomisationManager _customisationManager;
@@ -25,12 +25,12 @@ public class TestTest : MonoBehaviour
 
         if (Keyboard.current.upArrowKey.wasPressedThisFrame)
         {
-            _customisationManager.NextModel();
+            _customisationManager.NextSkin();
         }
         
         if (Keyboard.current.downArrowKey.wasPressedThisFrame)
         {
-            _customisationManager.PreviousModel();
+            _customisationManager.PreviousSkin();
         }
     }
 }

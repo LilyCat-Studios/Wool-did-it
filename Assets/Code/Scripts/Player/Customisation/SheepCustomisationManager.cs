@@ -4,7 +4,7 @@ public class SheepCustomisationManager : MonoBehaviour
 {
     [Header("Customization References")]
     [SerializeField] private SheepHatCustomiser _hatCustomiser;
-    [SerializeField] private SheepModelCustomiser _modelCustomiser;
+    [SerializeField] private SheepSkinCustomiser _skinCustomiser;
     
     public void NextHat()
     {
@@ -16,14 +16,14 @@ public class SheepCustomisationManager : MonoBehaviour
         _hatCustomiser.PreviousHat();
     }
 
-    public void NextModel()
+    public void NextSkin()
     {
-        _modelCustomiser.NextModel();
+        _skinCustomiser.NextSkin();
     }
     
-    public void PreviousModel()
+    public void PreviousSkin()
     {
-        _modelCustomiser.PreviousModel();
+        _skinCustomiser.PreviousSkin();
     }
     
 }
