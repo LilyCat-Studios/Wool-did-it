@@ -5,7 +5,7 @@ public class WorldCanvasInteract : MonoBehaviour, IInteractable
 {
     [Header("Cameras")]
     [SerializeField] internal CinemachineCamera _canvasCamera;
-    [SerializeField] internal int _activePriority = 20;
+    [SerializeField] internal int _activePriority = 10;
     [SerializeField] internal int _inactivePriority = 0;
 
     [Header("Collider")]
@@ -13,7 +13,7 @@ public class WorldCanvasInteract : MonoBehaviour, IInteractable
 
     private bool _isInteracting = false;
 
-    public int InteractionPriority => 20;
+    public int InteractionPriority => _activePriority;
 
     public void Interact(PlayerInteractor player)
     {
