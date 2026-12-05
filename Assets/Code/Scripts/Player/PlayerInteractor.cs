@@ -60,6 +60,8 @@ public class PlayerInteractor : NetworkBehaviour
         base.OnSpawned(asServer);
         if (!isOwner) return;
 
+        _playerInput.SwitchCurrentActionMap("Player");
+
         if (Camera.main != null)
         {
             _cinemachineBrain = Camera.main.GetComponent<CinemachineBrain>();
@@ -69,6 +71,14 @@ public class PlayerInteractor : NetworkBehaviour
         CinemachineCamera vcam = FindAnyObjectByType<CinemachineCamera>();
         if (vcam != null)
             _camInputController = vcam.GetComponent<CinemachineInputAxisController>();
+    }
+
+    protected override void OnDespawned(bool asServer)
+    {
+        if (isOwner && _camInputController != null)
+            _camInputController.enabled = true;
+
+        base.OnDespawned(asServer);
     }
 
     // Called automatically by PlayerInput (Send Messages) on "Interact" (E)
