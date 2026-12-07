@@ -10,10 +10,8 @@ public class BaahWheelView : MonoBehaviour
     [SerializeField] internal Canvas _canvas;
     [SerializeField] internal RectTransform _slotContainer;
     [SerializeField] internal BaahWheelSlotView _slotPrefab;
-    [SerializeField] internal RingSegment _undo;
-    [SerializeField] internal TMP_Text _undoLabel;
-    [SerializeField] internal RingSegment _cancel;
-    [SerializeField] internal TMP_Text _cancelLabel;
+    [SerializeField] internal RingSegment _center;
+    [SerializeField] internal TMP_Text _centerLabel;
     [SerializeField] internal TMP_Text _sentenceText;
     [SerializeField] internal TMP_Text _pageText;
     [SerializeField] internal TMP_Text _promptText;
@@ -38,7 +36,9 @@ public class BaahWheelView : MonoBehaviour
     [SerializeField] internal Color _highlightLabelColor;
     [SerializeField] internal Color _disabledLabelColor;
     [SerializeField] internal string _emptySentenceText = "...";
-    [SerializeField] internal string _promptFormat = "Release [{0}] to confirm";
+    [SerializeField] internal string _cancelText = "Cancel";
+    [SerializeField] internal string _backText = "Back";
+    [SerializeField] internal string _promptFormat = "Release [{0}] to confirm  [{1}] Undo";
 
     private readonly BaahWheelSlot[] _currentSlots = new BaahWheelSlot[BaahWheelState.SlotCount];
     private readonly bool [] _selectable = new bool[BaahWheelState.SlotCount];
@@ -103,6 +103,11 @@ public class BaahWheelView : MonoBehaviour
         ApplyStyles();
     }
 
+    public void SetCenterAction(BaahWheelState.CenterButtonAction action)
+    {
+        _centerLabel.text = action == BaahWheelState.CenterButtonAction.Cancel ? _cancelText : _backText;
+    }
+
     public void SetSentence(string text)
     {
         _sentenceText.text = string.IsNullOrEmpty(text) ? _emptySentenceText : text;
@@ -119,9 +124,9 @@ public class BaahWheelView : MonoBehaviour
         }
     }
 
-    public void SetConfirmKey(string key)
+    public void SetPromptKeys(string confirmKey, string undoKey)
     {
-        _promptText.text = string.Format(_promptFormat, key);
+        _promptText.text = string.Format(_promptFormat, confirmKey, undoKey);
     }
 
     public bool IsSlotSelectable(int index)
@@ -212,11 +217,6 @@ public class BaahWheelView : MonoBehaviour
                 background = _disabledColor;
                 label = _disabledLabelColor;
             }
-            else if (kind == BaahWheelSlotKind.Back)
-            {
-                background = _backColor;
-                label = _labelColor;
-            }
             else
             {
                 background = _slotColor;
@@ -226,13 +226,9 @@ public class BaahWheelView : MonoBehaviour
             _slotViews[i].SetStyle(background, label);
         }
 
-        bool undoIsHighlighted = _currentTarget.Kind == BaahWheelTargetKind.Undo;
-        _undo.color = undoIsHighlighted ? _highlightColor : _slotColor;
-        _undoLabel.color = undoIsHighlighted ? _highlightLabelColor : _labelColor;
-
-        bool cancelIsHighlighted = _currentTarget.Kind == BaahWheelTargetKind.Cancel;
-        _cancel.color = cancelIsHighlighted ? _highlightColor : _slotColor;
-        _cancelLabel.color = cancelIsHighlighted ? _highlightLabelColor : _labelColor;
+        bool centerIsHighlighted = _currentTarget.Kind == BaahWheelTargetKind.Center;
+        _center.color = centerIsHighlighted ? _highlightColor : _slotColor;
+        _centerLabel.color = centerIsHighlighted ? _highlightLabelColor : _labelColor;
     }
 
 

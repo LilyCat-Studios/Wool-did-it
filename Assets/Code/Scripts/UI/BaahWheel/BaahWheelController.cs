@@ -39,9 +39,9 @@ public class BaahWheelController : MonoBehaviour
         _canSelectSlot = CanSelectSlot;
     }
 
-    public void SetConfirmKey(string keyDisplayName)
+    public void SetPromptKeys(string keyDisplayName)
     {
-        _view.SetConfirmKey(keyDisplayName);
+        _view.SetPromptKeys(keyDisplayName);
     }
 
     public void Open()
@@ -85,14 +85,9 @@ public class BaahWheelController : MonoBehaviour
 
         switch (target.Kind)
         {
-            case BaahWheelTargetKind.Undo:
+            case BaahWheelTargetKind.Center:
             {
-                UndoLastWord();
-                break;
-            }
-            case BaahWheelTargetKind.Cancel:
-            {
-                Close(false);
+                ClickCenter();
                 break;
             }
             case BaahWheelTargetKind.Slot:
@@ -151,6 +146,18 @@ public class BaahWheelController : MonoBehaviour
         }
     }
 
+    private void ClickCenter()
+    {
+        if (_state.CenterAction == BaahWheelState.CenterButtonAction.Cancel)
+        {
+            Close(false);
+            return;
+        }
+
+        _state.ShowCategories();
+        RefreshView();
+    }
+
     private void SelectSlot(int slotIndex)
     {
         BaahWheelSlot slot = _state.Slots[slotIndex];
@@ -180,6 +187,7 @@ public class BaahWheelController : MonoBehaviour
         _view.SetSlots(_state.Slots, _canSelectSlot);
         _view.SetSentence(_sentence.Text);
         _view.SetPages(_state.Page, _state.PageCount);
+        _view.SetCenterAction(_state.CenterAction);
         _view.SetCurrentTarget(CurrentTarget);
     }
 }

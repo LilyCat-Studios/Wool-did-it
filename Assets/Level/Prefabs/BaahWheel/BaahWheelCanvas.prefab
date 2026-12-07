@@ -196,7 +196,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   _innerRadius: 0
-  _outerRadius: 80
+  _outerRadius: 85
   _startAngle: 180
   _sweepAngle: 180
   _degreesPerStep: 3
@@ -440,8 +440,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _innerRadius: 89
-  _outerRadius: 91
+  _innerRadius: 87
+  _outerRadius: 93
   _startAngle: 0
   _sweepAngle: 360
   _degreesPerStep: 3
@@ -488,7 +488,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 2, y: 160}
+  m_SizeDelta: {x: 6, y: 174}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1531442717749002538
 CanvasRenderer:
@@ -511,7 +511,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.34901962}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.29803923}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -779,7 +779,7 @@ MonoBehaviour:
   _outerRadius: 300
   _labelRadius: 200
   _centerRadius: 80
-  _dividerWidth: 2
+  _dividerWidth: 6
   _slotColor: {r: 0.16862746, g: 0.16862746, b: 0.16862746, a: 0.78431374}
   _highlightColor: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
   _backColor: {r: 0.2901961, g: 0.2901961, b: 0.2901961, a: 0.78431374}
@@ -1076,8 +1076,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _innerRadius: 309
-  _outerRadius: 311
+  _innerRadius: 307
+  _outerRadius: 313
   _startAngle: 0
   _sweepAngle: 360
   _degreesPerStep: 3
@@ -1148,7 +1148,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   _innerRadius: 0
-  _outerRadius: 80
+  _outerRadius: 85
   _startAngle: 0
   _sweepAngle: 180
   _degreesPerStep: 3

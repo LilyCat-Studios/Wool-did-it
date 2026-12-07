@@ -4,8 +4,7 @@ public enum BaahWheelTargetKind
 {
     None,
     Slot,
-    Undo,
-    Cancel
+    Center
 }
 
 // This is an IEquatable so target comparisons can be done efficiently
@@ -21,8 +20,7 @@ public readonly struct BaahWheelTarget : IEquatable<BaahWheelTarget>
     }
 
     public static BaahWheelTarget None() => new BaahWheelTarget(BaahWheelTargetKind.None, -1);
-    public static BaahWheelTarget Undo() => new BaahWheelTarget(BaahWheelTargetKind.Undo, -1);
-    public static BaahWheelTarget Cancel() => new BaahWheelTarget(BaahWheelTargetKind.Cancel, -1);
+    public static BaahWheelTarget Center() => new BaahWheelTarget(BaahWheelTargetKind.Center, -1);
 
     public static BaahWheelTarget Slot(int slotIndex) => new BaahWheelTarget(BaahWheelTargetKind.Slot, slotIndex);
 

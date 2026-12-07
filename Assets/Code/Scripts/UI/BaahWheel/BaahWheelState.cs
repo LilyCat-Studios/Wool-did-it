@@ -5,8 +5,7 @@ public class BaahWheelState
 {
     public const int SlotCount = 8;
     // Slot 0 = north and the rest go clockwise
-    public const int BackSlotIndex = 4;
-    public const int WordsPerPage = SlotCount - 1;
+    public const int WordsPerPage = SlotCount;
 
     public enum WheelMode
     {
@@ -14,14 +13,21 @@ public class BaahWheelState
         Words
     }
 
+    public enum CenterButtonAction
+    {
+        Cancel,
+        Back
+    }
+
     private readonly IReadOnlyList<BaahWheelCategory> _categories;
-    private BaahWheelSlot[] _slots = new BaahWheelSlot[SlotCount];
+    private readonly BaahWheelSlot[] _slots = new BaahWheelSlot[SlotCount];
 
     public WheelMode Mode { get; private set; }
 
     // -1 indicates main wheel (no category selected)
     public int CategoryIndex { get; private set; } = -1;
 
+    public CenterButtonAction CenterAction => Mode == WheelMode.Categories ? CenterButtonAction.Cancel : CenterButtonAction.Back;
     public BaahWheelCategory CurrentCategory => Mode == WheelMode.Words ? _categories[CategoryIndex] : null;
 
     public int Page { get; private set; }
@@ -74,15 +80,11 @@ public class BaahWheelState
 
         BaahWheelSlot slot = _slots[slotIndex];
 
-        switch (slot.Kind)
+        if (slot.Kind == BaahWheelSlotKind.Category)
         {
-            case BaahWheelSlotKind.Category:
-                ShowCategory(slot.Index);
-                break;
-            case BaahWheelSlotKind.Back:
-                ShowCategories();
-                break;
+            ShowCategory(slot.Index);
         }
+
         return slot;
     }
 
@@ -104,12 +106,6 @@ public class BaahWheelState
         Page = newPage;
         RefreshSlots();
         return true;
-    }
-
-    internal static int GetWordSlotIndex(int positionOnPage)
-    {
-        // Skips the back slot when calculating the word slot index
-        return positionOnPage < BackSlotIndex ? positionOnPage : positionOnPage + 1;
     }
 
     internal static int GetPageCount(int wordCount)
@@ -135,21 +131,19 @@ public class BaahWheelState
             return;
         }
 
-        _slots[BackSlotIndex] = BaahWheelSlot.Back;
-
         IReadOnlyList<string> words = _categories[CategoryIndex].Words;
         int firstWordIndex = Page * WordsPerPage;
 
-        for (int position = 0; position < WordsPerPage; position++)
+        for (int slot = 0; slot < SlotCount; slot++)
         {
-            int wordIndex = firstWordIndex + position;
+            int wordIndex = firstWordIndex + slot;
 
             if (wordIndex >= words.Count)
             {
                 break;
             }
 
-            _slots[GetWordSlotIndex(position)] = BaahWheelSlot.Word(wordIndex, words[wordIndex]);
+            _slots[slot] = BaahWheelSlot.Word(wordIndex, words[wordIndex]);
         }
     }
 }

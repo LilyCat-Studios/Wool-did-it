@@ -2,14 +2,11 @@ public enum BaahWheelSlotKind
 {
     Empty,
     Category,
-    Word,
-    Back
+    Word
 }
 
 public readonly struct BaahWheelSlot
 {
-    public const string BackLabel = "Back";
-
     public BaahWheelSlotKind Kind { get; }
     public string Label { get; }
     public int Index { get; }
@@ -22,7 +19,6 @@ public readonly struct BaahWheelSlot
     }
 
     public static BaahWheelSlot Empty => new BaahWheelSlot(BaahWheelSlotKind.Empty, string.Empty, -1);
-    public static BaahWheelSlot Back => new BaahWheelSlot(BaahWheelSlotKind.Back, BackLabel, -1);
 
     public static BaahWheelSlot Category(int categoryIndex, string name) =>
         new BaahWheelSlot(BaahWheelSlotKind.Category, name, categoryIndex);

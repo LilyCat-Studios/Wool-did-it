@@ -19,7 +19,7 @@ public static class RadialSelection
         // Pointer is within the center radius, decide between undo and cancel based on horizontal direction
         if (distanceSqr <= centerRadius * centerRadius)
         {
-            return pointer.x > 0f ? BaahWheelTarget.Undo() : BaahWheelTarget.Cancel();
+            return BaahWheelTarget.Center();
         }
 
         return BaahWheelTarget.Slot(GetSlotIndex(pointer));
