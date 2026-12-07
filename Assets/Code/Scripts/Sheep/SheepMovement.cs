@@ -52,6 +52,9 @@ public class SheepMovement : NetworkBehaviour
     public bool IsSprinting { get; private set; }
     public bool IsGrounded { get; private set; }
 
+    // True while this sheep stands on another sheep (set by SheepStack).
+    public bool IsMounted { get; private set; }
+
     // Set to false when UI menus or overlays are open to block movement input while keeping gravity active
     public bool InputEnabled { get; set; } = true;
 
@@ -60,6 +63,7 @@ public class SheepMovement : NetworkBehaviour
 
     private CharacterController _controller;
     private PlayerInput _playerInput;
+    private SheepStack _stack;
     private Transform _cam;
     private CinemachineOrbitalFollow _orbitalFollow;
 
@@ -74,10 +78,29 @@ public class SheepMovement : NetworkBehaviour
     private bool _active;
     private bool _ownerInitialised;
 
+    // Speed multiplier from stacking (bottom sheep is slowed). 1 when no SheepStack is present.
+    private float StackMultiplier => _stack != null ? _stack.SpeedMultiplier : 1f;
+
+    // Called by SheepStack on the owner.
+    public void SetMounted(bool mounted)
+    {
+        IsMounted = mounted;
+        if (!isOwner || !_ownerInitialised) return;
+
+        // CharacterController overrides direct transform writes, so switch it off while mounted.
+        _controller.enabled = !mounted;
+
+        _velocity = Vector3.zero;
+        _verticalVelocity = 0f;
+        _jumpPressed = false;
+        UpdateAnimationValues(Vector3.zero, 0f);
+    }
+
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
         _playerInput = GetComponent<PlayerInput>();
+        _stack = GetComponent<SheepStack>();
     }
 
     protected override void OnSpawned(bool asServer)
@@ -133,6 +156,17 @@ public class SheepMovement : NetworkBehaviour
     {
         if (!_ownerInitialised || dt <= 0f) return;
 
+        // Standing on another sheep: SheepStack snaps the position, any move or jump input leaves the stack.
+        if (IsMounted)
+        {
+            bool wantsToLeave = InputEnabled && (_moveInput.sqrMagnitude > 0.01f || _jumpPressed);
+            _jumpPressed = false;
+            if (wantsToLeave && _stack != null) _stack.RequestDismount();
+
+            IsGrounded = true;
+            return;
+        }
+
         bool jumpPressed = _jumpPressed;
         _jumpPressed = false;
 
@@ -171,7 +205,7 @@ public class SheepMovement : NetworkBehaviour
         Vector3 delta = transform.position - _lastPosition;
         _lastPosition = transform.position;
 
-        // Ignore large position snaps (e.g., spawns or teleports)
+        // Ignore large position snaps (e.g., spawns, teleports or mounting)
         if (delta.sqrMagnitude > _teleportDistance * _teleportDistance) return;
 
         Vector3 measured = delta / dt;
@@ -180,7 +214,7 @@ public class SheepMovement : NetworkBehaviour
         _velocity = Vector3.Lerp(_velocity, new Vector3(measured.x, 0f, measured.z), blend);
         _verticalVelocity = Mathf.Lerp(_verticalVelocity, measured.y, blend);
 
-        float sprintThreshold = _walkSpeed * (1f + _sprintMultiplier) * 0.5f;
+        float sprintThreshold = _walkSpeed * StackMultiplier * (1f + _sprintMultiplier) * 0.5f;
         IsSprinting = _velocity.sqrMagnitude > sprintThreshold * sprintThreshold;
         IsGrounded = Mathf.Abs(_verticalVelocity) < 0.5f;
 
@@ -206,7 +240,7 @@ public class SheepMovement : NetworkBehaviour
     {
         Vector2 clampedInput = InputEnabled ? Vector2.ClampMagnitude(input, 1f) : Vector2.zero;
         IsSprinting = InputEnabled && clampedInput.y > 0.1f && sprintPressed;
-        float speed = _walkSpeed * (IsSprinting ? _sprintMultiplier : 1f);
+        float speed = _walkSpeed * (IsSprinting ? _sprintMultiplier : 1f) * StackMultiplier;
 
         return (Flatten(camForward) * clampedInput.y + Flatten(camRight) * clampedInput.x) * speed;
     }

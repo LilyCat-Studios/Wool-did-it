@@ -62,6 +62,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2940209015763496357}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3468748991848940582
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 548654620280765249}
+  m_Layer: 0
+  m_Name: StackPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &548654620280765249
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3468748991848940582}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2940209015763496357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6693415516059634508
 GameObject:
   m_ObjectHideFlags: 0
@@ -79,6 +110,7 @@ GameObject:
   - component: {fileID: 695845911484387594}
   - component: {fileID: 965443745685956214}
   - component: {fileID: 7547179542708671855}
+  - component: {fileID: 5952778008765234819}
   m_Layer: 0
   m_Name: Sheep
   m_TagString: Player
@@ -103,6 +135,7 @@ Transform:
   - {fileID: 1332184228350349411}
   - {fileID: 8499767458246678519}
   - {fileID: 6798672188171118762}
+  - {fileID: 548654620280765249}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6851395265431172084
@@ -346,6 +379,46 @@ MonoBehaviour:
     _ownerOnly: 0
     _sendIntervalInSeconds: 0
   _carried:
+    _value: {fileID: 0}
+    _ownerAuth: 0
+    _ownerOnly: 0
+    _sendIntervalInSeconds: 0
+--- !u!114 &5952778008765234819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc53fdf9d5c94cc4fa02fbb09c09c560, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepStack
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _stackPoint: {fileID: 548654620280765249}
+  _maxMountDistance: 2.5
+  _maxHeightDifference: 2.5
+  _dismountGraceTime: 0.25
+  _requestCooldown: 0.5
+  _minLandingNormalY: 0.7
+  _carrierSpeedMultiplier: 0.6
+  _carrier:
+    _value: {fileID: 0}
+    _ownerAuth: 0
+    _ownerOnly: 0
+    _sendIntervalInSeconds: 0
+  _rider:
     _value: {fileID: 0}
     _ownerAuth: 0
     _ownerOnly: 0
