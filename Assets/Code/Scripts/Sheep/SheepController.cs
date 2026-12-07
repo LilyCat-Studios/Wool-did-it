@@ -3,10 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using PurrNet;
 
-/// <summary>
-/// Networked sheep: private clue list (owner only), one publicly visible
-/// carried clue, and synced customisation.
-/// </summary>
+// Networked sheep: private clue list (owner only), one publicly visible carried clue.
 public class SheepController : NetworkBehaviour
 {
     [Header("References")]
@@ -14,9 +11,6 @@ public class SheepController : NetworkBehaviour
 
     [Header("Validation")]
     [SerializeField] private float _maxInteractDistance = 3.5f;
-
-    // Owner writes directly (ownerAuth); value syncs to everyone.
-    [SerializeField] private SyncVar<SheepData> _sheepData = new(SheepData.Default, ownerAuth: true);
 
     // Server-authoritative: the clue currently carried (null if none).
     [SerializeField] private SyncVar<Clue> _carried = new();
@@ -27,11 +21,10 @@ public class SheepController : NetworkBehaviour
 
     public event Action<int> OnClueCollected;          // owner only
     public event Action<Clue> OnCarriedChanged;    // everyone
-    public event Action<SheepData> OnSheepDataChanged; // everyone
+
 
     public IReadOnlyCollection<int> ClueIds => _clues;
     public Clue Carried => _carried.value;
-    public SheepData Data => _sheepData.value;
     public Transform CarryPoint => _carryPoint;
 
     protected override void OnSpawned(bool asServer)
@@ -40,13 +33,10 @@ public class SheepController : NetworkBehaviour
 
         // "-=" first: a host receives OnSpawned twice and would otherwise subscribe twice.
         _carried.onChanged -= HandleCarriedChanged;
-        _sheepData.onChanged -= HandleDataChanged;
         _carried.onChanged += HandleCarriedChanged;
-        _sheepData.onChanged += HandleDataChanged;
 
         // Late joiners: onChanged does not fire for values that already exist.
         HandleCarriedChanged(_carried.value);
-        HandleDataChanged(_sheepData.value);
     }
 
     protected override void OnDespawned(bool asServer)
@@ -59,7 +49,6 @@ public class SheepController : NetworkBehaviour
         }
 
         _carried.onChanged -= HandleCarriedChanged;
-        _sheepData.onChanged -= HandleDataChanged;
 
         base.OnDespawned(asServer);
     }
@@ -158,23 +147,6 @@ public class SheepController : NetworkBehaviour
     {
         OnCarriedChanged?.Invoke(newClue);
     }
-
-    #endregion
-
-    #region Customisation (call on the owner)
-
-    public void SetWoolColor(Color color) { SheepData d = _sheepData.value; d.woolColor = color; Apply(d); }
-    public void SetHat(int id)            { SheepData d = _sheepData.value; d.hatID = id;         Apply(d); }
-    public void SetWoolShape(int id)      { SheepData d = _sheepData.value; d.woolShapeID = id;   Apply(d); }
-    public void SetFootprint(int id)      { SheepData d = _sheepData.value; d.footprintID = id;   Apply(d); }
-
-    private void Apply(SheepData data)
-    {
-        if (isOwner)
-            _sheepData.value = data; // reassigning the whole struct triggers the sync
-    }
-
-    private void HandleDataChanged(SheepData data) => OnSheepDataChanged?.Invoke(data);
 
     #endregion
 
