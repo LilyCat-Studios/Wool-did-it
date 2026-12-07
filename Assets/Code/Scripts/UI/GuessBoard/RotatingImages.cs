@@ -1,4 +1,3 @@
-
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -60,6 +59,7 @@ public class RotatingImages : MonoBehaviour
     }
 
     [SerializeField] private Panel[] panels;
+    [SerializeField] private GuessingTestManager _guessingTestManager;
 
     private void Start()
     {
@@ -75,8 +75,7 @@ public class RotatingImages : MonoBehaviour
         {
             panel.Save();
         }
-
-        Debug.Log("Selections confirmed!");
+        _guessingTestManager.CheckGuess(this);
     }
 
     public int GetSelection(int panelIndex)
