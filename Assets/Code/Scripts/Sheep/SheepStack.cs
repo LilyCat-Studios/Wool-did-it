@@ -34,8 +34,8 @@ public class SheepStack : NetworkBehaviour
 
     public event Action<bool> OnMountedChanged; // everyone
 
-    public bool IsMounted => _carrier.value != null;
-    public bool HasRider => _rider.value != null;
+    public bool IsMounted => Carrier != null;
+    public bool HasRider => Rider != null;
     public Transform StackPoint => _stackPoint;
 
     // Applied by SheepMovement. Only the bottom sheep is slowed.
@@ -47,6 +47,32 @@ public class SheepStack : NetworkBehaviour
     private float _nextRequestTime;
     private float _mountedAt;
     private bool _dismountPending;
+
+    // Edit Mode tests cannot write SyncVars (PurrNet's Hasher is not registered there), so tests use these instead.
+    private bool _useLocalState;
+    private SheepStack _localCarrier;
+    private SheepStack _localRider;
+
+    // All reads and writes of the synced state go through these.
+    private SheepStack Carrier
+    {
+        get => _useLocalState ? _localCarrier : _carrier.value;
+        set
+        {
+            if (_useLocalState) _localCarrier = value;
+            else _carrier.value = value;
+        }
+    }
+
+    private SheepStack Rider
+    {
+        get => _useLocalState ? _localRider : _rider.value;
+        set
+        {
+            if (_useLocalState) _localRider = value;
+            else _rider.value = value;
+        }
+    }
 
     // Called by SheepMovement on the owner when the player moves/jumps while mounted.
     public void RequestDismount()
@@ -71,7 +97,7 @@ public class SheepStack : NetworkBehaviour
         _carrier.onChanged += HandleCarrierChanged;
 
         // Late joiners: onChanged does not fire for existing values.
-        HandleCarrierChanged(_carrier.value);
+        HandleCarrierChanged(Carrier);
     }
 
     protected override void OnDespawned(bool asServer)
@@ -82,8 +108,8 @@ public class SheepStack : NetworkBehaviour
             ClearCarrierServer();
 
             // This sheep is a carrier: release the sheep on top.
-            if (_rider.value != null)
-                _rider.value.ClearCarrierServer();
+            if (Rider != null)
+                Rider.ClearCarrierServer();
         }
 
         _carrier.onChanged -= HandleCarrierChanged;
@@ -95,7 +121,7 @@ public class SheepStack : NetworkBehaviour
     {
         if (!isOwner || !IsMounted) return;
 
-        Transform point = _carrier.value.StackPoint;
+        Transform point = Carrier.StackPoint;
         transform.SetPositionAndRotation(point.position, point.rotation);
     }
 
@@ -123,8 +149,8 @@ public class SheepStack : NetworkBehaviour
     {
         if (!CanMount(target)) return false;
 
-        target._rider.value = this;
-        _carrier.value = target;
+        target.Rider = this;
+        Carrier = target;
         return true;
     }
 
@@ -151,10 +177,10 @@ public class SheepStack : NetworkBehaviour
 
     internal void ClearCarrierServer()
     {
-        if (_carrier.value == null) return;
+        if (Carrier == null) return;
 
-        _carrier.value._rider.value = null;
-        _carrier.value = null;
+        Carrier.Rider = null;
+        Carrier = null;
     }
 
     private void HandleCarrierChanged(SheepStack carrier)
@@ -175,9 +201,13 @@ public class SheepStack : NetworkBehaviour
     internal void SetCarrierSpeedMultiplierForTest(float multiplier) => _carrierSpeedMultiplier = multiplier;
     internal void SetMountedAtForTest(float time) => _mountedAt = time;
 
+    // Switches this sheep to plain fields instead of SyncVars. Call before any state change in Edit Mode tests.
+    internal void UseLocalStateForTest() => _useLocalState = true;
+
     internal void SetStateForTest(SheepStack carrier, SheepStack rider)
     {
-        _carrier.value = carrier;
-        _rider.value = rider;
+        _useLocalState = true;
+        Carrier = carrier;
+        Rider = rider;
     }
 }

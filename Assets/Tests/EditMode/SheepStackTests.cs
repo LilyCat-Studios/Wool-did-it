@@ -31,6 +31,7 @@ public class SheepStackTests
 
         // RequireComponent adds SheepMovement (and its CharacterController / PlayerInput).
         SheepStack stack = sheep.AddComponent<SheepStack>();
+        stack.UseLocalStateForTest();
         stack.SetCarrierSpeedMultiplierForTest(_carrierMultiplier);
 
         GameObject point = new GameObject("StackPoint");
