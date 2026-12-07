@@ -9,6 +9,8 @@ public class SheepSkinCustomiser : MonoBehaviour
     [Header("Available Skins")]
     [SerializeField] private SheepSkinData[] _skins;
 
+    public string CurrentSkinId => _skins[_currentSkinIndex].SkinId;
+    
     private int _currentSkinIndex = 0;
 
     private void Start()

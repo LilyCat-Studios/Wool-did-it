@@ -4,8 +4,10 @@ public class SheepHatCustomiser : MonoBehaviour
 {
     [Header("Hat Settings")]
     [SerializeField] private Transform _hatHolder;
-    [SerializeField] private GameObject[] _hats;
+    [SerializeField] private SheepHatData[] _hats;
 
+    public string CurrentHatId => _hats[_currentHatIndex].HatId;
+    
     private int _currentHatIndex = 0;
     private GameObject _currentHat;
 
@@ -43,20 +45,15 @@ public class SheepHatCustomiser : MonoBehaviour
         if (_currentHat != null)
         {
             Destroy(_currentHat);
+            _currentHat = null;
         }
 
-        if (_hats[_currentHatIndex] == null)
-        {
+        SheepHatData selectedHat = _hats[_currentHatIndex];
+
+        if (selectedHat == null || selectedHat.HatPrefab == null)
             return;
-        }
 
-        _currentHat = Instantiate(
-            _hats[_currentHatIndex],
-            _hatHolder.position,
-            _hatHolder.rotation,
-            _hatHolder
-        );
-
+        _currentHat = Instantiate(selectedHat.HatPrefab, _hatHolder);
         _currentHat.transform.localPosition = Vector3.zero;
         _currentHat.transform.localRotation = Quaternion.identity;
     }

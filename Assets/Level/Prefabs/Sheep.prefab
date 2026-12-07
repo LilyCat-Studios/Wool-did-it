@@ -51,6 +51,9 @@ GameObject:
   - component: {fileID: -6388096307399761995}
   - component: {fileID: -6256201825467749437}
   - component: {fileID: 8939232926835501635}
+  - component: {fileID: 1973783860356393344}
+  - component: {fileID: 4707657833661039127}
+  - component: {fileID: 3750042891585206895}
   m_Layer: 0
   m_Name: Sheep
   m_TagString: Player
@@ -74,7 +77,6 @@ Transform:
   - {fileID: 8158766169820549684}
   - {fileID: 8499767458246678519}
   - {fileID: 1341970495145007792}
-  - {fileID: 7982327993774467299}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6851395265431172084
@@ -296,6 +298,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::SheepCustomizationTest
   _customisationManager: {fileID: -6388096307399761995}
+  _customisationUnlocks: {fileID: 4707657833661039127}
+  _playerPoints: {fileID: 1973783860356393344}
 --- !u!114 &-6388096307399761995
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -310,6 +314,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::SheepCustomisationManager
   _hatCustomiser: {fileID: -6256201825467749437}
   _skinCustomiser: {fileID: 8939232926835501635}
+  _customisationUnlocks: {fileID: 4707657833661039127}
 --- !u!114 &-6256201825467749437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -324,9 +329,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::SheepHatCustomiser
   _hatHolder: {fileID: 7982327993774467299}
   _hats:
-  - {fileID: 0}
-  - {fileID: 369977244213162435, guid: 0fc51b06efd500744bd660f4bc485506, type: 3}
-  - {fileID: 6135157109703683764, guid: 4d35ca344aace2f48a9cb2f17a992bc1, type: 3}
+  - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
+  - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
+  - {fileID: 11400000, guid: 061a1ba71b27cd84f9375c33a04300c3, type: 2}
 --- !u!114 &8939232926835501635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -345,6 +350,74 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ff49babf6b6a73245835d5f5f941fbb6, type: 2}
   - {fileID: 11400000, guid: 5e0bc88bd33ffd94a94efc97ab48e1e2, type: 2}
   - {fileID: 11400000, guid: 94aa884ad314ea34ebf6c649a65952fb, type: 2}
+--- !u!114 &1973783860356393344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3938125fac40614e91e604851a6883c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::PlayerPoints
+--- !u!114 &4707657833661039127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8119015e7997a334a811d4fa1bea245f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepCustomisationUnlocks
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _playerPoints: {fileID: 1973783860356393344}
+  _availableSkins:
+  - {fileID: 11400000, guid: ff49babf6b6a73245835d5f5f941fbb6, type: 2}
+  - {fileID: 11400000, guid: 5e0bc88bd33ffd94a94efc97ab48e1e2, type: 2}
+  - {fileID: 11400000, guid: 94aa884ad314ea34ebf6c649a65952fb, type: 2}
+  _availableHats:
+  - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
+  - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
+  - {fileID: 11400000, guid: 061a1ba71b27cd84f9375c33a04300c3, type: 2}
+--- !u!114 &3750042891585206895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 455a98be53da4163bfb7b0e440748e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::PlayerPointsNetworkInitializer
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _playerPoints: {fileID: 1973783860356393344}
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
@@ -369,12 +442,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8734578163286921225}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.8, z: 0.4}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.3, z: 0.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2940209015763496357}
+  m_Father: {fileID: 1341970495145007792}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1519149532016885083
 PrefabInstance:
@@ -438,7 +511,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7982327993774467299}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
 --- !u!4 &1341970495145007792 stripped
