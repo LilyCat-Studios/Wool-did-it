@@ -115,10 +115,17 @@ public class SheepStack : NetworkBehaviour
     [ServerRpc(requireOwnership: true)]
     private void MountServer(SheepStack target)
     {
-        if (!CanMount(target)) return;
+        TryMount(target);
+    }
+
+    // Server-side mount: validates and links both sheep.
+    internal bool TryMount(SheepStack target)
+    {
+        if (!CanMount(target)) return false;
 
         target._rider.value = this;
         _carrier.value = target;
+        return true;
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -127,7 +134,7 @@ public class SheepStack : NetworkBehaviour
         ClearCarrierServer();
     }
 
-    private bool CanMount(SheepStack target)
+    internal bool CanMount(SheepStack target)
     {
         if (target == null || target == this) return false;
 
@@ -142,7 +149,7 @@ public class SheepStack : NetworkBehaviour
         return delta.sqrMagnitude <= _maxMountDistance * _maxMountDistance;
     }
 
-    private void ClearCarrierServer()
+    internal void ClearCarrierServer()
     {
         if (_carrier.value == null) return;
 
@@ -161,5 +168,16 @@ public class SheepStack : NetworkBehaviour
             _movement.SetMounted(mounted);
 
         OnMountedChanged?.Invoke(mounted);
+    }
+
+    // ---- Unit Test Helpers ----
+    internal void SetStackPointForTest(Transform point) => _stackPoint = point;
+    internal void SetCarrierSpeedMultiplierForTest(float multiplier) => _carrierSpeedMultiplier = multiplier;
+    internal void SetMountedAtForTest(float time) => _mountedAt = time;
+
+    internal void SetStateForTest(SheepStack carrier, SheepStack rider)
+    {
+        _carrier.value = carrier;
+        _rider.value = rider;
     }
 }

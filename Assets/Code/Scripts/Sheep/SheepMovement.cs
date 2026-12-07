@@ -263,6 +263,8 @@ public class SheepMovement : NetworkBehaviour
         _active = true;
     }
 
+    // Awake runs before a SheepStack added afterwards exists, so tests inject it here.
+    internal void SetStackForTest(SheepStack stack) => _stack = stack;
     internal void SimulateRemoteStep(float dt) => RemoteUpdate(dt);
     internal void UpdateAnimationValuesInternal(Vector3 worldVelocity, float vertical) => UpdateAnimationValues(worldVelocity, vertical);
 }
