@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using PurrNet;
 
@@ -18,9 +19,18 @@ public class SheepStack : NetworkBehaviour
 
     [Header("Tuning")]
     [Tooltip("Seconds after mounting before move input can dismount (avoids instant exit).")]
-    [SerializeField] private float _dismountGraceTime = 0.25f;
+    [SerializeField] private float _dismountGraceTime = 0.5f;
     [SerializeField] private float _requestCooldown = 0.5f;
-    [SerializeField, Range(0f, 1f)] private float _minLandingNormalY = 0.7f;
+    [Tooltip("Seconds after dismounting before this sheep can mount again (prevents snapping back).")]
+    [SerializeField] private float _remountLockTime = 0.75f;
+
+    [Header("Landing")]
+    [Tooltip("Horizontal radius around a stack point in which a falling sheep lands on it.")]
+    [SerializeField] private float _landRadius = 0.6f;
+    [Tooltip("How far the feet may be above the stack point and still count as landing.")]
+    [SerializeField] private float _landHeightAbove = 0.4f;
+    [Tooltip("How far the feet may be below the stack point and still count as landing.")]
+    [SerializeField] private float _landHeightBelow = 0.2f;
 
     [Header("Carrier")]
     [Tooltip("Speed multiplier for the bottom sheep while it carries a rider (1 = no slowdown).")]
@@ -47,6 +57,10 @@ public class SheepStack : NetworkBehaviour
     private float _nextRequestTime;
     private float _mountedAt;
     private bool _dismountPending;
+    private bool _wasMounted;
+
+    // All spawned sheep, used to find a sheep to land on (sheep do not collide with each other).
+    private static readonly List<SheepStack> _instances = new();
 
     // Edit Mode tests cannot write SyncVars (PurrNet's Hasher is not registered there), so tests use these instead.
     private bool _useLocalState;
@@ -96,6 +110,10 @@ public class SheepStack : NetworkBehaviour
         _carrier.onChanged -= HandleCarrierChanged;
         _carrier.onChanged += HandleCarrierChanged;
 
+        // A host receives OnSpawned twice, so only register once.
+        if (!_instances.Contains(this))
+            _instances.Add(this);
+
         // Late joiners: onChanged does not fire for existing values.
         HandleCarrierChanged(Carrier);
     }
@@ -112,6 +130,7 @@ public class SheepStack : NetworkBehaviour
                 Rider.ClearCarrierServer();
         }
 
+        _instances.Remove(this);
         _carrier.onChanged -= HandleCarrierChanged;
         base.OnDespawned(asServer);
     }
@@ -125,14 +144,14 @@ public class SheepStack : NetworkBehaviour
         transform.SetPositionAndRotation(point.position, point.rotation);
     }
 
-    // Called by Unity on the GameObject that owns the CharacterController.
-    private void OnControllerColliderHit(ControllerColliderHit hit)
+    // Mount by landing: only while airborne and falling, so walking into a sheep never mounts.
+    private void Update()
     {
-        if (!isOwner || IsMounted || Time.time < _nextRequestTime) return;
-        if (hit.normal.y < _minLandingNormalY || _movement.VerticalSpeed > 0f) return;
+        if (!isOwner || IsMounted || HasRider || Time.time < _nextRequestTime) return;
+        if (_movement.IsGrounded || _movement.VerticalSpeed > 0f) return;
 
-        SheepStack target = hit.collider.GetComponentInParent<SheepStack>();
-        if (target == null || target == this) return;
+        SheepStack target = FindLandingTarget(_instances);
+        if (target == null) return;
 
         _nextRequestTime = Time.time + _requestCooldown;
         MountServer(target);
@@ -183,12 +202,38 @@ public class SheepStack : NetworkBehaviour
         Carrier = null;
     }
 
+    // Finds a sheep whose stack point this sheep's feet are touching (feet at stack point height, within the radius).
+    internal SheepStack FindLandingTarget(IReadOnlyList<SheepStack> candidates)
+    {
+        Vector3 feet = transform.position;
+
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            SheepStack other = candidates[i];
+            if (other == null || other == this || other.IsMounted || other.HasRider) continue;
+
+            Vector3 delta = feet - other.StackPoint.position;
+            if (delta.y < -_landHeightBelow || delta.y > _landHeightAbove) continue;
+
+            delta.y = 0f;
+            if (delta.sqrMagnitude <= _landRadius * _landRadius)
+                return other;
+        }
+
+        return null;
+    }
+
     private void HandleCarrierChanged(SheepStack carrier)
     {
         bool mounted = carrier != null;
 
         if (mounted) _mountedAt = Time.time;
         _dismountPending = false;
+
+        // Block instantly re-mounting the sheep we just left.
+        if (!mounted && _wasMounted)
+            _nextRequestTime = Time.time + _remountLockTime;
+        _wasMounted = mounted;
 
         if (isOwner)
             _movement.SetMounted(mounted);

@@ -378,6 +378,63 @@ public class SheepStackTests
 
     #endregion
 
+    #region Landing Detection
+
+    [Test]
+    public void FindLandingTarget_FeetAtStackPoint_ReturnsTarget()
+    {
+        SheepStack rider = CreateSheep("Rider", new Vector3(0.2f, _stackPointHeight, 0f));
+        SheepStack bottom = CreateSheep("Bottom", Vector3.zero);
+
+        Assert.That(rider.FindLandingTarget(new[] { bottom }), Is.SameAs(bottom));
+    }
+
+    [Test]
+    public void FindLandingTarget_WalkingOnGroundNextToSheep_ReturnsNull()
+    {
+        // Feet on the ground (1m below the stack point): walking into a sheep must never mount.
+        SheepStack walker = CreateSheep("Walker", new Vector3(0.2f, 0f, 0f));
+        SheepStack other = CreateSheep("Other", Vector3.zero);
+
+        Assert.That(walker.FindLandingTarget(new[] { other }), Is.Null);
+    }
+
+    [Test]
+    public void FindLandingTarget_FeetFarAboveStackPoint_ReturnsNull()
+    {
+        SheepStack rider = CreateSheep("Rider", new Vector3(0f, _stackPointHeight + 2f, 0f));
+        SheepStack bottom = CreateSheep("Bottom", Vector3.zero);
+
+        Assert.That(rider.FindLandingTarget(new[] { bottom }), Is.Null);
+    }
+
+    [Test]
+    public void FindLandingTarget_OutsideRadius_ReturnsNull()
+    {
+        SheepStack rider = CreateSheep("Rider", new Vector3(3f, _stackPointHeight, 0f));
+        SheepStack bottom = CreateSheep("Bottom", Vector3.zero);
+
+        Assert.That(rider.FindLandingTarget(new[] { bottom }), Is.Null);
+    }
+
+    [Test]
+    public void FindLandingTarget_IgnoresSelfNullAndFullSheep()
+    {
+        SheepStack rider = CreateSheep("Rider", new Vector3(0f, _stackPointHeight, 0f));
+        SheepStack mountedTarget = CreateSheep("MountedTarget", Vector3.zero);
+        SheepStack carrierTarget = CreateSheep("CarrierTarget", Vector3.zero);
+        SheepStack passenger = CreateSheep("Passenger", new Vector3(10f, 0f, 0f));
+        SheepStack floor = CreateSheep("Floor", new Vector3(10f, 0f, 10f));
+        mountedTarget.SetStateForTest(carrier: floor, rider: null);
+        carrierTarget.SetStateForTest(carrier: null, rider: passenger);
+
+        var candidates = new SheepStack[] { rider, null, mountedTarget, carrierTarget };
+
+        Assert.That(rider.FindLandingTarget(candidates), Is.Null);
+    }
+
+    #endregion
+
     #region Integration With SheepMovement
 
     [Test]
