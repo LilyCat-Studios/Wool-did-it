@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Epic.OnlineServices;
 using Epic.OnlineServices.Connect;
@@ -54,6 +55,9 @@ public class MultiplayerManager : MonoBehaviour
 
     // ───────────────────────────── Public methods ─────────────────────────────
 
+    public bool IsInLobby => _isInLobby;
+    public event Action OnLobbyStateChanged;
+
     public void SetLobbyBrowser(LobbyBrowser browser)
     {
         _lobbyBrowser = browser;
@@ -101,7 +105,7 @@ public class MultiplayerManager : MonoBehaviour
 
             _currentLobbyId = info.LobbyId;
             _isHost = true;
-            _isInLobby = true;
+            SetLobbyState(true);
 
             SetLobbyAttributes(info.LobbyId, "Wool Did It Room", roomCode);
         });
@@ -203,27 +207,66 @@ public class MultiplayerManager : MonoBehaviour
 
     public void LeaveCurrentLobby()
     {
-        if (_transportSwitcher != null)
-            _transportSwitcher.StopNetworking();
+        if (!_isInLobby)
+        return;
 
-        if (!string.IsNullOrEmpty(_currentLobbyId) && IsLoggedIn && EOSManager.Instance != null)
+        Debug.Log("[EOS] Leaving lobby.");
+
+        // Save the information before resetting the state.
+        string lobbyId = _currentLobbyId;
+        bool wasHost = _isHost;
+
+        // Reset local lobby state first.
+        _currentLobbyId = null;
+        _isHost = false;
+        _isJoiningLobby = false;
+        SetLobbyState(false);
+
+        // Leave or destroy the EOS lobby.
+        if (!string.IsNullOrEmpty(lobbyId) &&
+            IsLoggedIn &&
+            EOSManager.Instance != null)
         {
-            if (_isHost)
+            if (wasHost)
             {
-                DestroyLobbyOptions options = new() { LobbyId = _currentLobbyId, LocalUserId = _localUserId };
-                Lobby.DestroyLobby(ref options, null, (ref DestroyLobbyCallbackInfo _) => { });
+                DestroyLobbyOptions options = new()
+                {
+                    LobbyId = lobbyId,
+                    LocalUserId = _localUserId
+                };
+
+                Lobby.DestroyLobby(
+                    ref options,
+                    null,
+                    (ref DestroyLobbyCallbackInfo info) =>
+                    {
+                        Debug.Log($"[EOS] Lobby destroyed: {info.ResultCode}");
+                    });
             }
             else
             {
-                LeaveLobbyOptions options = new() { LobbyId = _currentLobbyId, LocalUserId = _localUserId };
-                Lobby.LeaveLobby(ref options, null, (ref LeaveLobbyCallbackInfo _) => { });
+                LeaveLobbyOptions options = new()
+                {
+                    LobbyId = lobbyId,
+                    LocalUserId = _localUserId
+                };
+
+                Lobby.LeaveLobby(
+                    ref options,
+                    null,
+                    (ref LeaveLobbyCallbackInfo info) =>
+                    {
+                        Debug.Log($"[EOS] Left lobby: {info.ResultCode}");
+                    });
             }
         }
 
-        _currentLobbyId = null;
-        _isHost = false;
-        _isInLobby = false;
-        _isJoiningLobby = false;
+        // Return to LocalTransport.
+        if (_transportSwitcher != null)
+        {
+            Debug.Log("[Network] Switching back to LocalTransport.");
+            _transportSwitcher.StartOffline();
+        }
     }
 
     // ───────────────────────────── Unity methods ──────────────────────────────
@@ -246,12 +289,15 @@ public class MultiplayerManager : MonoBehaviour
     {
         if (!ValidateReferences())
             yield break;
+        
+        _transportSwitcher.OnDisconnected += HandleNetworkDisconnected;
 
         // Start the initial scene using LocalTransport.
         _transportSwitcher.StartOffline();
 
         yield return new WaitUntil(() =>
-            EOSManager.Instance != null && EOSManager.Instance.GetEOSPlatformInterface() != null);
+            EOSManager.Instance != null && 
+            EOSManager.Instance.GetEOSPlatformInterface() != null);
 
         CreateDeviceId();
     }
@@ -260,6 +306,9 @@ public class MultiplayerManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_transportSwitcher != null)
+            _transportSwitcher.OnDisconnected -= HandleNetworkDisconnected;
+
         if (Instance == this)
             Instance = null;
     }
@@ -310,7 +359,7 @@ public class MultiplayerManager : MonoBehaviour
         // Log in via EOSManager so the plugin registers the user.
         // The PurrNet EOSTransport only reads packets when HasLoggedInWithConnect() is true.
 
-        EOSManager.Instance.StartConnectLoginWithDeviceToken($"Player_{Random.Range(1000, 9999)}", info =>
+        EOSManager.Instance.StartConnectLoginWithDeviceToken($"Player_{UnityEngine.Random.Range(1000, 9999)}", info =>
         {
             switch (info.ResultCode)
             {
@@ -363,6 +412,17 @@ public class MultiplayerManager : MonoBehaviour
         Debug.Log($"[EOS] Logged in: {_localUserId}");
         Debug.Log($"HasLoggedInWithConnect = {EOSManager.Instance.HasLoggedInWithConnect()}");
         RefreshLobbies();
+    }
+
+    private void HandleNetworkDisconnected()
+    {
+        // Only automatically leave if we were a client in an EOS lobby.
+        if (!_isInLobby || _isHost)
+            return;
+
+        Debug.Log("[EOS] Host disconnected. Returning to local transport.");
+
+        LeaveCurrentLobby();
     }
 
     // Hosting
@@ -506,7 +566,7 @@ public class MultiplayerManager : MonoBehaviour
 
             _currentLobbyId = lobbyId;
             _isHost = false;
-            _isInLobby = true;
+            SetLobbyState(true);
 
             Debug.Log($"[EOS] Joined lobby {lobbyId} (host PUID: {hostPuid}). Starting client.");
             _transportSwitcher.StartEOSClient(hostPuid);
@@ -579,8 +639,18 @@ public class MultiplayerManager : MonoBehaviour
         char[] code = new char[_roomCodeLength];
 
         for (int i = 0; i < code.Length; i++)
-            code[i] = _roomCodeChars[Random.Range(0, _roomCodeChars.Length)];
+            code[i] = _roomCodeChars[UnityEngine.Random.Range(0, _roomCodeChars.Length)];
 
         return new string(code);
+    }
+
+    private void SetLobbyState(bool isInLobby)
+    {
+        if (_isInLobby == isInLobby)
+            return;
+
+        _isInLobby = isInLobby;
+
+        OnLobbyStateChanged?.Invoke();
     }
 }
