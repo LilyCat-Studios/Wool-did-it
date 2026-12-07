@@ -45,12 +45,6 @@ public class TransportSwitcher : MonoBehaviour
         StartCoroutine(SwitchToEOS(false, hostProductUserId));
     }
 
-    public void StopNetworking()
-    {
-        if (_isSwitching) return;
-        StartCoroutine(StopNetworkingRoutine());
-    }
-
     private void Awake()
     {
         _networkManager = GetComponent<NetworkManager>();
@@ -108,13 +102,6 @@ public class TransportSwitcher : MonoBehaviour
         else
             _networkManager.StartClient();
 
-        _isSwitching = false;
-    }
-
-    private IEnumerator StopNetworkingRoutine()
-    {
-        _isSwitching = true;
-        yield return ShutdownAndWait();
         _isSwitching = false;
     }
 
