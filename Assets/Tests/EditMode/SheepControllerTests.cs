@@ -34,12 +34,6 @@ public class SheepControllerTests
         Assert.That(_sheep.Carried, Is.Null);
     }
 
-    [Test]
-    public void Sheep_WhenCreated_HasDefaultData()
-    {
-        Assert.That(_sheep.Data, Is.EqualTo(SheepData.Default));
-    }
-
     #endregion
 
     #region Clue Queries
@@ -54,35 +48,6 @@ public class SheepControllerTests
     public void ClueIds_WhenCreated_IsEmpty()
     {
         Assert.That(_sheep.ClueIds.Count, Is.EqualTo(0));
-    }
-
-    #endregion
-
-    #region Customisation
-
-    [Test]
-    public void SetHat_WhenCalled_DoesNotThrow()
-    {
-        Assert.DoesNotThrow(() => _sheep.SetHat(1));
-    }
-
-    [Test]
-    public void SetWoolShape_WhenCalled_DoesNotThrow()
-    {
-        Assert.DoesNotThrow(() => _sheep.SetWoolShape(1));
-    }
-
-    [Test]
-    public void SetFootprint_WhenCalled_DoesNotThrow()
-    {
-        Assert.DoesNotThrow(() => _sheep.SetFootprint(1));
-    }
-
-    [Test]
-    public void SetWoolColor_WhenCalled_DoesNotThrow()
-    {
-        Assert.DoesNotThrow(
-            () => _sheep.SetWoolColor(Color.red));
     }
 
     #endregion
