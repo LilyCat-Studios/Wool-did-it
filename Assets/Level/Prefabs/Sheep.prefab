@@ -369,15 +369,6 @@ MonoBehaviour:
   _directChildren: []
   _carryPoint: {fileID: 6798672188171118762}
   _maxInteractDistance: 3.5
-  _sheepData:
-    _value:
-      woolColor: {r: 1, g: 1, b: 1, a: 1}
-      hatID: 0
-      woolShapeID: 0
-      footprintID: 0
-    _ownerAuth: 1
-    _ownerOnly: 0
-    _sendIntervalInSeconds: 0
   _carried:
     _value: {fileID: 0}
     _ownerAuth: 0

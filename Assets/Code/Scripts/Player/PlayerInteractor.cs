@@ -15,6 +15,9 @@ public class PlayerInteractor : NetworkBehaviour
     [Header("Camera Blend Settings")]
     [SerializeField] private float _vcamBlendDuration = 0.5f;
 
+    private IInteractable _holdTarget;
+    private float _holdTimer;
+
     internal PlayerInput _playerInput;
     internal SheepMovement _movement;
     internal CinemachineBrain _cinemachineBrain;
@@ -35,6 +38,8 @@ public class PlayerInteractor : NetworkBehaviour
 
     public void SetActiveInteractable(IInteractable interactable, bool lockPlayer)
     {
+        CancelHold();
+
         _activeInteractable = lockPlayer ? interactable : null;
 
         _movement.InputEnabled = !lockPlayer;
@@ -58,7 +63,6 @@ public class PlayerInteractor : NetworkBehaviour
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
-        if (!isOwner) return;
 
         _playerInput.SwitchCurrentActionMap("Player");
 
@@ -78,13 +82,73 @@ public class PlayerInteractor : NetworkBehaviour
         if (isOwner && _camInputController != null)
             _camInputController.enabled = true;
 
+        CancelHold();
+
         base.OnDespawned(asServer);
     }
+
+    private void Update()
+    {
+        if (!isOwner || _holdTarget == null) return;
+
+        // Target destroyed (e.g. by another player) or we walked away
+        if (IsDestroyed(_holdTarget) || !IsStillInRange(_holdTarget))
+        {
+            CancelHold();
+            return;
+        }
+
+        _holdTimer += Time.deltaTime;
+        float duration = _holdTarget.HoldDuration;
+        float progress = Mathf.Clamp01(_holdTimer / duration);
+
+        _holdTarget.OnHoldProgress(progress);
+
+        if (_holdTimer >= duration)
+        {
+            IInteractable target = _holdTarget;
+            CancelHold();
+            target.Interact(this);
+        }
+    }
+
+    private void StartHold(IInteractable target)
+    {
+        _holdTarget = target;
+        _holdTimer = 0f;
+    }
+
+    internal void CancelHold()
+    {
+        if (_holdTarget != null && !IsDestroyed(_holdTarget))
+            _holdTarget.OnHoldCancelled();
+
+        _holdTarget = null;
+        _holdTimer = 0f;
+    }
+
+    private bool IsStillInRange(IInteractable target)
+    {
+        if (target is not Component c) return false;
+        return (c.transform.position - transform.position).sqrMagnitude
+               <= _interactRadius * _interactRadius;
+    }
+
+    // Interface refs don't use Unity's overloaded == null, so check manually
+    private static bool IsDestroyed(IInteractable target) =>
+        target is UnityEngine.Object o && o == null;
 
     // Called automatically by PlayerInput (Send Messages) on "Interact" (E)
     private void OnInteract(InputValue value)
     {
-        if (!isOwner || !value.isPressed) return;
+        if (!isOwner) return;
+
+        if (!value.isPressed)
+        {
+            CancelHold();
+            return;
+        }
+
         HandleInteractPressed();
     }
 
@@ -112,8 +176,12 @@ public class PlayerInteractor : NetworkBehaviour
             return;
         }
 
-        // Otherwise interact with nearby clue or other default object
-        closest?.Interact(this);
+        if (closest == null) return;
+
+        if (closest.HoldDuration > 0f)
+            StartHold(closest);
+        else
+            closest.Interact(this);
     }
 
     internal IInteractable GetClosestInteractable()

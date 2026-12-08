@@ -1,11 +1,19 @@
 using System;
 using PurrNet;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Clue : NetworkBehaviour, IInteractable
 {
     [Header("Configuration")]
     [SerializeField] private ClueBase _clueBase;
+
+    [Header("Hold Settings")]
+    [SerializeField] private float _destroyHoldDuration = 3f;
+
+    [Header("Hold UI")]
+    [SerializeField] private Canvas _holdCanvas;
+    [SerializeField] private Image _holdFillImage;
 
     [Header("Runtime")]
     [SerializeField] private int _clueId;
@@ -25,8 +33,29 @@ public class Clue : NetworkBehaviour, IInteractable
     public bool HasFirstFinder => _hasFirstFinder.value;
     public PlayerID? FirstFinderId => HasFirstFinder ? _firstFinderId.value : null;
     public int InteractionPriority => 0;
+    public float HoldDuration =>
+        (_clueBase != null && !_clueBase.IsMovable && _clueBase.CanBeDestroyed)
+            ? _destroyHoldDuration
+            : 0f;
 
     public event Action<PlayerID?> OnFirstFinderChanged;
+
+    public void OnHoldProgress(float progress)
+    {
+        if (_holdCanvas == null) return;
+
+        if (!_holdCanvas.enabled) _holdCanvas.enabled = true;
+        _holdFillImage.fillAmount = progress;
+        _holdFillImage.color = Color.Lerp(Color.yellow, Color.red, progress);
+    }
+
+    public void OnHoldCancelled()
+    {
+        if (_holdCanvas == null) return;
+
+        _holdFillImage.fillAmount = 0f;
+        _holdCanvas.enabled = false;
+    }
 
     private void Awake()
     {
@@ -43,6 +72,8 @@ public class Clue : NetworkBehaviour, IInteractable
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
+        if (_holdCanvas != null) _holdCanvas.enabled = false;
+
         _firstFinderId.onChanged -= HandleFinderIdChanged;
         _hasFirstFinder.onChanged -= HandleHasFirstFinderChanged;
         _carrier.onChanged -= HandleCarrierChanged;
@@ -76,6 +107,10 @@ public class Clue : NetworkBehaviour, IInteractable
             Transform target = _carrier.value.CarryPoint;
             transform.SetPositionAndRotation(target.position, target.rotation);
         }
+
+        if (_holdCanvas != null && _holdCanvas.enabled && Camera.main != null)
+            _holdCanvas.transform.rotation = Camera.main.transform.rotation;
+
     }
 
     // Called by the server when a player discovers this clue.
@@ -97,7 +132,7 @@ public class Clue : NetworkBehaviour, IInteractable
     internal void ApplyHeldState(SheepController carrier)
     {
         bool isHeld = carrier != null;
-        
+
         if (_rigidbody == null || _colliders == null)
             CacheComponents();
 
