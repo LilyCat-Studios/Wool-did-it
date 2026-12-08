@@ -15,7 +15,7 @@ public class RadialSelectionTests
 
     [TestCase(0, 0f, 1f)]   // north
     [TestCase(2, 1f, 0f)]   // east
-    [TestCase(4, 0f, -1f)]  // south (Back)
+    [TestCase(4, 0f, -1f)]  // south
     [TestCase(6, -1f, 0f)]  // west
     public void GetSlotDirection_MainDirections(int slot, float expectedX, float expectedY)
     {
@@ -94,28 +94,24 @@ public class RadialSelectionTests
     }
 
     [Test]
-    public void GetTarget_InsideCentreLeft_ReturnsCancel()
+    public void GetTarget_JustOutsideDeadzone_ReturnsCenter()
     {
-        Assert.That(RadialSelection.GetTarget(new Vector2(-20f, 10f), CenterRadius), Is.EqualTo(BaahWheelTarget.Cancel()));
+        // The deadzone is only for the pointer starting at (0,0), a tiny move already hits the centre
+        Assert.That(RadialSelection.GetTarget(new Vector2(0.2f, 0f), CenterRadius), Is.EqualTo(BaahWheelTarget.Center()));
     }
 
-    [Test]
-    public void GetTarget_InsideCentreRight_ReturnsUndo()
+    [TestCase(-20f, 10f)]   // left
+    [TestCase(20f, -10f)]   // right
+    [TestCase(0f, 20f)]     // straight up
+    public void GetTarget_InsideCentre_ReturnsCenter(float x, float y)
     {
-        Assert.That(RadialSelection.GetTarget(new Vector2(20f, -10f), CenterRadius), Is.EqualTo(BaahWheelTarget.Undo()));
-    }
-
-    [Test]
-    public void GetTarget_InsideCentreStraightUp_ReturnsCancel()
-    {
-        // x == 0 belongs to the left half.
-        Assert.That(RadialSelection.GetTarget(new Vector2(0f, 20f), CenterRadius), Is.EqualTo(BaahWheelTarget.Cancel()));
+        Assert.That(RadialSelection.GetTarget(new Vector2(x, y), CenterRadius), Is.EqualTo(BaahWheelTarget.Center()));
     }
 
     [Test]
     public void GetTarget_OnCentreEdge_StillCentre()
     {
-        Assert.That(RadialSelection.GetTarget(new Vector2(-CenterRadius, 0f), CenterRadius), Is.EqualTo(BaahWheelTarget.Cancel()));
+        Assert.That(RadialSelection.GetTarget(new Vector2(-CenterRadius, 0f), CenterRadius), Is.EqualTo(BaahWheelTarget.Center()));
     }
 
     [Test]
@@ -127,12 +123,11 @@ public class RadialSelectionTests
     }
 
     [Test]
-    public void GetTarget_FarSouth_ReturnsBackSlot()
+    public void GetTarget_FarSouth_ReturnsSouthSlot()
     {
         BaahWheelTarget target = RadialSelection.GetTarget(new Vector2(0f, -200f), CenterRadius);
 
-        Assert.That(target.Kind, Is.EqualTo(BaahWheelTargetKind.Slot));
-        Assert.That(target.SlotIndex, Is.EqualTo(BaahWheelState.BackSlotIndex));
+        Assert.That(target, Is.EqualTo(BaahWheelTarget.Slot(4)));
     }
 
     [Test]
@@ -140,7 +135,8 @@ public class RadialSelectionTests
     {
         Assert.That(BaahWheelTarget.Slot(3) == BaahWheelTarget.Slot(3), Is.True);
         Assert.That(BaahWheelTarget.Slot(3) != BaahWheelTarget.Slot(4), Is.True);
-        Assert.That(BaahWheelTarget.Undo() != BaahWheelTarget.Cancel(), Is.True);
-        Assert.That(BaahWheelTarget.None().SlotIndex, Is.EqualTo(-1));
+        Assert.That(BaahWheelTarget.Center() == BaahWheelTarget.Center(), Is.True);
+        Assert.That(BaahWheelTarget.Center() != BaahWheelTarget.None(), Is.True);
+        Assert.That(BaahWheelTarget.Center().SlotIndex, Is.EqualTo(-1));
     }
 }

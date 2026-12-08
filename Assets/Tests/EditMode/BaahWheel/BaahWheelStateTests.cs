@@ -78,12 +78,11 @@ public class BaahWheelStateTests
     }
 
     [Test]
-    public void MainWheel_HasNoBackSlot()
+    public void MainWheel_CenterActionIsCancel()
     {
         BaahWheelState state = new BaahWheelState(MakeCategories(8));
 
-        foreach (BaahWheelSlot slot in state.Slots)
-            Assert.That(slot.Kind, Is.Not.EqualTo(BaahWheelSlotKind.Back));
+        Assert.That(state.CenterAction, Is.EqualTo(BaahWheelState.CenterButtonAction.Cancel));
     }
 
     [Test]
@@ -101,26 +100,23 @@ public class BaahWheelStateTests
     }
 
     [Test]
-    public void CategoryWheel_SouthSlotIsBack()
+    public void CategoryWheel_CenterActionIsBack()
     {
         BaahWheelState state = OpenCategoryWithWords(3);
 
-        Assert.That(state.Slots[BaahWheelState.BackSlotIndex].Kind, Is.EqualTo(BaahWheelSlotKind.Back));
-        Assert.That(state.Slots[BaahWheelState.BackSlotIndex].Label, Is.EqualTo(BaahWheelSlot.BackLabel));
+        Assert.That(state.CenterAction, Is.EqualTo(BaahWheelState.CenterButtonAction.Back));
     }
 
     [Test]
-    public void CategoryWheel_SevenWords_FillAllSlotsExceptSouth()
+    public void CategoryWheel_EightWords_FillAllSlots()
     {
-        BaahWheelState state = OpenCategoryWithWords(7);
-        int[] expectedSlots = { 0, 1, 2, 3, 5, 6, 7 };
+        BaahWheelState state = OpenCategoryWithWords(8);
 
-        for (int word = 0; word < expectedSlots.Length; word++)
+        for (int slot = 0; slot < BaahWheelState.SlotCount; slot++)
         {
-            BaahWheelSlot slot = state.Slots[expectedSlots[word]];
-            Assert.That(slot.Kind, Is.EqualTo(BaahWheelSlotKind.Word), $"Slot {expectedSlots[word]}");
-            Assert.That(slot.Label, Is.EqualTo($"w{word}"), $"Slot {expectedSlots[word]}");
-            Assert.That(slot.Index, Is.EqualTo(word), $"Slot {expectedSlots[word]}");
+            Assert.That(state.Slots[slot].Kind, Is.EqualTo(BaahWheelSlotKind.Word), $"Slot {slot}");
+            Assert.That(state.Slots[slot].Label, Is.EqualTo($"w{slot}"), $"Slot {slot}");
+            Assert.That(state.Slots[slot].Index, Is.EqualTo(slot), $"Slot {slot}");
         }
     }
 
@@ -129,45 +125,29 @@ public class BaahWheelStateTests
     {
         BaahWheelState state = OpenCategoryWithWords(3);
 
-        foreach (int slot in new[] { 3, 5, 6, 7 })
+        for (int slot = 3; slot < BaahWheelState.SlotCount; slot++)
             Assert.That(state.Slots[slot].Kind, Is.EqualTo(BaahWheelSlotKind.Empty), $"Slot {slot}");
     }
 
     [Test]
-    public void CategoryWheel_NoWords_OnlyBack()
+    public void CategoryWheel_NoWords_AllSlotsEmpty()
     {
         BaahWheelState state = OpenCategoryWithWords(0);
 
         Assert.That(state.PageCount, Is.EqualTo(1));
-        for (int i = 0; i < BaahWheelState.SlotCount; i++)
-        {
-            BaahWheelSlotKind expected = i == BaahWheelState.BackSlotIndex
-                ? BaahWheelSlotKind.Back
-                : BaahWheelSlotKind.Empty;
-
-            Assert.That(state.Slots[i].Kind, Is.EqualTo(expected), $"Slot {i}");
-        }
+        for (int slot = 0; slot < BaahWheelState.SlotCount; slot++)
+            Assert.That(state.Slots[slot].Kind, Is.EqualTo(BaahWheelSlotKind.Empty), $"Slot {slot}");
     }
 
     [TestCase(0, ExpectedResult = 1)]
     [TestCase(1, ExpectedResult = 1)]
-    [TestCase(7, ExpectedResult = 1)]
-    [TestCase(8, ExpectedResult = 2)]
-    [TestCase(13, ExpectedResult = 2)]
-    [TestCase(14, ExpectedResult = 2)]
-    [TestCase(15, ExpectedResult = 3)]
-    public int GetPageCount_SevenWordsPerPage(int wordCount)
+    [TestCase(8, ExpectedResult = 1)]
+    [TestCase(9, ExpectedResult = 2)]
+    [TestCase(16, ExpectedResult = 2)]
+    [TestCase(17, ExpectedResult = 3)]
+    public int GetPageCount_EightWordsPerPage(int wordCount)
     {
         return BaahWheelState.GetPageCount(wordCount);
-    }
-
-    [TestCase(0, ExpectedResult = 0)]
-    [TestCase(3, ExpectedResult = 3)]
-    [TestCase(4, ExpectedResult = 5)]
-    [TestCase(6, ExpectedResult = 7)]
-    public int GetWordSlotIndex_SkipsSouth(int positionOnPage)
-    {
-        return BaahWheelState.GetWordSlotIndex(positionOnPage);
     }
 
     [Test]
@@ -179,18 +159,16 @@ public class BaahWheelStateTests
 
         Assert.That(changed, Is.True);
         Assert.That(state.Page, Is.EqualTo(1));
-        Assert.That(state.Slots[0].Label, Is.EqualTo("w7"));
-        Assert.That(state.Slots[3].Label, Is.EqualTo("w10"));
-        Assert.That(state.Slots[5].Label, Is.EqualTo("w11"));
-        Assert.That(state.Slots[6].Label, Is.EqualTo("w12"));
-        Assert.That(state.Slots[7].Kind, Is.EqualTo(BaahWheelSlotKind.Empty));
-        Assert.That(state.Slots[BaahWheelState.BackSlotIndex].Kind, Is.EqualTo(BaahWheelSlotKind.Back));
+        Assert.That(state.Slots[0].Label, Is.EqualTo("w8"));
+        Assert.That(state.Slots[4].Label, Is.EqualTo("w12"));
+        for (int slot = 5; slot < BaahWheelState.SlotCount; slot++)
+            Assert.That(state.Slots[slot].Kind, Is.EqualTo(BaahWheelSlotKind.Empty), $"Slot {slot}");
     }
 
     [Test]
     public void Scroll_PastLastPage_WrapsToFirst()
     {
-        BaahWheelState state = OpenCategoryWithWords(15); // 3 pages
+        BaahWheelState state = OpenCategoryWithWords(17); // 3 pages
         state.Scroll(1);
         state.Scroll(1);
 
@@ -203,12 +181,12 @@ public class BaahWheelStateTests
     [Test]
     public void Scroll_BeforeFirstPage_WrapsToLast()
     {
-        BaahWheelState state = OpenCategoryWithWords(15); // 3 pages
+        BaahWheelState state = OpenCategoryWithWords(17); // 3 pages
 
         state.Scroll(-1);
 
         Assert.That(state.Page, Is.EqualTo(2));
-        Assert.That(state.Slots[0].Label, Is.EqualTo("w14"));
+        Assert.That(state.Slots[0].Label, Is.EqualTo("w16"));
     }
 
     [Test]
@@ -223,7 +201,7 @@ public class BaahWheelStateTests
     [Test]
     public void Scroll_SinglePage_ReturnsFalse()
     {
-        BaahWheelState state = OpenCategoryWithWords(7);
+        BaahWheelState state = OpenCategoryWithWords(8);
 
         Assert.That(state.Scroll(1), Is.False);
         Assert.That(state.Page, Is.EqualTo(0));
@@ -247,24 +225,10 @@ public class BaahWheelStateTests
         BaahWheelSlot selected = state.SelectSlot(0);
 
         Assert.That(selected.Kind, Is.EqualTo(BaahWheelSlotKind.Word));
-        Assert.That(selected.Label, Is.EqualTo("w7"));
+        Assert.That(selected.Label, Is.EqualTo("w8"));
         Assert.That(state.Mode, Is.EqualTo(BaahWheelState.WheelMode.Words));
         Assert.That(state.CategoryIndex, Is.EqualTo(0));
         Assert.That(state.Page, Is.EqualTo(1));
-    }
-
-    [Test]
-    public void Select_Back_ReturnsToMainWheel()
-    {
-        BaahWheelState state = new BaahWheelState(MakeCategories(8));
-        state.SelectSlot(3);
-
-        BaahWheelSlot selected = state.SelectSlot(BaahWheelState.BackSlotIndex);
-
-        Assert.That(selected.Kind, Is.EqualTo(BaahWheelSlotKind.Back));
-        Assert.That(state.Mode, Is.EqualTo(BaahWheelState.WheelMode.Categories));
-        Assert.That(state.CategoryIndex, Is.EqualTo(-1));
-        Assert.That(state.Slots[3].Label, Is.EqualTo("c3"));
     }
 
     [Test]
@@ -272,7 +236,7 @@ public class BaahWheelStateTests
     {
         BaahWheelState state = OpenCategoryWithWords(13);
         state.Scroll(1);
-        state.SelectSlot(BaahWheelState.BackSlotIndex);
+        state.ShowCategories();
 
         state.SelectSlot(0);
 
@@ -310,7 +274,10 @@ public class BaahWheelStateTests
         state.ShowCategories();
 
         Assert.That(state.Mode, Is.EqualTo(BaahWheelState.WheelMode.Categories));
+        Assert.That(state.CategoryIndex, Is.EqualTo(-1));
         Assert.That(state.Page, Is.EqualTo(0));
         Assert.That(state.PageCount, Is.EqualTo(1));
+        Assert.That(state.CenterAction, Is.EqualTo(BaahWheelState.CenterButtonAction.Cancel));
+        Assert.That(state.Slots[0].Kind, Is.EqualTo(BaahWheelSlotKind.Category));
     }
 }

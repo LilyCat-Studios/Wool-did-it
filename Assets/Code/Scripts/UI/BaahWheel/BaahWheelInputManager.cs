@@ -118,8 +118,9 @@ public class BaahWheelInputManager : NetworkBehaviour
     private void OnOpenStarted(InputAction.CallbackContext context)
     {
         // Set the confirm key display name before opening the wheel
-        string key = _openAction.GetBindingDisplayString(0, InputBinding.DisplayStringOptions.DontIncludeInteractions);
-        _controller.SetConfirmKey(key);
+        string confirmKey = _openAction.GetBindingDisplayString(0, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+        string undoKey = _undoAction.GetBindingDisplayString(0, InputBinding.DisplayStringOptions.DontIncludeInteractions);
+        _controller.SetPromptKeys(confirmKey, undoKey);
         _controller.Open();
     }
 

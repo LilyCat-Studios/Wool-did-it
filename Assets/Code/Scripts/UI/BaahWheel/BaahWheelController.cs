@@ -39,9 +39,9 @@ public class BaahWheelController : MonoBehaviour
         _canSelectSlot = CanSelectSlot;
     }
 
-    public void SetPromptKeys(string keyDisplayName)
+    public void SetPromptKeys(string confirmKey, string undoKey)
     {
-        _view.SetPromptKeys(keyDisplayName);
+        _view.SetPromptKeys(confirmKey, undoKey);
     }
 
     public void Open()
