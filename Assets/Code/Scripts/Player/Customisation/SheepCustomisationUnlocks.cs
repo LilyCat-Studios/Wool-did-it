@@ -179,12 +179,21 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
     private int GetItemCost(string itemId)
     {
+        if (string.IsNullOrWhiteSpace(itemId))
+            return -1;
+
+        int matchingItems = 0;
+        int itemCost = -1;
+
         if (_availableSkins != null)
         {
             foreach (SheepSkinData skin in _availableSkins)
             {
-                if (skin != null && skin.SkinId == itemId)
-                    return skin.UnlockCost;
+                if (skin == null || skin.SkinId != itemId)
+                    continue;
+
+                matchingItems++;
+                itemCost = skin.UnlockCost;
             }
         }
 
@@ -192,13 +201,27 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         {
             foreach (SheepHatData hat in _availableHats)
             {
-                if (hat != null && hat.HatId == itemId)
-                    return hat.UnlockCost;
+                if (hat == null || hat.HatId != itemId)
+                    continue;
+
+                matchingItems++;
+                itemCost = hat.UnlockCost;
             }
         }
 
-        return -1;
+        if (matchingItems != 1 || itemCost < 0)
+        {
+            Debug.LogWarning(
+                $"Invalid or duplicate item ID: {itemId}",
+                this
+            );
+
+            return -1;
+        }
+
+        return itemCost;
     }
+
 
     private void LoadUnlockedItems()
     {

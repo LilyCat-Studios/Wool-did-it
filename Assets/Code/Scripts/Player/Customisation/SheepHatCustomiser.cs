@@ -5,8 +5,14 @@ public class SheepHatCustomiser : MonoBehaviour
     [Header("Hat Settings")]
     [SerializeField] private Transform _hatHolder;
     [SerializeField] private SheepHatData[] _hats;
-
-    public string CurrentHatId => _hats[_currentHatIndex].HatId;
+    
+    public string CurrentHatId =>
+        _hats != null &&
+        _currentHatIndex >= 0 &&
+        _currentHatIndex < _hats.Length &&
+        _hats[_currentHatIndex] != null
+            ? _hats[_currentHatIndex].HatId
+            : null;
     
     private int _currentHatIndex = 0;
     private GameObject _currentHat;
@@ -18,6 +24,9 @@ public class SheepHatCustomiser : MonoBehaviour
 
     public void NextHat()
     {
+        if (_hats == null || _hats.Length == 0)
+            return;
+        
         _currentHatIndex++;
 
         if (_currentHatIndex >= _hats.Length)
@@ -30,6 +39,9 @@ public class SheepHatCustomiser : MonoBehaviour
 
     public void PreviousHat()
     {
+        if (_hats == null || _hats.Length == 0)
+            return;
+        
         _currentHatIndex--;
 
         if (_currentHatIndex < 0)
@@ -44,7 +56,11 @@ public class SheepHatCustomiser : MonoBehaviour
     {
         if (_currentHat != null)
         {
-            Destroy(_currentHat);
+            if (Application.isPlaying)
+                Destroy(_currentHat);
+            else
+                DestroyImmediate(_currentHat);
+
             _currentHat = null;
         }
 

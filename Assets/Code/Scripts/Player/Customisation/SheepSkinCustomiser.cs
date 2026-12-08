@@ -9,7 +9,13 @@ public class SheepSkinCustomiser : MonoBehaviour
     [Header("Available Skins")]
     [SerializeField] private SheepSkinData[] _skins;
 
-    public string CurrentSkinId => _skins[_currentSkinIndex].SkinId;
+    public string CurrentSkinId =>
+        _skins != null &&
+        _currentSkinIndex >= 0 &&
+        _currentSkinIndex < _skins.Length &&
+        _skins[_currentSkinIndex] != null
+            ? _skins[_currentSkinIndex].SkinId
+            : null;
     
     private int _currentSkinIndex = 0;
 
@@ -46,6 +52,14 @@ public class SheepSkinCustomiser : MonoBehaviour
 
     private void UpdateSkin()
     {
+        if (_skins == null ||
+            _skins.Length == 0 ||
+            _bodyRenderer == null ||
+            _woolRenderer == null)
+        {
+            return;
+        }
+        
         if (!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
         SheepSkinData skin = _skins[_currentSkinIndex];
