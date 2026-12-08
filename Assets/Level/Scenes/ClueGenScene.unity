@@ -9995,11 +9995,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
       propertyPath: maxPathLength
-      value: 7
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
       propertyPath: minPathLength
-      value: 4
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 3829524819503349215, guid: e138e0fb70add3445b6fcee10bd0b8e8, type: 3}
       propertyPath: waypoints.Array.size

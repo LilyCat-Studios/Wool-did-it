@@ -1,13 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 public class GenerationManager : MonoBehaviour
 {
     private Node[] _nodes;
-
     private Node _bodyLocation;
 
     [SerializeField] private int minPathLength;
@@ -17,45 +15,26 @@ public class GenerationManager : MonoBehaviour
     {
         _nodes = FindObjectsByType<Node>(FindObjectsSortMode.None);
 
-        _bodyLocation = _nodes[Random.Range(0, _nodes.Length)];
+        //Place Body
+        _bodyLocation =
+            _nodes
+                [Random.Range(0, _nodes.Length)]; //Once the ClueLocation is implemented this randomization needs to be restricted to Nodes that can have a body
 
         // Generate Killer Path
-        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.red, _bodyLocation);
+        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.darkRed,
+            new List<Node>() { _bodyLocation });
 
         // Generate Suspect Paths
-        GeneratePathFromStart(_bodyLocation, Color.yellow, _bodyLocation);
-        GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.purple, _bodyLocation);
-
-        // GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.orange);
-        // GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.darkGreen);
+        // GeneratePathFromStart(_bodyLocation, Color.yellow, new List<Node>() { _bodyLocation });
+        // GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.purple, new List<Node>() { _bodyLocation });
     }
 
-    private void GeneratePathFromStart(Node startLocation, Color color, Node waypoint)
-    {
-        int pathLength = Random.Range(minPathLength, maxPathLength);
-
-        Node destination =
-            FindValidPaths(startLocation, pathLength)[Random.Range(0, maxPathLength)];
-
-        List<List<Node>> possiblePaths = FindPossiblePaths(startLocation, destination, pathLength, waypoint);
-
-        List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
-
-        //TODO Remove debug checks
-        // foreach (Node n in _nodes)
-        // {
-        //     n.GetComponentInChildren<MeshRenderer>().material.color = Color.gray;
-        // }
-
-        foreach (Node n in path)
-        {
-            n.GetComponentInChildren<MeshRenderer>().material.color = color;
-        }
-
-        // startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
-        // destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
-    }
-
+    /// <summary>
+    /// Generate a path with a specific Node as the start position.
+    /// </summary>
+    /// <param name="startLocation">Node the path will start from</param>
+    /// <param name="color">Color of the path</param>
+    /// <param name="waypoints">Node(s) the path must pass through</param>
     private void GeneratePathFromStart(Node startLocation, Color color, List<Node> waypoints)
     {
         int pathLength = Random.Range(minPathLength, maxPathLength);
@@ -67,23 +46,40 @@ public class GenerationManager : MonoBehaviour
 
         List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
 
-        //TODO Remove debug checks
-        // foreach (Node n in _nodes)
-        // {
-        //     n.GetComponentInChildren<MeshRenderer>().material.color = Color.gray;
-        // }
-
         foreach (Node n in path)
         {
             n.GetComponentInChildren<MeshRenderer>().material.color = color;
         }
 
-        // startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
-        // destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
+        startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
+        destination.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
     }
 
     /// <summary>
-    /// Returns possible paths from a start location to a destination through a specified Node  
+    /// Generate a path with a specific Node as the middle (WIP).
+    /// </summary>
+    /// <param name="middleLocation">Node that will be in the middle of the path</param>
+    /// <param name="color">Color of the path</param>
+    /// <param name="waypoints">Node(s) the path must pass through</param>
+    private void GeneratePathFromMiddle(Node middleLocation, Color color, List<Node> waypoints)
+    {
+        int pathLength = Random.Range(minPathLength, maxPathLength);
+        int directionLength = Random.Range(0, pathLength - 1);
+        int otherDirectionLength = pathLength - directionLength;
+
+        Node destination = FindValidPaths(middleLocation, directionLength)[Random.Range(0, maxPathLength)];
+        Node otherDestination = FindValidPaths(middleLocation, otherDirectionLength)[Random.Range(0, maxPathLength)];
+
+        List<List<Node>> possiblePaths = FindPossiblePaths(middleLocation, destination, directionLength, waypoints);
+        List<List<Node>> otherPossiblePaths =
+            FindPossiblePaths(middleLocation, destination, otherDirectionLength, waypoints);
+
+        List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
+        List<Node> otherPath = otherPossiblePaths[Random.Range(0, otherPossiblePaths.Count)];
+    }
+
+    /// <summary>
+    /// Returns possible paths from a start location to a destination through a specified Node.
     /// </summary>
     /// <param name="startLocation">Node that is the start location of the path</param>
     /// <param name="destination">Node that is the destination of the path</param>
@@ -98,27 +94,29 @@ public class GenerationManager : MonoBehaviour
         List<Node> visited = new List<Node> { startLocation };
 
         RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths, waypoints);
+
+        if (allPaths.Count == 0) Debug.LogError("No paths found.");
+
         return allPaths;
     }
 
-    private List<List<Node>> FindPossiblePaths(Node startLocation, Node destination, int pathLength, Node waypoint)
-    {
-        List<List<Node>> allPaths = new List<List<Node>>();
-        List<Node> currentPath = new List<Node> { startLocation };
-        List<Node> visited = new List<Node> { startLocation };
-
-        RecursivePathSearch(startLocation, destination, pathLength, currentPath, visited, allPaths, waypoint);
-        return allPaths;
-    }
-
-
+    /// <summary>
+    /// Recursively search through the Node graph for valid paths.
+    /// </summary>
+    /// <param name="current">Node being checked</param>
+    /// <param name="destination">Node the path ends at</param>
+    /// <param name="remainingSteps">Int counting the remaining length of the path</param>
+    /// <param name="currentPath">List&lt;Node&gt; of Nodes that are part of the current path</param>
+    /// <param name="visited">List&lt;Node&gt; of every Node that has been checked</param>
+    /// <param name="allPaths">List&lt;List&lt;Node&gt;&gt; that valid paths will be added to</param>
+    /// <param name="waypoints">List&lt;Node&gt; of Nodes a valid path must pass through</param>
     private void RecursivePathSearch(Node current, Node destination, int remainingSteps, List<Node> currentPath,
         List<Node> visited, List<List<Node>> allPaths, List<Node> waypoints)
     {
         if (remainingSteps == 0)
         {
             if (current != destination) return;
-            if (waypoints.All(currentPath.Contains) || waypoints.Count == 0)
+            if (CheckWaypoints(currentPath, waypoints) || waypoints.Count == 0)
             {
                 allPaths.Add(new List<Node>(currentPath));
             }
@@ -143,35 +141,15 @@ public class GenerationManager : MonoBehaviour
         }
     }
 
-    private void RecursivePathSearch(Node current, Node destination, int remainingSteps, List<Node> currentPath,
-        List<Node> visited, List<List<Node>> allPaths, Node waypoint)
+    /// <summary>
+    /// Check if every waypoint the path should go through is reached by the path.
+    /// </summary>
+    /// <param name="currentPath">List&lt;Node&gt; containing the Nodes to be checked</param>
+    /// <param name="waypoints">List&lt;Node&gt; containing the waypoints to be checked against</param>
+    /// <returns>true if all waypoints are in the currentPath</returns>
+    private bool CheckWaypoints(List<Node> currentPath, List<Node> waypoints)
     {
-        if (remainingSteps == 0)
-        {
-            if (current != destination) return;
-            if (currentPath.Contains(waypoint) || waypoint is null)
-            {
-                allPaths.Add(new List<Node>(currentPath));
-            }
-
-            return;
-        }
-
-        foreach (Node neighbor in current.connectedPaths)
-        {
-            if (visited.Contains(neighbor))
-            {
-                continue;
-            }
-
-            currentPath.Add(neighbor);
-            visited.Add(neighbor);
-
-            RecursivePathSearch(neighbor, destination, remainingSteps - 1, currentPath, visited, allPaths, waypoint);
-
-            currentPath.RemoveAt(currentPath.Count - 1);
-            visited.Remove(neighbor);
-        }
+        return waypoints.All(currentPath.Contains);
     }
 
     /// <summary>
@@ -204,13 +182,6 @@ public class GenerationManager : MonoBehaviour
                 queue.Enqueue((node, steps + 1));
             }
         }
-
-        //TODO Remove debug check
-        // foreach (Node n in reachableNodes)
-        // {
-        //     n.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
-        //     startLocation.GetComponentInChildren<MeshRenderer>().material.color = Color.blue;
-        // }
 
         return reachableNodes;
     }
