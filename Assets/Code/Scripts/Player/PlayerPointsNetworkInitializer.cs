@@ -9,7 +9,6 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
 
     protected override void OnSpawned(bool asServer)
     {
-        // Alleen de lokale eigenaar initialiseert zijn eigen opslag.
         if (asServer || !isOwner)
             return;
 
@@ -44,7 +43,6 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
             return;
         }
 
-        // Eerst punten laden, daarna unlocks.
         _playerPoints.Initialize(playerId);
         _customisationUnlocks.Initialize(playerId);
 

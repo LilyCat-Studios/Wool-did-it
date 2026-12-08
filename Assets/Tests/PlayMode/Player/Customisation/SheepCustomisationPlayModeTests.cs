@@ -24,7 +24,6 @@ public class SheepCustomisationPlayModeTests
 
         _testAssets.Clear();
 
-        // Geef Unity de tijd om de objecten te vernietigen.
         yield return null;
     }
 
@@ -58,18 +57,15 @@ public class SheepCustomisationPlayModeTests
             secondHat
         });
 
-        // Wacht totdat Start() de eerste hoed heeft geplaatst.
         yield return null;
 
         Assert.AreEqual("hat_first", hatCustomiser.CurrentHatId);
         Assert.AreEqual(1, hatHolder.childCount);
 
-        // Ga naar de volgende hoed.
         hatCustomiser.NextHat();
 
         Assert.AreEqual("hat_second", hatCustomiser.CurrentHatId);
 
-        // Destroy() wordt aan het einde van de frame uitgevoerd.
         yield return null;
 
         Assert.AreEqual(1, hatHolder.childCount);
@@ -130,7 +126,6 @@ public class SheepCustomisationPlayModeTests
             secondSkin
         });
 
-        // Wacht totdat Start() de eerste skin heeft toegepast.
         yield return null;
 
         Assert.AreEqual("skin_first", skinCustomiser.CurrentSkinId);
@@ -145,7 +140,6 @@ public class SheepCustomisationPlayModeTests
             woolRenderer.sharedMaterial
         );
 
-        // Ga naar de volgende skin.
         skinCustomiser.NextSkin();
 
         yield return null;
