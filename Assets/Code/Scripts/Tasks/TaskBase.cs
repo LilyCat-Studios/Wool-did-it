@@ -17,13 +17,13 @@ public abstract class TaskBase : NetworkBehaviour
 
     // Cached so we never touch the ScriptableObject in hot paths.
     private float _interval;
-    private int _points;
 
     // Server only: when the task becomes chaotic.
     private double _dueTime;
 
     public TaskData Definition => _definition;
     public bool IsChaotic => _isChaotic.value;
+    public int Points => _definition.points;
 
     // Any client (or the host) calls this. The server validates and uses the real sender,
     // so a client can't complete the task on behalf of someone else.
@@ -40,7 +40,6 @@ public abstract class TaskBase : NetworkBehaviour
     protected virtual void Awake()
     {
         _interval = _definition.intervalSeconds;
-        _points = _definition.points;
         enabled = false; // Update stays off until the server starts the timer.
     }
 
