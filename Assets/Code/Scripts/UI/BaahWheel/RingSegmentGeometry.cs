@@ -25,7 +25,7 @@ public static class RingSegmentGeometry
         return Mathf.Max(1, Mathf.CeilToInt(sweepAngle / degreesPerStep));
     }
 
-    public static void Build(float innerRadius, float outerRadius, float startAngle, float sweepAngle, float degreesPerStep, List<Vector2> vertices, List<int> triangles)
+    public static void Build(float innerRadius, float outerRadius, float startAngle, float sweepAngle, float degreesPerStep, List<Vector2> vertices, List<int> triangles, float gapWidth = 0f)
     {
         vertices.Clear();
         triangles.Clear();
@@ -47,11 +47,20 @@ public static class RingSegmentGeometry
             return;
         }
 
+        float halfGap = Mathf.Max(0f, gapWidth) * 0.5f;
+        float innerInset = Mathf.Asin(Mathf.Min(1f, halfGap / innerRadius)) * Mathf.Rad2Deg;
+        float outerInset = Mathf.Asin(Mathf.Min(1f, halfGap / outerRadius)) * Mathf.Rad2Deg;
+
+        if (sweepAngle - 2f * innerInset <= 0f)
+        {
+            return;
+        }
+
         for (int i = 0; i <= steps; i++)
         {
-            float angle = startAngle + sweepAngle * i / steps;
-            vertices.Add(GetPoint(innerRadius, angle));
-            vertices.Add(GetPoint(outerRadius, angle));
+            float t = (float)i / steps;
+            vertices.Add(GetPoint(innerRadius, startAngle + innerInset + (sweepAngle - 2f * innerInset) * t));
+            vertices.Add(GetPoint(outerRadius, startAngle + outerInset + (sweepAngle - 2f * outerInset) * t));
         }
 
         for (int i = 0; i < steps; i++)

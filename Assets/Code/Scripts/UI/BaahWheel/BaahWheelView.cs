@@ -13,23 +13,24 @@ public class BaahWheelView : MonoBehaviour
     [SerializeField] internal RingSegment _center;
     [SerializeField] internal TMP_Text _centerLabel;
     [SerializeField] internal TMP_Text _sentenceText;
+    [SerializeField] internal LayoutElement _sentenceLayout;
     [SerializeField] internal TMP_Text _pageText;
-    [SerializeField] internal TMP_Text _promptText;
+    [SerializeField] internal RectTransform _pointer;
+    [SerializeField] internal Graphic _pointerGraphic;
+    [SerializeField] internal TMP_Text _confirmKeyText;
+    [SerializeField] internal TMP_Text _undoKeyText;
 
     [Header("Layout")]
     [SerializeField, Min(0f)] internal float _innerRadius = 100f;
     [SerializeField, Min(0f)] internal float _outerRadius = 300f;
     [SerializeField, Min(0f)] internal float _labelRadius = 200f;
     [SerializeField, Min(0f)] internal float _centerRadius = 80f;
-    [SerializeField, Min(0f)] internal float _dividerWidth = 2f;
+    [SerializeField, Min(0f)] internal float _maxSentenceWidth = 600f;
 
     [Header("Slot colors")]
     [SerializeField] internal Color _slotColor;
     [SerializeField] internal Color _highlightColor;
-    [SerializeField] internal Color _backColor;
     [SerializeField] internal Color _disabledColor;
-    [SerializeField] internal Color _cancelHighlightColor;
-    [SerializeField] internal Color _dividerColor;
 
     [Header("Labels")]
     [SerializeField] internal Color _labelColor;
@@ -61,7 +62,6 @@ public class BaahWheelView : MonoBehaviour
         }
 
         CreateSlots();
-        CreateDividers();
         ApplyStyles();
 
         Hide();
@@ -110,7 +110,14 @@ public class BaahWheelView : MonoBehaviour
 
     public void SetSentence(string text)
     {
-        _sentenceText.text = string.IsNullOrEmpty(text) ? _emptySentenceText : text;
+        string shownText = string.IsNullOrEmpty(text) ? _emptySentenceText : text;
+        _sentenceText.text = shownText;
+
+        if (_sentenceLayout != null)
+        {
+            float textWidth = _sentenceText.GetPreferredValues(shownText).x;
+            _sentenceLayout.preferredWidth = Mathf.Min(textWidth, _maxSentenceWidth);
+        }
     }
 
     public void SetPages(int page, int pageCount)
@@ -126,7 +133,8 @@ public class BaahWheelView : MonoBehaviour
 
     public void SetPromptKeys(string confirmKey, string undoKey)
     {
-        _promptText.text = string.Format(_promptFormat, confirmKey, undoKey);
+        _confirmKeyText.text = confirmKey;
+        _undoKeyText.text = undoKey;
     }
 
     public bool IsSlotSelectable(int index)
@@ -158,38 +166,6 @@ public class BaahWheelView : MonoBehaviour
         }
     }
 
-    private void CreateDividers()
-    {
-        if (_slotContainer == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < BaahWheelState.SlotCount; i++)
-        {
-            // Start half a slot later so that the divider aligns with the edge of the slot
-            float angle = i * RadialSelection.SlotAngle + RadialSelection.SlotAngle / 2f;
-
-            GameObject divider = new GameObject($"Divider_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-
-            RectTransform rectTransform = divider.GetComponent<RectTransform>();
-            rectTransform.SetParent(_slotContainer, false);
-            rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-            rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            // Sets the pivot to the bottom center so that the divider rotates around its base
-            rectTransform.pivot = new Vector2(0.5f, 0f);
-            rectTransform.sizeDelta = new Vector2(_dividerWidth, _outerRadius - _innerRadius);
-            rectTransform.anchoredPosition = RingSegmentGeometry.GetPoint(_innerRadius, angle);
-
-            // Negative to rotate clockwise around the base of the divider
-            rectTransform.localRotation = Quaternion.Euler(0f, 0f, -angle);
-
-            Image image = divider.GetComponent<Image>();
-            image.color = _dividerColor;
-            image.raycastTarget = false;
-        }
-    }
-
     private void ApplyStyles()
     {
         if (_slotViews == null)
@@ -199,10 +175,9 @@ public class BaahWheelView : MonoBehaviour
 
         for (int i = 0; i < _slotViews.Length; i++)
         {
-            BaahWheelSlotKind kind = _currentSlots[i].Kind;
             // Determines if the current slot is the current target slot and is selectable
             bool currentTarget = _currentTarget.Kind == BaahWheelTargetKind.Slot && _currentTarget.SlotIndex == i && _selectable[i];
-            bool isDisabled = kind == BaahWheelSlotKind.Word && !_selectable[i];
+            bool isDisabled = !_selectable[i];
 
             Color background;
             Color label;
@@ -229,6 +204,29 @@ public class BaahWheelView : MonoBehaviour
         bool centerIsHighlighted = _currentTarget.Kind == BaahWheelTargetKind.Center;
         _center.color = centerIsHighlighted ? _highlightColor : _slotColor;
         _centerLabel.color = centerIsHighlighted ? _highlightLabelColor : _labelColor;
+
+        _pageText.color = _centerLabel.color;
+
+        ApplyPointerStyle();
+    }
+
+    private void ApplyPointerStyle()
+    {
+        if (_pointer == null)
+        {
+            return;
+        }
+
+        bool showPointer = _currentTarget.Kind == BaahWheelTargetKind.Slot && _selectable[_currentTarget.SlotIndex];
+        _pointer.gameObject.SetActive(showPointer);
+
+        if (!showPointer)
+        {
+            return;
+        }
+
+        _pointer.localRotation = Quaternion.Euler(0f, 0f, -_currentTarget.SlotIndex * RadialSelection.SlotAngle);
+        _pointerGraphic.color = _slotColor;
     }
 
 

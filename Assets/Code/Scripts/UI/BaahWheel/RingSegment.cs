@@ -12,6 +12,8 @@ public class RingSegment : MaskableGraphic
     [SerializeField, Range(0f, 360f)] private float _sweepAngle = 45f;
     [SerializeField, Range(0.5f, 15f)] private float _degreesPerStep = 3f;
 
+    [SerializeField, Min(0f)] private float _gapWidth;
+
     private readonly List<Vector2> _vertices = new List<Vector2>();
     private readonly List<int> _triangles = new List<int>();
 
@@ -34,7 +36,7 @@ public class RingSegment : MaskableGraphic
     {
         vh.Clear();
 
-        RingSegmentGeometry.Build(_innerRadius, _outerRadius, _startAngle, _sweepAngle, _degreesPerStep, _vertices, _triangles);
+        RingSegmentGeometry.Build(_innerRadius, _outerRadius, _startAngle, _sweepAngle, _degreesPerStep, _vertices, _triangles, _gapWidth);
 
         Color32 vertexColor = color;
 
