@@ -1,42 +1,43 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LobbyBrowser : MonoBehaviour
 {
     [SerializeField] private Transform _contentRoot;
     [SerializeField] private LobbyEntryUI _lobbyPrefab;
     [SerializeField] private TMP_InputField _roomCodeInput;
+    [SerializeField] private Button _leaveLobbyButton;
 
-    private readonly List<GameObject> _spawnedEntries =
-        new();
-
-    private void Start()
-    {
-        MultiplayerManager.Instance.SetLobbyBrowser(this);
-    }
+    private MultiplayerManager _manager;
+    private readonly List<GameObject> _spawnedEntries = new();
 
     public void JoinByCode()
     {
-        MultiplayerManager.Instance.JoinLobbyByRoomCode(
+        _manager.JoinLobbyByRoomCode(
             _roomCodeInput.text
         );
     }
 
     public void RefreshRooms()
     {
-        MultiplayerManager.Instance.RefreshLobbies();
+        _manager.RefreshLobbies();
     }
 
     public void HostRoom()
     {
-        MultiplayerManager.Instance.CreateDefaultLobby();
+        _manager.CreateDefaultLobby();
     }
 
-    // public void LeaveRoom()
-    // {
-    //     MultiplayerManager.Instance.LeaveCurrentLobby();
-    // }
+    public void LeaveRoom()
+    {
+        if (_manager == null ||
+            !_manager.IsInLobby)
+            return;
+
+        _manager.LeaveCurrentLobby();
+    }
 
     public void ClearList()
     {
@@ -66,5 +67,36 @@ public class LobbyBrowser : MonoBehaviour
             maxPlayers);
 
         _spawnedEntries.Add(entry.gameObject);
+    }
+
+    private void Start()
+    {
+        _manager = MultiplayerManager.Instance;
+
+        if (_manager != null)
+        {
+            _manager.SetLobbyBrowser(this);
+            _manager.OnLobbyStateChanged += UpdateLeaveButton;
+        }
+
+        UpdateLeaveButton();
+    }
+
+    private void OnDestroy()
+    {
+        if (_manager  != null)
+        {
+            _manager.OnLobbyStateChanged -= UpdateLeaveButton;
+        }
+    }
+
+    private void UpdateLeaveButton()
+    {
+        if (_leaveLobbyButton == null)
+            return;
+
+        _leaveLobbyButton.interactable =
+            _manager != null &&
+            _manager.IsInLobby;
     }
 }

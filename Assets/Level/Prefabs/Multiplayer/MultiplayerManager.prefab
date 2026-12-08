@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7686615458165577949}
   - component: {fileID: 6340460995698560360}
   m_Layer: 0
-  m_Name: EOSLobbyManager
+  m_Name: MultiplayerManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -44,7 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3f144f1d7bde2047b9212b02b301799, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  gameSceneName: SheepExampleScene
-  lobbyBrowser: {fileID: 0}
-  networkManager: {fileID: 0}
-  eosTransport: {fileID: 0}
+  _lobbyBrowser: {fileID: 0}
+  _networkManager: {fileID: 0}
+  _transportSwitcher: {fileID: 0}

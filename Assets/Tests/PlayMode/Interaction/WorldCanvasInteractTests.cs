@@ -20,11 +20,11 @@ public class WorldCanvasInteractTests : InteractionTestBase
     // ─────────────────────────────────── Basics ───────────────────────────────────
 
     [Test]
-    public void InteractionPriority_IsTwenty()
+    public void InteractionPriority_IsTen()
     {
         Rig rig = CreateRig(activate: false);
 
-        Assert.AreEqual(20, rig.Canvas.InteractionPriority);
+        Assert.AreEqual(10, rig.Canvas.InteractionPriority);
     }
 
     // ─────────────────────────────────── Start ────────────────────────────────────
@@ -64,7 +64,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
         rig.Canvas.Interact(player);
 
         Assert.IsTrue(rig.Camera.gameObject.activeSelf);
-        Assert.AreEqual(20, rig.Camera.Priority.Value);
+        Assert.AreEqual(10, rig.Camera.Priority.Value);
         Assert.IsFalse(rig.Collider.enabled, "Collider must be disabled so clicks reach the UI.");
         Assert.AreSame(rig.Canvas, player._activeInteractable);
         Assert.IsFalse(player._movement.InputEnabled);
