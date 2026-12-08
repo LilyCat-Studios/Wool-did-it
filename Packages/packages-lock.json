@@ -1,5 +1,15 @@
 {
   "dependencies": {
+    "com.elrod.splineroadutils": {
+      "version": "https://github.com/elrod/Unity-SplineRoadUtils.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.splines": "2.7.2",
+        "com.unity.mathematics": "1.3.2"
+      },
+      "hash": "6fa66d68992de6fb2048f8427498451563185029"
+    },
     "com.playeveryware.eos": {
       "version": "https://github.com/EOS-Contrib/eos_plugin_for_unity_upm.git",
       "depth": 0,
