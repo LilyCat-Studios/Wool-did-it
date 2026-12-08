@@ -3569,11 +3569,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43865a2ed45c6404f956dd6f63662097, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::GuessboardInteraction
-  _playerCamera: {fileID: 0}
   _guessboardCamera: {fileID: 6709032436487406239}
-  _sheepMovement: {fileID: 3440803816314268564, guid: 8da6804ca8395524f99359ca17735590, type: 3}
   _blendDuration: 1.5
-  _playerPrefab: {fileID: 0}
+  _sheepModel: {fileID: 6693415516059634508, guid: 8da6804ca8395524f99359ca17735590, type: 3}
+  _playerActionMap: Player
+  _uiActionMap: UI
 --- !u!1 &8078435969544443716
 GameObject:
   m_ObjectHideFlags: 0

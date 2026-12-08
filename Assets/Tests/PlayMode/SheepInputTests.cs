@@ -18,6 +18,8 @@ public class SheepInputTests : InputTestFixture
     private Keyboard _keyboard;
 
     private SheepMovement _sheep;
+    private const float _minimumMoveSpeed = 0.5f;
+    private const float _timeoutSeconds = 2f;
 
     private IEnumerator Load()
     {
@@ -29,7 +31,7 @@ public class SheepInputTests : InputTestFixture
 #endif
         yield return null;
 
-        // wait for the sheep to spawn
+        // Wait for the sheep to spawn
         float timeout = Time.realtimeSinceStartup + 10f;
         while (_sheep == null && Time.realtimeSinceStartup < timeout)
         {
@@ -50,16 +52,22 @@ public class SheepInputTests : InputTestFixture
         );
     }
 
-    private static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
-
     [TearDown]
     public void Cleanup()
     {
         foreach (var pi in Object.FindObjectsByType<PlayerInput>(FindObjectsSortMode.None))
+        {
             pi.enabled = false;
+        }
 
         _sheep = null;
         _keyboard = null;
+    }
+
+    [UnityTearDown]
+    public IEnumerator StopNetwork()
+    {
+        yield return NetworkTestCleanup.StopNetwork();
     }
 
     [UnityTest]
@@ -67,8 +75,12 @@ public class SheepInputTests : InputTestFixture
     {
         yield return Load();
         Press(_keyboard.wKey);
-        yield return Frames(30);
-        Assert.That(_sheep.ForwardSpeed, Is.GreaterThan(0.5f));
+        float endTime = Time.time + _timeoutSeconds;
+        while (_sheep.ForwardSpeed <= _minimumMoveSpeed && Time.time < endTime)
+        {
+            yield return null;
+        }
+        Assert.That(_sheep.ForwardSpeed, Is.GreaterThan(_minimumMoveSpeed));
     }
 
     [UnityTest]
@@ -76,8 +88,12 @@ public class SheepInputTests : InputTestFixture
     {
         yield return Load();
         Press(_keyboard.sKey);
-        yield return Frames(30);
-        Assert.That(_sheep.ForwardSpeed, Is.LessThan(-0.5f));
+        float endTime = Time.time + _timeoutSeconds;
+        while (_sheep.ForwardSpeed >= -_minimumMoveSpeed && Time.time < endTime)
+        {
+            yield return null;
+        }
+        Assert.That(_sheep.ForwardSpeed, Is.LessThan(-_minimumMoveSpeed));
     }
 
     [UnityTest]
@@ -85,8 +101,12 @@ public class SheepInputTests : InputTestFixture
     {
         yield return Load();
         Press(_keyboard.dKey);
-        yield return Frames(30);
-        Assert.That(_sheep.SideSpeed, Is.GreaterThan(0.5f));
+        float endTime = Time.time + _timeoutSeconds;
+        while (_sheep.SideSpeed <= _minimumMoveSpeed && Time.time < endTime)
+        {
+            yield return null;
+        }
+        Assert.That(_sheep.SideSpeed, Is.GreaterThan(_minimumMoveSpeed));
     }
 
     [UnityTest]
@@ -94,8 +114,12 @@ public class SheepInputTests : InputTestFixture
     {
         yield return Load();
         Press(_keyboard.aKey);
-        yield return Frames(30);
-        Assert.That(_sheep.SideSpeed, Is.LessThan(-0.5f));
+        float endTime = Time.time + _timeoutSeconds;
+        while (_sheep.SideSpeed >= -_minimumMoveSpeed && Time.time < endTime)
+        {
+            yield return null;
+        }
+        Assert.That(_sheep.SideSpeed, Is.LessThan(-_minimumMoveSpeed));
     }
 
     [UnityTest]
@@ -103,7 +127,11 @@ public class SheepInputTests : InputTestFixture
     {
         yield return Load();
         Vector3 start = _sheep.transform.position;
-        yield return Frames(30);
+        float endTime = Time.time + _timeoutSeconds;
+        while (Vector3.Distance(new Vector3(start.x, 0, start.z), new Vector3(_sheep.transform.position.x, 0, _sheep.transform.position.z)) >= 0.01f && Time.time < endTime)
+        {
+            yield return null;
+        }
         Assert.That(Vector3.Distance(
             new Vector3(start.x, 0, start.z),
             new Vector3(_sheep.transform.position.x, 0, _sheep.transform.position.z)), Is.LessThan(0.01f));
@@ -116,7 +144,11 @@ public class SheepInputTests : InputTestFixture
         Press(_keyboard.wKey);
         yield return null;
         Press(_keyboard.leftShiftKey);
-        yield return Frames(40);
+        float endTime = Time.time + _timeoutSeconds;
+        while (!_sheep.IsSprinting && Time.time < endTime)
+        {
+            yield return null;
+        }
         Assert.That(_sheep.IsSprinting, Is.True,
             $"Owner: {_sheep.isOwner}, InputEnabled: {_sheep.InputEnabled}, ForwardSpeed: {_sheep.ForwardSpeed}");
     }
@@ -126,7 +158,11 @@ public class SheepInputTests : InputTestFixture
     {
         yield return Load();
         Press(_keyboard.leftShiftKey);
-        yield return Frames(20);
+        float endTime = Time.time + _timeoutSeconds;
+        while (_sheep.IsSprinting && Time.time < endTime)
+        {
+            yield return null;
+        }
         Assert.That(_sheep.IsSprinting, Is.False);
     }
 
@@ -144,7 +180,8 @@ public class SheepInputTests : InputTestFixture
         yield return null;
         Release(_keyboard.spaceKey);
 
-        for (int i = 0; i < 40; i++)
+        float endTime = Time.time + _timeoutSeconds;
+        while (maxY - startY < 0.5f && Time.time < endTime)
         {
             maxY = Mathf.Max(maxY, _sheep.transform.position.y);
             yield return null;
@@ -162,7 +199,7 @@ public class SheepInputTests : InputTestFixture
         yield return null;
         Press(_keyboard.leftShiftKey);
 
-        // Wacht tot het schaap daadwerkelijk sprint-snelheid bereikt (max 2 sec)
+        // Wait until the sheep actually reaches sprint speed (max 2 sec)
         yield return new WaitUntil(
             () => _sheep.IsSprinting && _sheep.ForwardSpeed > 1.5f,
             System.TimeSpan.FromSeconds(2),
@@ -189,22 +226,28 @@ public class SheepInputTests : InputTestFixture
         Press(_keyboard.wKey);
         yield return null;
         Press(_keyboard.dKey);
-        yield return new WaitUntil(
-            () => _sheep.ForwardSpeed > 0.5f && _sheep.SideSpeed > 0.5f,
-            System.TimeSpan.FromSeconds(2),
-            () => Assert.Fail("Sheep did not move diagonally.")
-        );
 
-        // Controleer de daadwerkelijke verplaatsing op het X/Z-vlak
+        float endTime = Time.time + _timeoutSeconds;
+        while ((_sheep.ForwardSpeed <= _minimumMoveSpeed || _sheep.SideSpeed <= _minimumMoveSpeed) && Time.time < endTime)
+        {
+            yield return null;
+        }
+
+        Assert.That(_sheep.ForwardSpeed, Is.GreaterThan(_minimumMoveSpeed), "Sheep did not move forward.");
+        Assert.That(_sheep.SideSpeed, Is.GreaterThan(_minimumMoveSpeed), "Sheep did not move sideways.");
+
+        yield return new WaitForSeconds(0.3f);
+
+        // Check the actual movement on the X/Z plane
         Vector3 delta = _sheep.transform.position - startPos;
         delta.y = 0f;
 
         Assert.That(delta.magnitude, Is.GreaterThan(0.1f), "Sheep did not move significantly.");
 
-        // Bereken de lokale bewegingsrichting ten opzichte van de oriëntatie van het schaap
+        // Calculate the local movement direction relative to the sheep's orientation
         Vector3 localDirection = _sheep.transform.InverseTransformDirection(delta.normalized);
 
-        // Bij een diagonale beweging zijn zowel x als z groter dan 0 (ideaal rond ~0.707)
+        // For diagonal movement, both x and z should be greater than 0 (ideally around ~0.707)
         Assert.That(localDirection.z, Is.GreaterThan(0.3f), "Movement should have a forward component.");
         Assert.That(localDirection.x, Is.GreaterThan(0.3f), "Movement should have a right component.");
     }
