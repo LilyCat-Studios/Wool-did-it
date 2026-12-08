@@ -1,7 +1,8 @@
-﻿using UnityEngine;
+﻿using PurrNet;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class TestHatAndMaterialSwitching : MonoBehaviour
+public class TestHatAndMaterialSwitching : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private SheepCustomisationManager _customisationManager;
@@ -10,6 +11,9 @@ public class TestHatAndMaterialSwitching : MonoBehaviour
 
     private void Update()
     {
+        if (!isOwner)
+            return;
+        
         if (Keyboard.current == null)
             return;
 
@@ -37,5 +41,9 @@ public class TestHatAndMaterialSwitching : MonoBehaviour
         // Points
         if (Keyboard.current.pKey.wasPressedThisFrame)
             Debug.Log($"Current points: {_playerPoints.CurrentPoints}");
+        
+        // Give Points
+        if (Keyboard.current.gKey.wasPressedThisFrame)
+            _playerPoints.TryAddPoints(100);
     }
 }

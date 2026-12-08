@@ -7,9 +7,14 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
     [SerializeField] private PlayerPoints _playerPoints;
     [SerializeField] private SheepCustomisationUnlocks _customisationUnlocks;
 
+    private bool _hasInitializedLocalPlayer;
+
     protected override void OnSpawned(bool asServer)
     {
-        if (asServer || !isOwner)
+        if (!isOwner)
+            return;
+
+        if (_hasInitializedLocalPlayer)
             return;
 
         InitializeLocalPlayer();
@@ -44,8 +49,25 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
         }
 
         _playerPoints.Initialize(playerId);
+
+        if (!_playerPoints.IsInitialized)
+        {
+            Debug.LogError(
+                "PlayerPoints initialization failed!",
+                this
+            );
+            return;
+        }
+
         _customisationUnlocks.Initialize(playerId);
 
-        Debug.Log($"Player progression initialized: {playerId}");
+        _hasInitializedLocalPlayer = true;
+
+        Debug.Log(
+            $"Player progression initialized. " +
+            $"Player ID: {playerId}, " +
+            $"Points: {_playerPoints.CurrentPoints}",
+            this
+        );
     }
 }

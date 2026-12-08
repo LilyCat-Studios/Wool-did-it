@@ -133,6 +133,15 @@ public class PlayerPoints : MonoBehaviour
         if (!File.Exists(SavePath))
         {
             CurrentPoints = MinPoints;
+
+            if (!SavePoints())
+            {
+                Debug.LogError(
+                    "Failed to create initial PlayerPoints save file!",
+                    this
+                );
+            }
+
             return;
         }
 
@@ -144,6 +153,7 @@ public class PlayerPoints : MonoBehaviour
             if (data == null)
             {
                 CurrentPoints = MinPoints;
+                SavePoints();
                 return;
             }
 
