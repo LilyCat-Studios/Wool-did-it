@@ -4,11 +4,16 @@ using UnityEngine;
 
 public class LocalPlayerIdentity : MonoBehaviour
 {
-    private const string FileName = "PlayerIdentity.json";
-
+    [Serializable]
+    private class PlayerIdentityData
+    {
+        public string PlayerId;
+    }
     public static LocalPlayerIdentity Instance { get; private set; }
 
     public string PlayerId { get; private set; }
+    
+    private const string FileName = "PlayerIdentity.json";
 
     private void Awake()
     {
@@ -85,11 +90,5 @@ public class LocalPlayerIdentity : MonoBehaviour
                 $"Failed to save Player ID: {exception.Message}"
             );
         }
-    }
-
-    [Serializable]
-    private class PlayerIdentityData
-    {
-        public string PlayerId;
     }
 }

@@ -57,7 +57,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         LoadUnlockedItems();
         UnlockFreeItems();
 
-        // Sla ook eventuele nieuwe gratis items op.
         SaveUnlockedItems();
 
         Debug.Log(
