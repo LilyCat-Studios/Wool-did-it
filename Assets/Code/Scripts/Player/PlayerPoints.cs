@@ -1,23 +1,23 @@
+
 using System;
 using System.IO;
 using System.Text;
 using UnityEngine;
 
-// this is a script for managing player points and should be added to the player prefab
-
 public class PlayerPoints : MonoBehaviour
 {
     public int CurrentPoints { get; private set; }
-    
+    public string PlayerId => _playerId;
+    public bool IsInitialized => _isInitialized;
+
     public event Action<int> OnPointsChanged;
-    
+
     private const int MinPoints = 0;
     private const int MaxPoints = 10000;
 
     private string _playerId;
     private bool _isInitialized;
 
-    // returns the path to the save file for the player's points
     private string SavePath
     {
         get
@@ -30,7 +30,8 @@ public class PlayerPoints : MonoBehaviour
 
             return Path.Combine(
                 Application.persistentDataPath,
-                "PlayerPoints_" + safeId + ".json");
+                "PlayerPoints_" + safeId + ".json"
+            );
         }
     }
 
@@ -39,25 +40,29 @@ public class PlayerPoints : MonoBehaviour
     {
         public int Points;
     }
-    
-    // initializes the player's points system with the given player ID
-    public void Initialize(string id)
+
+    public void Initialize(string playerId)
     {
-        if (string.IsNullOrWhiteSpace(id))
+        if (string.IsNullOrWhiteSpace(playerId))
         {
-            Debug.LogError("Player ID cannot be empty.");
+            Debug.LogError("Player ID cannot be empty.", this);
             return;
         }
 
-        _playerId = id;
+        if (_isInitialized && _playerId == playerId)
+            return;
+
+        _playerId = playerId;
         _isInitialized = true;
 
         LoadPoints();
-
         OnPointsChanged?.Invoke(CurrentPoints);
+
+        Debug.Log(
+            $"Initialized points for player {playerId}. Balance: {CurrentPoints}"
+        );
     }
 
-    // tries to add "pointsToAdd" to the player's current points, returns true if successful
     public bool TryAddPoints(int pointsToAdd)
     {
         if (!_isInitialized || pointsToAdd <= 0)
@@ -79,7 +84,6 @@ public class PlayerPoints : MonoBehaviour
         return true;
     }
 
-    // tries to spend "pointsToSpend" from the player's current points, returns true if successful
     public bool TrySpendPoints(int pointsToSpend)
     {
         if (!_isInitialized || pointsToSpend <= 0)
@@ -101,7 +105,6 @@ public class PlayerPoints : MonoBehaviour
         return true;
     }
 
-    // saves the player's current points to the save file, returns true if successful
     private bool SavePoints()
     {
         PointSaveData data = new PointSaveData
@@ -109,21 +112,23 @@ public class PlayerPoints : MonoBehaviour
             Points = CurrentPoints
         };
 
-        string json = JsonUtility.ToJson(data);
-
         try
         {
+            string json = JsonUtility.ToJson(data, true);
             File.WriteAllText(SavePath, json);
             return true;
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            Debug.LogError("Failed to save points: " + e.Message);
+            Debug.LogError(
+                $"Failed to save points: {exception.Message}",
+                this
+            );
+
             return false;
         }
     }
 
-    // loads the player's current points from the save file
     private void LoadPoints()
     {
         if (!File.Exists(SavePath))
@@ -144,11 +149,18 @@ public class PlayerPoints : MonoBehaviour
             }
 
             CurrentPoints = Mathf.Clamp(
-                data.Points, MinPoints, MaxPoints);
+                data.Points,
+                MinPoints,
+                MaxPoints
+            );
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            Debug.LogError("Failed to load points: " + e.Message);
+            Debug.LogError(
+                $"Failed to load points: {exception.Message}",
+                this
+            );
+
             CurrentPoints = MinPoints;
         }
     }

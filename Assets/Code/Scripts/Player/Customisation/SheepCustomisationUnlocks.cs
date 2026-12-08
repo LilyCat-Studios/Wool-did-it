@@ -1,22 +1,75 @@
 
+using System;
+using System.IO;
+using System.Text;
+using System.Collections.Generic;
 using UnityEngine;
-using PurrNet;
 
-public class SheepCustomisationUnlocks : NetworkBehaviour
+public class SheepCustomisationUnlocks : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private PlayerPoints _playerPoints;
-
     [Header("Available Items")]
     [SerializeField] private SheepSkinData[] _availableSkins;
     [SerializeField] private SheepHatData[] _availableHats;
 
-    // Only the server can modify this list.
-    private readonly SyncList<string> _unlockedItemIds = new(false);
+    private readonly List<string> _unlockedItemIds = new();
+
+    private string _playerId;
+    private bool _isInitialized;
+
+    private string SavePath
+    {
+        get
+        {
+            string safeId = Convert.ToBase64String(
+                Encoding.UTF8.GetBytes(_playerId))
+                .TrimEnd('=')
+                .Replace('+', '-')
+                .Replace('/', '_');
+
+            return Path.Combine(
+                Application.persistentDataPath,
+                "PlayerUnlocks_" + safeId + ".json"
+            );
+        }
+    }
+
+    [Serializable]
+    private class UnlockSaveData
+    {
+        public string[] ItemIds;
+    }
+
+    public void Initialize(string playerId)
+    {
+        if (string.IsNullOrWhiteSpace(playerId))
+        {
+            Debug.LogError("Player ID cannot be empty.", this);
+            return;
+        }
+
+        if (_isInitialized && _playerId == playerId)
+            return;
+
+        _playerId = playerId;
+        _isInitialized = true;
+
+        _unlockedItemIds.Clear();
+
+        LoadUnlockedItems();
+        UnlockFreeItems();
+
+        // Sla ook eventuele nieuwe gratis items op.
+        SaveUnlockedItems();
+
+        Debug.Log(
+            $"Initialized unlocks for player {playerId}. " +
+            $"Unlocked items: {_unlockedItemIds.Count}"
+        );
+    }
 
     public bool IsUnlocked(string itemId)
     {
-        if (string.IsNullOrEmpty(itemId))
+        if (!_isInitialized || string.IsNullOrEmpty(itemId))
             return false;
 
         return _unlockedItemIds.Contains(itemId);
@@ -24,31 +77,22 @@ public class SheepCustomisationUnlocks : NetworkBehaviour
 
     public void RequestUnlockSkin(string skinId)
     {
-        UnlockItemServerRpc(skinId);
+        TryUnlockItem(skinId);
     }
 
     public void RequestUnlockHat(string hatId)
     {
-        UnlockItemServerRpc(hatId);
+        TryUnlockItem(hatId);
     }
 
-    protected override void OnSpawned(bool asServer)
+    private void TryUnlockItem(string itemId)
     {
-        if (!asServer)
-            return;
-
-        if (_playerPoints == null)
+        if (!_isInitialized)
         {
-            Debug.LogError("PlayerPoints reference is missing!", this);
+            Debug.LogError("Unlocks are not initialized!", this);
             return;
         }
 
-        UnlockFreeItems();
-    }
-
-    [ServerRpc]
-    private void UnlockItemServerRpc(string itemId)
-    {
         if (string.IsNullOrEmpty(itemId))
             return;
 
@@ -66,36 +110,71 @@ public class SheepCustomisationUnlocks : NetworkBehaviour
             return;
         }
 
-        if (unlockCost > 0 && !_playerPoints.TrySpendPoints(unlockCost))
+        PlayerPoints playerPoints = GetComponent<PlayerPoints>();
+
+        if (playerPoints == null || !playerPoints.IsInitialized)
         {
-            Debug.Log($"Not enough points for: {itemId}");
+            Debug.LogError("PlayerPoints is not initialized!", this);
+            return;
+        }
+
+        // Betaal eerst de aankoop.
+        if (unlockCost > 0 &&
+            !playerPoints.TrySpendPoints(unlockCost))
+        {
+            Debug.Log("Not enough points to unlock: " + itemId);
             return;
         }
 
         _unlockedItemIds.Add(itemId);
+
+        if (!SaveUnlockedItems())
+        {
+            _unlockedItemIds.Remove(itemId);
+
+            // Probeer de punten terug te geven als opslaan mislukt.
+            if (unlockCost > 0)
+                playerPoints.TryAddPoints(unlockCost);
+
+            Debug.LogError($"Failed to save unlock: {itemId}", this);
+            return;
+        }
 
         Debug.Log($"Successfully unlocked: {itemId}");
     }
 
     private void UnlockFreeItems()
     {
-        foreach (SheepSkinData skin in _availableSkins)
+        if (_availableSkins != null)
         {
-            if (skin == null || skin.UnlockCost != 0)
-                continue;
+            foreach (SheepSkinData skin in _availableSkins)
+            {
+                if (skin == null || skin.UnlockCost != 0)
+                    continue;
 
-            if (!IsUnlocked(skin.SkinId))
-                _unlockedItemIds.Add(skin.SkinId);
+                AddUnlockedItem(skin.SkinId);
+            }
         }
 
-        foreach (SheepHatData hat in _availableHats)
+        if (_availableHats != null)
         {
-            if (hat == null || hat.UnlockCost != 0)
-                continue;
+            foreach (SheepHatData hat in _availableHats)
+            {
+                if (hat == null || hat.UnlockCost != 0)
+                    continue;
 
-            if (!IsUnlocked(hat.HatId))
-                _unlockedItemIds.Add(hat.HatId);
+                AddUnlockedItem(hat.HatId);
+            }
         }
+    }
+
+    private void AddUnlockedItem(string itemId)
+    {
+        if (string.IsNullOrEmpty(itemId))
+            return;
+
+        if (!_unlockedItemIds.Contains(itemId))
+            _unlockedItemIds.Add(itemId);
     }
 
     private int GetItemCost(string itemId)
@@ -119,5 +198,58 @@ public class SheepCustomisationUnlocks : NetworkBehaviour
         }
 
         return -1;
+    }
+
+    private void LoadUnlockedItems()
+    {
+        if (!File.Exists(SavePath))
+            return;
+
+        try
+        {
+            string json = File.ReadAllText(SavePath);
+            UnlockSaveData data =
+                JsonUtility.FromJson<UnlockSaveData>(json);
+
+            if (data == null || data.ItemIds == null)
+                return;
+
+            foreach (string itemId in data.ItemIds)
+                AddUnlockedItem(itemId);
+
+            Debug.Log($"Loaded {_unlockedItemIds.Count} unlocked items.");
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError(
+                $"Failed to load unlocks: {exception.Message}",
+                this
+            );
+        }
+    }
+
+    private bool SaveUnlockedItems()
+    {
+        try
+        {
+            UnlockSaveData data = new UnlockSaveData
+            {
+                ItemIds = _unlockedItemIds.ToArray()
+            };
+
+            string json = JsonUtility.ToJson(data, true);
+            File.WriteAllText(SavePath, json);
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError(
+                $"Failed to save unlocks: {exception.Message}",
+                this
+            );
+
+            return false;
+        }
     }
 }

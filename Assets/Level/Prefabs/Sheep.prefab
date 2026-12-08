@@ -374,18 +374,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8119015e7997a334a811d4fa1bea245f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepCustomisationUnlocks
-  _networkRules: {fileID: 0}
-  _visitiblityRules: {fileID: 0}
-  _isSetup: 0
-  _prefabId: -2147483648
-  _hasPrefabScope: 0
-  _prefabScope: 0
-  _componentIndex: -2147483648
-  _shouldBePooled: 0
-  _parent: {fileID: 0}
-  _invertedPathToNearestParent: 
-  _directChildren: []
-  _playerPoints: {fileID: 1973783860356393344}
   _availableSkins:
   - {fileID: 11400000, guid: ff49babf6b6a73245835d5f5f941fbb6, type: 2}
   - {fileID: 11400000, guid: 5e0bc88bd33ffd94a94efc97ab48e1e2, type: 2}
@@ -418,6 +406,7 @@ MonoBehaviour:
   _invertedPathToNearestParent: 
   _directChildren: []
   _playerPoints: {fileID: 1973783860356393344}
+  _customisationUnlocks: {fileID: 4707657833661039127}
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
