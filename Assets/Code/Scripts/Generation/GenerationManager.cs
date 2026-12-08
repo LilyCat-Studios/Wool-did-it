@@ -22,7 +22,7 @@ public class GenerationManager : MonoBehaviour
 
         // Generate Killer Path
         GeneratePathFromStart(_nodes[Random.Range(0, _nodes.Length)], Color.darkRed,
-            new List<Node>() { _bodyLocation });
+            new List<Node>());
 
         // Generate Suspect Paths
         // GeneratePathFromStart(_bodyLocation, Color.yellow, new List<Node>() { _bodyLocation });
@@ -142,17 +142,6 @@ public class GenerationManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Check if every waypoint the path should go through is reached by the path.
-    /// </summary>
-    /// <param name="currentPath">List&lt;Node&gt; containing the Nodes to be checked</param>
-    /// <param name="waypoints">List&lt;Node&gt; containing the waypoints to be checked against</param>
-    /// <returns>true if all waypoints are in the currentPath</returns>
-    private bool CheckWaypoints(List<Node> currentPath, List<Node> waypoints)
-    {
-        return waypoints.All(currentPath.Contains);
-    }
-
-    /// <summary>
     /// Returns the end nodes of all possible paths calculated from the starting location.
     /// </summary>
     /// <param name="startLocation"> Node the algorithm starts from </param>
@@ -184,5 +173,16 @@ public class GenerationManager : MonoBehaviour
         }
 
         return reachableNodes;
+    }
+
+    /// <summary>
+    /// Check if every waypoint the path should go through is reached by the path.
+    /// </summary>
+    /// <param name="currentPath">List&lt;Node&gt; containing the Nodes to be checked</param>
+    /// <param name="waypoints">List&lt;Node&gt; containing the waypoints to be checked against</param>
+    /// <returns>true if all waypoints are in the currentPath</returns>
+    private bool CheckWaypoints(List<Node> currentPath, List<Node> waypoints)
+    {
+        return waypoints.All(currentPath.Contains);
     }
 }
