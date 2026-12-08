@@ -3439,9 +3439,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab35bee2a55641e1838ffdd40932f3ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::GuessingTestManager
-  correctWhoIndex: 1
-  correctWhatIndex: 2
-  correctWhereIndex: 0
+  _correctWhoIndex: 1
+  _correctWhatIndex: 2
+  _correctWhereIndex: 0
 --- !u!1 &8034367616620788097
 GameObject:
   m_ObjectHideFlags: 0
@@ -3571,7 +3571,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::GuessboardInteraction
   _playerCamera: {fileID: 0}
   _guessboardCamera: {fileID: 6709032436487406239}
-  _sheepMovement: {fileID: 0}
+  _sheepMovement: {fileID: 3440803816314268564, guid: 8da6804ca8395524f99359ca17735590, type: 3}
   _blendDuration: 1.5
   _playerPrefab: {fileID: 0}
 --- !u!1 &8078435969544443716
