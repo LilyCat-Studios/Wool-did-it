@@ -178,7 +178,14 @@ public class SheepMovement : NetworkBehaviour
 
         UpdateRotation(dt);
 
-        _verticalVelocity = CalculateVerticalVelocity(_verticalVelocity, _controller.isGrounded, jumpPressed, dt);
+        bool canJump = _stack == null || !_stack.HasRider;
+
+        _verticalVelocity = CalculateVerticalVelocity(
+            _verticalVelocity, 
+            _controller.isGrounded, 
+            jumpPressed && canJump,
+            dt);
+        
         _controller.Move(new Vector3(_velocity.x, _verticalVelocity, _velocity.z) * dt);
 
         IsGrounded = _controller.isGrounded;
