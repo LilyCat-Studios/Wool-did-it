@@ -1,0 +1,34 @@
+{
+  "deployment": {
+    "SandboxId": {
+      "Value": "a8ad4740c8a241948efd12c680fc5659"
+    },
+    "DeploymentId": "119f5aa95a584e4485afc36897ca6663"
+  },
+  "clientCredentials": {
+    "ClientId": "xyza7891NyONG6oCJJVbDsixx3f7SIuB",
+    "ClientSecret": "aA0JRkZlzn34Igxsf3sKfpXDwQgGTOC6WhdN/NGIGho",
+    "EncryptionKey": "8BFDA72638FBB7C9343FC31A4586BBB716F02ECAB3B86805DCFCF9C968EA7074"
+  },
+  "isServer": false,
+  "platformOptionsFlags": "DisableOverlay, DisableSocialOverlay",
+  "authScopeOptionsFlags": "NoFlags",
+  "integratedPlatformManagementFlags": 0,
+  "tickBudgetInMilliseconds": 0,
+  "taskNetworkTimeoutSeconds": 0.0,
+  "threadAffinity": {
+    "NetworkWork": 0,
+    "StorageIo": 0,
+    "WebSocketIo": 0,
+    "P2PIo": 0,
+    "HttpRequestIo": 0,
+    "RTCIo": 0,
+    "EmbeddedOverlayMainThread": 0,
+    "EmbeddedOverlayWorkerThreads": 0
+  },
+  "alwaysSendInputToOverlay": false,
+  "initialButtonDelayForOverlay": 0.0,
+  "repeatButtonDelayForOverlay": 0.0,
+  "toggleFriendsButtonCombination": "SpecialLeft",
+  "schemaVersion": "1.0"
+}
