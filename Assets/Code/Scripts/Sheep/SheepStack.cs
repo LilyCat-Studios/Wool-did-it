@@ -6,6 +6,7 @@ using PurrNet;
 // Lets a sheep stand on top of another sheep (max stack height 2).
 // Mount on landing, dismount on move input.
 // The bottom sheep is slowed while it carries a rider.
+[DefaultExecutionOrder(1000)] // run after movement and network transform interpolation
 [RequireComponent(typeof(SheepMovement))]
 public class SheepStack : NetworkBehaviour
 {
@@ -54,6 +55,7 @@ public class SheepStack : NetworkBehaviour
     public bool CanDismount => IsMounted && Time.time >= _mountedAt + _dismountGraceTime;
 
     private SheepMovement _movement;
+    private NetworkTransform _netTransform;
     private float _nextRequestTime;
     private float _mountedAt;
     private bool _dismountPending;
@@ -100,6 +102,7 @@ public class SheepStack : NetworkBehaviour
     private void Awake()
     {
         _movement = GetComponent<SheepMovement>();
+        _netTransform = GetComponent<NetworkTransform>();
     }
 
     protected override void OnSpawned(bool asServer)
@@ -138,9 +141,11 @@ public class SheepStack : NetworkBehaviour
     // After all movement for the frame, so the carrier's position is up to date.
     private void LateUpdate()
     {
-        if (!isOwner || !IsMounted) return;
+        if (!IsMounted) return;
 
         Transform point = Carrier.StackPoint;
+        if (point == null) return;
+
         transform.SetPositionAndRotation(point.position, point.rotation);
     }
 
@@ -234,6 +239,8 @@ public class SheepStack : NetworkBehaviour
         if (!mounted && _wasMounted)
             _nextRequestTime = Time.time + _remountLockTime;
         _wasMounted = mounted;
+
+        if (_netTransform != null) _netTransform.enabled = !mounted;
 
         if (isOwner)
             _movement.SetMounted(mounted);
