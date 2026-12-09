@@ -22,7 +22,7 @@ public class PlayerInteractor : NetworkBehaviour
     internal SheepMovement _movement;
     internal CinemachineBrain _cinemachineBrain;
     internal CinemachineInputAxisController _camInputController;
-    internal IInteractable _activeInteractable;
+    internal IInteractable _activeCanvas;
 
     // Public property so Clues can easily call SheepController methods
     public SheepController Sheep { get; private set; }
@@ -36,11 +36,11 @@ public class PlayerInteractor : NetworkBehaviour
         _cinemachineBrain.DefaultBlend = blend;
     }
 
-    public void SetActiveInteractable(IInteractable interactable, bool lockPlayer)
+    public void SetActiveCanvas(IInteractable interactable, bool lockPlayer)
     {
         CancelHold();
 
-        _activeInteractable = lockPlayer ? interactable : null;
+        _activeCanvas = lockPlayer ? interactable : null;
 
         _movement.InputEnabled = !lockPlayer;
 
@@ -155,9 +155,9 @@ public class PlayerInteractor : NetworkBehaviour
     internal void HandleInteractPressed()
     {
         // If currently locked onto a World Canvas, pressing E exits it
-        if (_activeInteractable != null)
+        if (_activeCanvas != null)
         {
-            _activeInteractable.Interact(this);
+            _activeCanvas.Interact(this);
             return;
         }
 
