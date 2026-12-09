@@ -108,7 +108,7 @@ public class PlayerInteractor : NetworkBehaviour
         {
             IInteractable target = _holdTarget;
             CancelHold();
-            target.Interact(this);
+            target.InteractHold(this);
         }
     }
 
@@ -125,6 +125,20 @@ public class PlayerInteractor : NetworkBehaviour
 
         _holdTarget = null;
         _holdTimer = 0f;
+    }
+
+    private void ReleaseHold()
+    {
+        IInteractable target = _holdTarget;
+        bool wasTap = target != null
+                      && !IsDestroyed(target)
+                      && target.InteractOnTap
+                      && _holdTimer < target.HoldDuration;
+
+        CancelHold();
+
+        if (wasTap && IsStillInRange(target))
+            target.Interact(this);
     }
 
     private bool IsStillInRange(IInteractable target)
@@ -145,7 +159,7 @@ public class PlayerInteractor : NetworkBehaviour
 
         if (!value.isPressed)
         {
-            CancelHold();
+            ReleaseHold();
             return;
         }
 

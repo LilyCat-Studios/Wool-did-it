@@ -22,6 +22,9 @@ public class Clue : NetworkBehaviour, IInteractable
     [SerializeField] private SyncVar<PlayerID> _firstFinderId = new();
     [SerializeField] private SyncVar<bool> _hasFirstFinder = new();
     [SerializeField] private SyncVar<SheepController> _carrier = new();
+    [SerializeField] private SyncVar<PlayerID> _targetSheepId = new();
+    [SerializeField] private SyncVar<bool> _hasTargetSheep = new();
+
 
     private NetworkTransform _networkTransform;
     private Rigidbody _rigidbody;
@@ -32,9 +35,16 @@ public class Clue : NetworkBehaviour, IInteractable
     public bool IsHeld => _carrier.value != null;
     public bool HasFirstFinder => _hasFirstFinder.value;
     public PlayerID? FirstFinderId => HasFirstFinder ? _firstFinderId.value : null;
+    public bool HasTargetSheep => _hasTargetSheep.value;
+    public PlayerID? TargetSheepId => HasTargetSheep ? _targetSheepId.value : null;
+
     public int InteractionPriority => 0;
+    
+    public bool InteractOnTap =>
+        _clueBase != null && _clueBase.IsMovable && _clueBase.CanBeDestroyed;
+
     public float HoldDuration =>
-        (_clueBase != null && !_clueBase.IsMovable && _clueBase.CanBeDestroyed)
+        (_clueBase != null && _clueBase.CanBeDestroyed)
             ? _destroyHoldDuration
             : 0f;
 
@@ -43,6 +53,7 @@ public class Clue : NetworkBehaviour, IInteractable
     public void OnHoldProgress(float progress)
     {
         if (_holdCanvas == null) return;
+        if (progress < 0.15f) return; // Don't show the UI until the player has held for a short time.
 
         if (!_holdCanvas.enabled) _holdCanvas.enabled = true;
         _holdFillImage.fillAmount = progress;
@@ -94,7 +105,10 @@ public class Clue : NetworkBehaviour, IInteractable
         _carrier.onChanged -= HandleCarrierChanged;
 
         if (asServer)
+        {
             _carrier.value = null;
+            _hasTargetSheep.value = false;
+        }
 
         ApplyHeldState(null);
         base.OnDespawned(asServer);
@@ -167,10 +181,20 @@ public class Clue : NetworkBehaviour, IInteractable
     private void HandleCarrierChanged(SheepController newCarrier) => ApplyHeldState(newCarrier);
 
     // Initialize before the network object is spawned.
-    public void Initialize(int id, ClueBase data)
+    public void Initialize(int id, ClueBase data, PlayerID? targetSheepId = null)
     {
         _clueId = id;
         _clueBase = data;
+
+        if (targetSheepId.HasValue)
+        {
+            _targetSheepId.value = targetSheepId.Value;
+            _hasTargetSheep.value = true;
+        }
+        else
+        {
+            _hasTargetSheep.value = false;
+        }
     }
 
     public void Interact(PlayerInteractor player)
@@ -183,5 +207,11 @@ public class Clue : NetworkBehaviour, IInteractable
             player.Sheep.RequestDestroyClue(this);
         else
             player.Sheep.RequestCheckClue(this);
+    }
+
+    public void InteractHold(PlayerInteractor player)
+    {
+        if (_clueBase == null || player == null) return;
+            player.Sheep.RequestDestroyClue(this);
     }
 }
