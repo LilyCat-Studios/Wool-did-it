@@ -6,7 +6,7 @@ using PurrNet;
 // Lets a sheep stand on top of another sheep (max stack height 2).
 // Mount on landing, dismount on move input.
 // The bottom sheep is slowed while it carries a rider.
-[DefaultExecutionOrder(1000)] // run after movement and network transform interpolation
+[DefaultExecutionOrder(100)] // run after movement and network transform interpolation
 [RequireComponent(typeof(SheepMovement))]
 public class SheepStack : NetworkBehaviour
 {
