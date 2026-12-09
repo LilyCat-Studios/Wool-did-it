@@ -77,10 +77,10 @@ public class SheepController : NetworkBehaviour
             CheckClueServer(clue);
     }
 
-    public void RequestDropClue()
+    public void RequestDropItem()
     {
         if (isOwner && _carried.value != null)
-            DropClueServer();
+            DropItemServer();
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -111,7 +111,7 @@ public class SheepController : NetworkBehaviour
     }
 
     [ServerRpc(requireOwnership: true)]
-    private void DropClueServer()
+    private void DropItemServer()
     {
         if (_carried.value != null)
             _carried.value.SetCarrierServer(null);

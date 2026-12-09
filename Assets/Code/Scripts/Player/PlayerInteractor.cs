@@ -172,7 +172,7 @@ public class PlayerInteractor : NetworkBehaviour
 
         if (Sheep != null && Sheep.Carried != null)
         {
-            Sheep.RequestDropClue();
+            Sheep.RequestDropItem();
             return;
         }
 
