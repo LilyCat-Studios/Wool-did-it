@@ -57,6 +57,64 @@ public class PlayerPointsTests
     }
     
     [Test]
+    public void TryAddPoints_MultipleAdds_ExceedsMaximum()
+    {
+        _playerPoints.TryAddPoints(9990);
+
+        bool result = _playerPoints.TryAddPoints(20);
+
+        Assert.That(result, Is.False);
+        Assert.That(_playerPoints.CurrentPoints, Is.EqualTo(9990));
+    }
+    
+    [Test]
+    public void TrySpendPoints_NegativeAmount_DoesNotSubtractPoints()
+    {
+        _playerPoints.TryAddPoints(50);
+
+        bool result = _playerPoints.TrySpendPoints(-10);
+
+        Assert.That(result, Is.False);
+        Assert.That(_playerPoints.CurrentPoints, Is.EqualTo(50));
+    }
+    
+    [Test]
+    public void TryAddPoints_BeforeInitialization_ReturnsFalse()
+    {
+        GameObject uninitializedObject = new GameObject("UninitializedPlayer");
+
+        try
+        {
+            PlayerPoints playerPoints =
+                uninitializedObject.AddComponent<PlayerPoints>();
+
+            bool result = playerPoints.TryAddPoints(100);
+
+            Assert.That(result, Is.False);
+            Assert.That(playerPoints.CurrentPoints, Is.EqualTo(0));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(uninitializedObject);
+        }
+    }
+    
+    [Test]
+    public void TryAddPoints_ValidAmount_InvokesPointsChangedEvent()
+    {
+        int receivedPoints = -1;
+
+        _playerPoints.OnPointsChanged += points =>
+        {
+            receivedPoints = points;
+        };
+
+        _playerPoints.TryAddPoints(100);
+
+        Assert.That(receivedPoints, Is.EqualTo(100));
+    }
+    
+    [Test]
     public void TryAddPoints_NegativeAmount_DoesNotAddPoints()
     {
         bool result = _playerPoints.TryAddPoints(-10);
