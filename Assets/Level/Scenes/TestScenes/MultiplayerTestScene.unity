@@ -886,7 +886,7 @@ PrefabInstance:
     - target: {fileID: 454225810288673143, guid: bf2c7715152e3d24baa77d4c62f9fa24, type: 3}
       propertyPath: _clueBase
       value: 
-      objectReference: {fileID: 11400000, guid: cb9ffa6ada8ea664199a1d42a1ba8364, type: 2}
+      objectReference: {fileID: 11400000, guid: fefa131d12af0464c9ee94ffd75d4da6, type: 2}
     - target: {fileID: 1290850206143449667, guid: bf2c7715152e3d24baa77d4c62f9fa24, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.21
