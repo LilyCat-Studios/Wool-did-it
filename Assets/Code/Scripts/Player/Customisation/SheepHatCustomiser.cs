@@ -18,6 +18,15 @@ public class SheepHatCustomiser : MonoBehaviour
             ? _hats[_currentHatIndex].HatId
             : null;
 
+    public void SelectHat(int index)
+    {
+        if (_hats == null || _hats.Length == 0)
+            return;
+        if (index < 0 || index >= _hats.Length)
+            return;
+        _currentHatIndex = index;
+        UpdateHat();
+    }
     private void Start()
     {
         if (_hatHolder == null)

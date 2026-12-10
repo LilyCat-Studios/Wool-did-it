@@ -32,6 +32,7 @@ public class HatCarousel : MonoBehaviour
 
     private GameObject[] displayedHats = new GameObject[3];
     private GameObject _previewSheep;
+    private SheepHatCustomiser _previewCustomiser;
 
     private void Start()
     {
@@ -42,22 +43,34 @@ public class HatCarousel : MonoBehaviour
 
     public void NextHat()
     {
-        Debug.Log("Next button pressed");
+        Debug.Log("HatCarousel: NextHat pressed");
+
+        if (hatPrefabs == null || hatPrefabs.Length == 0)
+            return;
+
         if (selectedIndex >= hatPrefabs.Length - 1)
             return;
 
         selectedIndex++;
+
         RefreshCarousel();
+        UpdatePreviewHat();
     }
 
     public void PreviousHat()
     {
-        Debug.Log("Previous button pressed");
+        Debug.Log("HatCarousel: PreviousHat pressed");
+
+        if (hatPrefabs == null || hatPrefabs.Length == 0)
+            return;
+
         if (selectedIndex <= 0)
             return;
 
         selectedIndex--;
+
         RefreshCarousel();
+        UpdatePreviewHat();
     }
 
     private void RefreshCarousel()
@@ -228,9 +241,23 @@ public class HatCarousel : MonoBehaviour
         previewCustomiser.SetHeadHolder(hatAnchor);
 
         // Connect the preview customiser to the manager.
+        _previewCustomiser = previewCustomiser;
+
         _customisationManager.SetPreviewHatCustomiser(previewCustomiser);
 
+        UpdatePreviewHat();
+
         Debug.Log("Sheep preview successfully created!");
+    }
+    private void UpdatePreviewHat()
+    {
+        if (_previewCustomiser == null)
+        {
+            Debug.LogWarning("Preview Customiser is not connected!");
+            return;
+        }
+
+        _previewCustomiser.SelectHat(selectedIndex);
     }
 
 }

@@ -254,8 +254,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1925550356}
-        m_TargetAssemblyTypeName: SheepCustomisationManager, Game
+      - m_Target: {fileID: 832940526}
+        m_TargetAssemblyTypeName: HatCarousel, Game
         m_MethodName: PreviousHat
         m_Mode: 1
         m_Arguments:
@@ -1119,9 +1119,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::HatCarousel
   hatPrefabs:
+  - {fileID: 8439034177258585308, guid: 3fc7bf853baaf6141858ab64a4c8f82c, type: 3}
   - {fileID: 6135157109703683764, guid: 4d35ca344aace2f48a9cb2f17a992bc1, type: 3}
   - {fileID: 369977244213162435, guid: 0fc51b06efd500744bd660f4bc485506, type: 3}
-  - {fileID: 8439034177258585308, guid: 3fc7bf853baaf6141858ab64a4c8f82c, type: 3}
   leftPosition: {fileID: 162848523}
   centerPosition: {fileID: 1584947560}
   rightPosition: {fileID: 844570495}
@@ -2367,8 +2367,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1925550356}
-        m_TargetAssemblyTypeName: SheepCustomisationManager, Game
+      - m_Target: {fileID: 832940526}
+        m_TargetAssemblyTypeName: HatCarousel, Game
         m_MethodName: NextHat
         m_Mode: 1
         m_Arguments:
