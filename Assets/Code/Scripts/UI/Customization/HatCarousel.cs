@@ -29,6 +29,9 @@ public class HatCarousel : MonoBehaviour
     [Header("Sheep Preview")] 
     [SerializeField] private GameObject _sheepPrefab;
     [SerializeField] private SheepCustomisationManager _customisationManager;
+    
+    [Header("Sheep Preview Scale")]
+    [SerializeField, Range(0.1f, 1f)] private float sheepFillPercentage = 0.85f;
 
     private GameObject[] displayedHats = new GameObject[3];
     private GameObject _previewSheep;
@@ -234,6 +237,7 @@ public class HatCarousel : MonoBehaviour
 
         _previewSheep.transform.localPosition = Vector3.zero;
         _previewSheep.transform.localRotation = Quaternion.identity;
+        FitSheepInPreviewBox(_previewSheep, previewBox);
 
         // Find the hat customiser on the preview sheep.
         SheepHatCustomiser previewCustomiser =
@@ -273,6 +277,53 @@ public class HatCarousel : MonoBehaviour
         }
 
         _previewCustomiser.SelectHat(selectedIndex);
+    }
+    private void FitSheepInPreviewBox(GameObject sheep, BoxCollider box)
+    {
+        if (sheep == null || box == null)
+            return;
+
+        Renderer[] renderers = sheep.GetComponentsInChildren<Renderer>();
+
+        if (renderers.Length == 0)
+        {
+            Debug.LogWarning("No renderers found on preview sheep!");
+            return;
+        }
+
+        // Combine all renderer bounds.
+        Bounds bounds = renderers[0].bounds;
+
+        foreach (Renderer renderer in renderers)
+        {
+            bounds.Encapsulate(renderer.bounds);
+        }
+
+        Vector3 boxSize = box.bounds.size;
+        Vector3 sheepSize = bounds.size;
+
+        if (sheepSize.x <= 0 || sheepSize.y <= 0 || sheepSize.z <= 0)
+            return;
+
+        // Calculate scale while preserving proportions.
+        float scaleFactor = Mathf.Min(
+            boxSize.x / sheepSize.x,
+            boxSize.y / sheepSize.y,
+            boxSize.z / sheepSize.z
+        );
+
+        scaleFactor *= sheepFillPercentage;
+
+        // Apply scale.
+        sheep.transform.localScale *= scaleFactor;
+
+        // Recalculate bounds after scaling.
+        bounds = GetCombinedBounds(sheep);
+
+        // Center the sheep inside the preview box.
+        Vector3 offset = box.bounds.center - bounds.center;
+
+        sheep.transform.position += offset;
     }
 
 }

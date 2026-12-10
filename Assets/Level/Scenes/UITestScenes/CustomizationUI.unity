@@ -170,8 +170,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.5975769, y: 0.8336811, z: 1.0004761}
-  m_Center: {x: -0.38157043, y: 0.24898005, z: -0.41992795}
+  m_Size: {x: 0.9277954, y: 1.0878193, z: 1.9581299}
+  m_Center: {x: -0.21646118, y: 0.12191093, z: 0.058898926}
 --- !u!1 &134009488
 GameObject:
   m_ObjectHideFlags: 0
@@ -992,10 +992,11 @@ MonoBehaviour:
   rightBox: {fileID: 1698364476}
   previewPosition: {fileID: 1524479352}
   previewBox: {fileID: 88793501}
-  boxFillPercentage: 0.9
+  boxFillPercentage: 1
   selectedIndex: 1
   _sheepPrefab: {fileID: 6693415516059634508, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
   _customisationManager: {fileID: 1925550356}
+  sheepFillPercentage: 0.85
 --- !u!114 &832940527
 MonoBehaviour:
   m_ObjectHideFlags: 0
