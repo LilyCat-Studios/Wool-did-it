@@ -29,6 +29,7 @@ public class HatCarousel : MonoBehaviour
     [Header("Sheep Preview")] 
     [SerializeField] private GameObject _sheepPrefab;
     [SerializeField] private SheepCustomisationManager _customisationManager;
+    [SerializeField] private HatShopInteraction _hatShopInteraction;
     
     [Header("Sheep Preview Scale")]
     [SerializeField, Range(0.1f, 1f)] private float sheepFillPercentage = 0.85f;
@@ -237,6 +238,16 @@ public class HatCarousel : MonoBehaviour
 
         _previewSheep.transform.localPosition = Vector3.zero;
         _previewSheep.transform.localRotation = Quaternion.identity;
+        
+        if (_hatShopInteraction != null)
+        {
+            _hatShopInteraction.SetSheepPreview(_previewSheep);
+        }
+        else
+        {
+            Debug.LogError("HatShopInteraction is not assigned in HatCarousel!");
+        }
+        
         FitSheepInPreviewBox(_previewSheep, previewBox);
 
         // Find the hat customiser on the preview sheep.

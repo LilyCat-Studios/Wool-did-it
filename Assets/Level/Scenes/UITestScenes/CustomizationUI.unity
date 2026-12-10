@@ -996,6 +996,7 @@ MonoBehaviour:
   selectedIndex: 1
   _sheepPrefab: {fileID: 6693415516059634508, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
   _customisationManager: {fileID: 1925550356}
+  _hatShopInteraction: {fileID: 832940527}
   sheepFillPercentage: 0.85
 --- !u!114 &832940527
 MonoBehaviour:
