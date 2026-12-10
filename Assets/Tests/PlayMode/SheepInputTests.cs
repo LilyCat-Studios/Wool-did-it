@@ -13,7 +13,7 @@ using UnityEditor.SceneManagement;
 [Category("Player Input")]
 public class SheepInputTests : InputTestFixture
 {
-    private const string _ScenePath = "Assets/Level/Scenes/SheepExampleScene.unity";
+    private const string _ScenePath = "Assets/Level/Scenes/TestSceneForMovement.unity";
 
     private Keyboard _keyboard;
 
