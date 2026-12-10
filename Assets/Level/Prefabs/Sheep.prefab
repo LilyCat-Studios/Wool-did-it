@@ -168,7 +168,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6693415516059634508}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
   m_Name: 
@@ -297,6 +297,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1efed5c536da47b4bfcbb51775a42ed1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepCustomizationTest
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
   _customisationManager: {fileID: -6388096307399761995}
   _customisationUnlocks: {fileID: 4707657833661039127}
   _playerPoints: {fileID: 1973783860356393344}
@@ -315,6 +326,7 @@ MonoBehaviour:
   _hatCustomiser: {fileID: -6256201825467749437}
   _skinCustomiser: {fileID: 8939232926835501635}
   _customisationUnlocks: {fileID: 4707657833661039127}
+  _previewHatCustomiser: {fileID: -6256201825467749437}
 --- !u!114 &-6256201825467749437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -327,7 +339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb1bcff42a1a4524d94cf078a60e3d70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepHatCustomiser
-  _hatHolder: {fileID: 7982327993774467299}
+  _hatHolder: {fileID: 0}
   _hats:
   - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
   - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
@@ -487,11 +499,11 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -3363103715562712605, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 93d12815e325bab43b7c00a62aea4222, type: 2}
     - target: {fileID: -1535756526401596265, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 52a3c6aa9879e904c8a86a040f80bda5, type: 2}
     - target: {fileID: 919132149155446097, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}

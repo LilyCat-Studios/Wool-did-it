@@ -26,12 +26,17 @@ public class HatCarousel : MonoBehaviour
     [Header("Selection")]
     [SerializeField] private int selectedIndex = 0;
 
+    [Header("Sheep Preview")] 
+    [SerializeField] private GameObject _sheepPrefab;
+    [SerializeField] private SheepCustomisationManager _customisationManager;
+
     private GameObject[] displayedHats = new GameObject[3];
-    private GameObject previewHat;
+    private GameObject _previewSheep;
 
     private void Start()
     {
         Debug.Log("HatCarousel initialized");
+        CreateSheepPreview();
         RefreshCarousel();
     }
 
@@ -62,8 +67,7 @@ public class HatCarousel : MonoBehaviour
         DisplayHat(selectedIndex - 1, leftPosition, leftBox, 0);
         DisplayHat(selectedIndex, centerPosition, centerBox, 1);
         DisplayHat(selectedIndex + 1, rightPosition, rightBox, 2);
-
-        RefreshPreview();
+        
     }
 
     private void DisplayHat(int index, Transform position,
@@ -149,27 +153,6 @@ public class HatCarousel : MonoBehaviour
         return bounds;
     }
 
-    private void RefreshPreview()
-    {
-        if (previewHat != null)
-            Destroy(previewHat);
-
-        if (previewPosition == null ||
-            previewBox == null ||
-            hatPrefabs[selectedIndex] == null)
-            return;
-
-        previewHat = Instantiate(
-            hatPrefabs[selectedIndex],
-            previewPosition
-        );
-
-        previewHat.transform.localPosition = Vector3.zero;
-        previewHat.transform.localRotation = Quaternion.identity;
-
-        FitHatInBox(previewHat, previewBox);
-    }
-
     private void ClearDisplayedHats()
     {
         for (int i = 0; i < displayedHats.Length; i++)
@@ -186,4 +169,68 @@ public class HatCarousel : MonoBehaviour
     {
         return selectedIndex;
     }
+    
+    private void CreateSheepPreview()
+    {
+        // Check whether the required references are assigned.
+        if (_sheepPrefab == null)
+        {
+            Debug.LogError("Sheep Prefab is not assigned in HatCarousel!");
+            return;
+        }
+
+        if (previewPosition == null)
+        {
+            Debug.LogError("Preview Position is not assigned in HatCarousel!");
+            return;
+        }
+
+        if (_customisationManager == null)
+        {
+            Debug.LogError("Customisation Manager is not assigned!");
+            return;
+        }
+
+        // Remove an existing preview, if present.
+        if (_previewSheep != null)
+        {
+            Destroy(_previewSheep);
+        }
+
+        // Create the preview sheep.
+        _previewSheep = Instantiate(
+            _sheepPrefab,
+            previewPosition,
+            false
+        );
+
+        _previewSheep.transform.localPosition = Vector3.zero;
+        _previewSheep.transform.localRotation = Quaternion.identity;
+
+        // Find the hat customiser on the preview sheep.
+        SheepHatCustomiser previewCustomiser =
+            _previewSheep.GetComponentInChildren<SheepHatCustomiser>(true);
+
+        if (previewCustomiser == null)
+        {
+            Debug.LogError(
+                "SheepHatCustomiser was not found on the preview sheep!"
+            );
+            return;
+        }
+        Transform hatAnchor = previewCustomiser.transform.transform.Find("sheep/HatHolder");
+
+        if (hatAnchor == null)
+        {
+            Debug.Log("Hatanchor was not found on preview sheep!");
+            return;
+        }
+        previewCustomiser.SetHeadHolder(hatAnchor);
+
+        // Connect the preview customiser to the manager.
+        _customisationManager.SetPreviewHatCustomiser(previewCustomiser);
+
+        Debug.Log("Sheep preview successfully created!");
+    }
+
 }

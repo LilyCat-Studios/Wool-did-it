@@ -144,13 +144,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 88793499}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.24, z: 0}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -3.78, y: -0.64, z: -2.26}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1524479352}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!65 &88793501
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -254,8 +254,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 832940526}
-        m_TargetAssemblyTypeName: HatCarousel, Game
+      - m_Target: {fileID: 1925550356}
+        m_TargetAssemblyTypeName: SheepCustomisationManager, Game
         m_MethodName: PreviousHat
         m_Mode: 1
         m_Arguments:
@@ -567,6 +567,107 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2110750513}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+--- !u!1001 &681879083
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 809916560}
+    m_Modifications:
+    - target: {fileID: -6256201825467749437, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: _hatHolder
+      value: 
+      objectReference: {fileID: 1564337034}
+    - target: {fileID: -6256201825467749437, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: _hats.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -6256201825467749437, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: '_hats.Array.data[3]'
+      value: 
+      objectReference: {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
+    - target: {fileID: 2508074242852104768, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2508074242852104768, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.000061035156
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.66
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0016479492
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6693415516059634508, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_Name
+      value: PreviewSheep
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579142375753406063, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579142375753406063, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579142375753406063, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579142375753406063, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579142375753406063, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8579142375753406063, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
 --- !u!1 &691640801
 GameObject:
   m_ObjectHideFlags: 0
@@ -681,6 +782,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 691640801}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &784477902 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2940209015763496357, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+  m_PrefabInstance: {fileID: 681879083}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &797756988
 GameObject:
   m_ObjectHideFlags: 0
@@ -851,6 +957,38 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!1 &809916559
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 809916560}
+  m_Layer: 0
+  m_Name: Preview sheep
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &809916560
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809916559}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1007.5534, y: 1.03155, z: -698.65155}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 784477902}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832940521
 GameObject:
   m_ObjectHideFlags: 0
@@ -981,10 +1119,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::HatCarousel
   hatPrefabs:
-  - {fileID: 919132149155446097, guid: d760277ff103eda42b1e4334f4f35bc5, type: 3}
-  - {fileID: 919132149155446097, guid: 9665f180314ffc344aa4fb63089384ff, type: 3}
-  - {fileID: 919132149155446097, guid: 79e494acde42b34438cdf7a80ed69c7b, type: 3}
-  - {fileID: 919132149155446097, guid: 930d46012c370384caffdad072996fc5, type: 3}
+  - {fileID: 6135157109703683764, guid: 4d35ca344aace2f48a9cb2f17a992bc1, type: 3}
+  - {fileID: 369977244213162435, guid: 0fc51b06efd500744bd660f4bc485506, type: 3}
+  - {fileID: 8439034177258585308, guid: 3fc7bf853baaf6141858ab64a4c8f82c, type: 3}
   leftPosition: {fileID: 162848523}
   centerPosition: {fileID: 1584947560}
   rightPosition: {fileID: 844570495}
@@ -995,6 +1132,8 @@ MonoBehaviour:
   previewBox: {fileID: 88793501}
   boxFillPercentage: 0.9
   selectedIndex: 1
+  _sheepPrefab: {fileID: 6693415516059634508, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+  _customisationManager: {fileID: 1925550356}
 --- !u!114 &832940527
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1335,8 +1474,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
   Priority:
-    Enabled: 0
-    m_Value: 0
+    Enabled: 1
+    m_Value: 10
   OutputChannel: 1
   StandbyUpdate: 2
   m_StreamingVersion: 20241001
@@ -1603,7 +1742,7 @@ Transform:
   m_GameObject: {fileID: 1524479351}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.8743896, y: -0.1581099, z: 1.737793}
+  m_LocalPosition: {x: -2.8743896, y: -0.1581099, z: 1.9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1724,6 +1863,11 @@ Transform:
   - {fileID: 832940522}
   m_Father: {fileID: 2110750513}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1564337034 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7982327993774467299, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+  m_PrefabInstance: {fileID: 681879083}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1584947559
 GameObject:
   m_ObjectHideFlags: 0
@@ -1870,7 +2014,7 @@ GameObject:
   - component: {fileID: 1814629165}
   - component: {fileID: 1814629164}
   m_Layer: 0
-  m_Name: Plane
+  m_Name: Floor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1970,6 +2114,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1925550355
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1925550357}
+  - component: {fileID: 1925550356}
+  m_Layer: 0
+  m_Name: SheepCustomisationManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1925550356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925550355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 568815b6cf26a8b4c94ad574f711e7dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepCustomisationManager
+  _hatCustomiser: {fileID: -6256201825467749437, guid: 8da6804ca8395524f99359ca17735590, type: 3}
+  _skinCustomiser: {fileID: 8939232926835501635, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+  _customisationUnlocks: {fileID: 4707657833661039127, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+  _previewHatCustomiser: {fileID: -6256201825467749437, guid: 5bb435baadec61a4ebdda34f0b9d3c35, type: 3}
+--- !u!4 &1925550357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925550355}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1007.55334, y: 0.52984, z: -698.6499}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1952513298
 GameObject:
   m_ObjectHideFlags: 0
@@ -2044,6 +2236,50 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1978090641
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1978090643}
+  - component: {fileID: 1978090642}
+  m_Layer: 0
+  m_Name: LocalPlayerID
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1978090642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978090641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4426935d3510aea42b9b8d8d89fb6a78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::LocalPlayerIdentity
+--- !u!4 &1978090643
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978090641}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1007.5534, y: 1.03155, z: -698.65155}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2131,8 +2367,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 832940526}
-        m_TargetAssemblyTypeName: HatCarousel, Game
+      - m_Target: {fileID: 1925550356}
+        m_TargetAssemblyTypeName: SheepCustomisationManager, Game
         m_MethodName: NextHat
         m_Mode: 1
         m_Arguments:
@@ -2230,3 +2466,6 @@ SceneRoots:
   - {fileID: 1952513301}
   - {fileID: 1131782116}
   - {fileID: 2110750513}
+  - {fileID: 1925550357}
+  - {fileID: 809916560}
+  - {fileID: 1978090643}
