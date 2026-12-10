@@ -118,10 +118,8 @@ public class SheepController : NetworkBehaviour
     {
         if (clue == null || !owner.HasValue) return;
 
-        // Notify the discovering player's client.
-        // GiveClueTarget(owner.Value, clue.ClueId);
-        // should give the gamemanger the clue id and the player id to add to the player's list of clues
-        // GameManager.Instance.RegisterClueServer(owner.Value, clue);
+        // Gives the gamemanger the clue id and the player id.
+        // GameManager.Instance.RegisterClue(owner.Value, clue);
     }
 
     private bool CanInteract(Clue clue) =>
