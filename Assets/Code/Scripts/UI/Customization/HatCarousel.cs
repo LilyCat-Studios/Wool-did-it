@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class HatCarousel : MonoBehaviour
@@ -32,11 +31,13 @@ public class HatCarousel : MonoBehaviour
 
     private void Start()
     {
+        Debug.Log("HatCarousel initialized");
         RefreshCarousel();
     }
 
     public void NextHat()
     {
+        Debug.Log("Next button pressed");
         if (selectedIndex >= hatPrefabs.Length - 1)
             return;
 
@@ -46,6 +47,7 @@ public class HatCarousel : MonoBehaviour
 
     public void PreviousHat()
     {
+        Debug.Log("Previous button pressed");
         if (selectedIndex <= 0)
             return;
 
@@ -92,7 +94,7 @@ public class HatCarousel : MonoBehaviour
     {
         Renderer[] renderers = hat.GetComponentsInChildren<Renderer>();
 
-        if (renderers.Length == 0)
+        if (renderers.Length == 0 || box == null)
             return;
 
         // Get combined bounds before scaling
@@ -113,25 +115,23 @@ public class HatCarousel : MonoBehaviour
             return;
 
         // Calculate scale while preserving proportions
-        float scaleX = boxSize.x / hatSize.x;
-        float scaleY = boxSize.y / hatSize.y;
-        float scaleZ = boxSize.z / hatSize.z;
-
-        // Use the smallest scale factor
-        float scaleFactor = Mathf.Min(scaleX, scaleY, scaleZ);
+        float scaleFactor = Mathf.Min(
+            boxSize.x / hatSize.x,
+            boxSize.y / hatSize.y,
+            boxSize.z / hatSize.z);
 
         scaleFactor *= boxFillPercentage;
 
         // Apply uniform scaling
-        hat.transform.localScale *= scaleFactor;
+        hat.transform.localScale = hat.transform.localScale * scaleFactor;
 
         // Recalculate bounds
         bounds = GetCombinedBounds(hat);
 
         // Center hat inside box
-        Vector3 targetCenter = box.bounds.center;
+        Vector3 offset = box.bounds.center - bounds.center;
 
-        hat.transform.position += targetCenter - bounds.center;
+        hat.transform.position += offset;
     }
 
 
