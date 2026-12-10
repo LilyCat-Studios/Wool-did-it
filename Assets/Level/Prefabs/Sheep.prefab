@@ -93,6 +93,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2940209015763496357}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3886203600259234493
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2042062888849376460}
+  - component: {fileID: 999539895825990650}
+  m_Layer: 7
+  m_Name: BoxColider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2042062888849376460
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3886203600259234493}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2940209015763496357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &999539895825990650
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3886203600259234493}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6693415516059634508
 GameObject:
   m_ObjectHideFlags: 0
@@ -117,7 +170,8 @@ GameObject:
   - component: {fileID: 4707657833661039127}
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 7547179542708671855}
-  m_Layer: 0
+  - component: {fileID: 6514956766667668583}
+  m_Layer: 3
   m_Name: Sheep
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -142,6 +196,7 @@ Transform:
   - {fileID: 1341970495145007792}
   - {fileID: 548654620280765249}
   - {fileID: 6798672188171118762}
+  - {fileID: 2042062888849376460}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6851395265431172084
@@ -513,6 +568,49 @@ MonoBehaviour:
     _ownerAuth: 0
     _ownerOnly: 0
     _sendIntervalInSeconds: 0
+--- !u!114 &6514956766667668583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc53fdf9d5c94cc4fa02fbb09c09c560, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepStack
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _stackPoint: {fileID: 548654620280765249}
+  _maxMountDistance: 2.5
+  _maxHeightDifference: 2.5
+  _dismountGraceTime: 0.5
+  _requestCooldown: 0.5
+  _remountLockTime: 0.75
+  _landRadius: 0.6
+  _landHeightAbove: 0.4
+  _landHeightBelow: 0.2
+  _carrierSpeedMultiplier: 0.6
+  _carrier:
+    _value: {fileID: 0}
+    _ownerAuth: 0
+    _ownerOnly: 0
+    _sendIntervalInSeconds: 0
+  _rider:
+    _value: {fileID: 0}
+    _ownerAuth: 0
+    _ownerOnly: 0
+    _sendIntervalInSeconds: 0
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
@@ -522,7 +620,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7982327993774467299}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: HatHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -592,6 +690,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -5775671800275385857, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
+      propertyPath: m_Layer
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: -3363103715562712605, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -600,9 +702,17 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 52a3c6aa9879e904c8a86a040f80bda5, type: 2}
+    - target: {fileID: 653814967221883388, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
+      propertyPath: m_Layer
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: m_Name
       value: sheep
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
+      propertyPath: m_Layer
+      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -635,9 +745,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2940209015763496357}
     m_Modifications:
+    - target: {fileID: 1910586776500151035, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
+      propertyPath: m_Layer
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 2065149770886813959, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Name
       value: DialogBoxCanvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 2065149770886813959, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
+      propertyPath: m_Layer
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4154909013320769294, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Pivot.x
@@ -718,6 +836,10 @@ PrefabInstance:
     - target: {fileID: 4154909013320769294, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4203471011486269494, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
+      propertyPath: m_Layer
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4584609067139668821, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_AnchorMax.y
