@@ -43,55 +43,70 @@ public class HatCarousel : MonoBehaviour
 
     public void NextHat()
     {
-        Debug.Log("HatCarousel: NextHat pressed");
-
         if (hatPrefabs == null || hatPrefabs.Length == 0)
             return;
 
-        if (selectedIndex >= hatPrefabs.Length - 1)
-            return;
-
-        selectedIndex++;
+        selectedIndex = (selectedIndex + 1) % hatPrefabs.Length;
 
         RefreshCarousel();
         UpdatePreviewHat();
+
+        Debug.Log($"Next hat: {selectedIndex}");
     }
 
     public void PreviousHat()
     {
-        Debug.Log("HatCarousel: PreviousHat pressed");
-
         if (hatPrefabs == null || hatPrefabs.Length == 0)
-            return;
-
-        if (selectedIndex <= 0)
             return;
 
         selectedIndex--;
 
+        if (selectedIndex < 0)
+            selectedIndex = hatPrefabs.Length - 1;
+
         RefreshCarousel();
         UpdatePreviewHat();
+
+        Debug.Log($"Previous hat: {selectedIndex}");
     }
 
     private void RefreshCarousel()
     {
         ClearDisplayedHats();
 
-        DisplayHat(selectedIndex - 1, leftPosition, leftBox, 0);
-        DisplayHat(selectedIndex, centerPosition, centerBox, 1);
-        DisplayHat(selectedIndex + 1, rightPosition, rightBox, 2);
-        
+        if (hatPrefabs == null || hatPrefabs.Length == 0)
+            return;
+
+        int leftIndex = (selectedIndex - 1 + hatPrefabs.Length)
+                        % hatPrefabs.Length;
+
+        int centerIndex = selectedIndex;
+
+        int rightIndex = (selectedIndex + 1)
+                         % hatPrefabs.Length;
+
+        DisplayHat(leftIndex, leftPosition, leftBox, 0);
+        DisplayHat(centerIndex, centerPosition, centerBox, 1);
+        DisplayHat(rightIndex, rightPosition, rightBox, 2);
     }
 
-    private void DisplayHat(int index, Transform position,
-        BoxCollider displayBox, int slot)
+    private void DisplayHat(
+        int index,
+        Transform position,
+        BoxCollider displayBox,
+        int slot)
     {
-        if (index < 0 || index >= hatPrefabs.Length)
+        if (hatPrefabs == null || hatPrefabs.Length == 0)
             return;
 
-        if (hatPrefabs[index] == null ||
-            position == null || displayBox == null)
+        if (position == null || displayBox == null)
             return;
+
+        if (hatPrefabs[index] == null)
+        {
+            Debug.LogWarning($"Hat prefab missing at index {index}");
+            return;
+        }
 
         GameObject hat = Instantiate(
             hatPrefabs[index],
