@@ -13,14 +13,20 @@ public class RingSegment : MaskableGraphic
     [SerializeField, Range(0.5f, 15f)] private float _degreesPerStep = 3f;
 
     [SerializeField, Min(0f)] private float _gapWidth;
+    [SerializeField, Min(0f)] private float _cornerRadius;
+    [SerializeField, Min(1f)] private float _maxSegmentLength = 8f;
 
     private readonly List<Vector2> _vertices = new List<Vector2>();
     private readonly List<int> _triangles = new List<int>();
+    private readonly List<Vector2> _outline = new List<Vector2>();
+    private readonly List<Vector2> _normals = new List<Vector2>();
 
     public float InnerRadius => _innerRadius;
     public float OuterRadius => _outerRadius;
     public float StartAngle => _startAngle;
     public float SweepAngle => _sweepAngle;
+
+    private bool UsesRoundedOutline => _cornerRadius > 0f && _innerRadius > 0f && _sweepAngle < 360f;
 
     public void SetShape(float innerRadius, float outerRadius, float startAngle, float sweepAngle)
     {
@@ -36,7 +42,16 @@ public class RingSegment : MaskableGraphic
     {
         vh.Clear();
 
-        RingSegmentGeometry.Build(_innerRadius, _outerRadius, _startAngle, _sweepAngle, _degreesPerStep, _vertices, _triangles, _gapWidth);
+        if (UsesRoundedOutline)
+        {
+            RingSegmentGeometry.BuildRoundedOutline(_innerRadius, _outerRadius, _startAngle, _sweepAngle, _gapWidth, _cornerRadius, _maxSegmentLength, _outline, _normals);
+            Vector2 outlineCenter = RingSegmentGeometry.GetOutlineCenter(_innerRadius, _outerRadius, _startAngle, _sweepAngle);
+            RingSegmentGeometry.BuildFanFromOutline(outlineCenter, _outline, _vertices, _triangles);
+        }
+        else
+        {
+            RingSegmentGeometry.Build(_innerRadius, _outerRadius, _startAngle, _sweepAngle, _degreesPerStep, _vertices, _triangles, _gapWidth);
+        }
 
         Color32 vertexColor = color;
 

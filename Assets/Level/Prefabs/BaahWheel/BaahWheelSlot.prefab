@@ -62,7 +62,9 @@ MonoBehaviour:
   _startAngle: -22.5
   _sweepAngle: 45
   _degreesPerStep: 3
-  _gapWidth: 10
+  _gapWidth: 13
+  _cornerRadius: 20
+  _maxSegmentLength: 8
 --- !u!222 &3863719759130659336
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -228,6 +228,4 @@ public class BaahWheelView : MonoBehaviour
         _pointer.localRotation = Quaternion.Euler(0f, 0f, -_currentTarget.SlotIndex * RadialSelection.SlotAngle);
         _pointerGraphic.color = _slotColor;
     }
-
-
 }
