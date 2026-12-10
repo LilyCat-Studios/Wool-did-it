@@ -1,0 +1,109 @@
+using PurrNet;
+using UnityEngine;
+
+public class Basket : NetworkBehaviour, IInteractable
+{
+    
+    // Server writes these. They synchronize to all clients.
+    [SerializeField] private SyncVar<SheepController> _carrier = new();
+
+    private NetworkTransform _networkTransform;
+    private Rigidbody _rigidbody;
+    private Collider[] _colliders;
+    private int _eggCount = 0;
+
+    public bool IsHeld => _carrier.value != null;
+    public int InteractionPriority => 0;
+    
+
+    
+    //public int InteractionPriority { get; }
+    
+    public void Interact(PlayerInteractor player)
+    {
+
+        if (!IsHeld)
+        {
+            player.Sheep.RequestPickupBasket(this);
+        }
+        else
+        {
+            player.Sheep.RequestDropBasket(this);
+        }
+
+    }
+
+    private void Awake()
+    {
+        CacheComponents();
+    }
+
+    private void CacheComponents()
+    {
+        _networkTransform = GetComponent<NetworkTransform>();
+        _rigidbody = GetComponent<Rigidbody>();
+        _colliders = GetComponentsInChildren<Collider>();
+    }
+
+    private void LateUpdate()
+    {
+        if (_carrier.value != null && _carrier.value.CarryPointBasket != null)
+        {
+            Transform target = _carrier.value.CarryPointBasket;
+            transform.SetPositionAndRotation(target.position, target.rotation);
+        }
+
+    }
+
+    // Called by the server from SheepController when picked up or dropped.
+    public void SetCarrierServer(SheepController sheep)
+    {
+        if (!isServer) return;
+        _carrier.value = sheep;
+        ApplyHeldState(sheep);  
+    }
+    
+    internal void ApplyHeldState(SheepController carrier)
+    {
+        bool isHeld = carrier != null;
+
+        if (_rigidbody == null || _colliders == null)
+            CacheComponents();
+
+        if (_networkTransform != null)
+            _networkTransform.enabled = !isHeld;
+
+        if (_rigidbody != null)
+        {
+            _rigidbody.isKinematic = isHeld;
+            if (!isHeld)
+            {
+                _rigidbody.linearVelocity = Vector3.zero;
+                _rigidbody.angularVelocity = Vector3.zero;
+            }
+        }
+
+        if (_colliders != null)
+        {
+            foreach (var col in _colliders)
+                col.enabled = !isHeld;
+        }
+
+        if (isHeld && carrier.CarryPointBasket != null)
+        {
+            transform.SetPositionAndRotation(carrier.CarryPointBasket.position, carrier.CarryPointBasket.rotation);
+        }
+    }
+    
+    public bool addEggToBasket()
+    {
+        if (_eggCount < 5)
+        {
+            _eggCount++;
+            Debug.Log($"Egg added to basket. Total eggs: {_eggCount}");
+            return true;
+        }
+        Debug.Log($"Basket is full: {_eggCount}/5");
+        return false;
+    }
+}

@@ -23,6 +23,7 @@ public class PlayerInteractor : NetworkBehaviour
     internal CinemachineBrain _cinemachineBrain;
     internal CinemachineInputAxisController _camInputController;
     internal IInteractable _activeCanvas;
+    internal IInteractable _activeHoldTarget;
 
     // Public property so Clues can easily call SheepController methods
     public SheepController Sheep { get; private set; }
@@ -51,6 +52,11 @@ public class PlayerInteractor : NetworkBehaviour
         Cursor.visible = lockPlayer;
 
         _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
+    }
+    
+    public void SetActiveHoldTarget(IInteractable interactable)
+    {
+        _activeHoldTarget = interactable;
     }
 
     internal void Awake()
@@ -177,6 +183,41 @@ public class PlayerInteractor : NetworkBehaviour
 
         // Find the closest interactable object around the player
         IInteractable closest = GetClosestInteractable();
+
+        // If currently holding a clue or basket, pressing E interacts with it (drops it)
+        if (_activeHoldTarget != null)
+        {
+            Debug.Log($"Interacting with active hold target: {_activeHoldTarget}");
+            if (_activeHoldTarget is Basket basket)
+            {
+                Debug.Log($"You are holding a basket.");
+                //pick up closest egg. If none, drop basket.
+                Debug.Log($"Closest interactable: {closest?.GetType()}");
+                if (closest != null && closest?.GetType() == typeof(Egg))
+                {
+                    Debug.Log($"Closest interactable is an egg. Trying to add egg to basket.");
+                    if (basket.addEggToBasket())
+                    {
+                        Debug.Log($"Egg added to basket.");
+                        closest.Interact(this);
+                        return;
+                    }
+                    else
+                    {
+                        Debug.Log("Basket is full");
+                    }
+                    return;
+                }
+                else
+                {
+                    Debug.Log("Closest interactable is not an egg. Dropping basket.");
+                    _activeHoldTarget.Interact(this);
+                    return;
+                }
+                
+            }
+            
+        }
 
         if (closest != null && closest.InteractionPriority > 0)
         {

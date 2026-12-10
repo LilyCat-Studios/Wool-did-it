@@ -51,4 +51,11 @@ public class EggManager : MonoBehaviour
                 chicken.BecomeAngry(player);
         }
     }
+    public void HandleEggPickUp(Egg egg)
+    {
+        if (_activeEggCount > 0)
+            _activeEggCount--;
+        Destroy(egg.gameObject);
+        Debug.Log($"Active eggs: {_activeEggCount}");
+    }
 }

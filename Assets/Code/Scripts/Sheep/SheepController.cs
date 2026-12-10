@@ -8,6 +8,7 @@ public class SheepController : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform _carryPoint;
+    [SerializeField] private Transform _carryPointBasket;
 
     [Header("Validation")]
     [SerializeField] private float _maxInteractDistance = 3.5f;
@@ -26,6 +27,7 @@ public class SheepController : NetworkBehaviour
     public IReadOnlyCollection<int> ClueIds => _clues;
     public Clue Carried => _carried.value;
     public Transform CarryPoint => _carryPoint;
+    public Transform CarryPointBasket => _carryPointBasket;
 
     protected override void OnSpawned(bool asServer)
     {
@@ -148,6 +150,46 @@ public class SheepController : NetworkBehaviour
         OnCarriedChanged?.Invoke(newClue);
     }
 
+    #endregion
+    
+    #region Basket
+    // Called the interaction script on the owner's client.
+    public void RequestPickupBasket(Basket basket)
+    {
+        if (isOwner && basket != null)
+            PickupBasketServer(basket);
+    }
+
+    [ServerRpc(requireOwnership: true)]
+    private void PickupBasketServer(Basket basket)
+    {
+        if (basket.IsHeld) return;
+        
+        basket.SetCarrierServer(this);
+        
+        PlayerInteractor player = GetComponent<PlayerInteractor>();
+        player.SetActiveHoldTarget(basket);
+        
+    }
+    
+    public void RequestDropBasket(Basket basket)
+    {
+        if (isOwner && basket != null)
+            DropBasketServer(basket);
+    }
+
+    [ServerRpc(requireOwnership: true)]
+    private void DropBasketServer(Basket basket)
+    {
+        if (basket.IsHeld)
+        {
+            basket.SetCarrierServer(null);
+            
+            PlayerInteractor player = GetComponent<PlayerInteractor>();
+            player.SetActiveHoldTarget(null);
+        }
+    }
+    
     #endregion
 
     private bool InRange(Vector3 pos) =>
