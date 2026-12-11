@@ -191,7 +191,7 @@ public class PlayerInteractorTests : InteractionTestBase
         PlayerInteractor player = CreatePlayer();
         TestInteractable active = CreateInteractable(new Vector3(100f, 0f, 0f), priority: 20);
         TestInteractable nearby = CreateInteractable(_near, priority: 20);
-        player._activeInteractable = active;
+        player._activeCanvas = active;
 
         player.HandleInteractPressed();
 
@@ -200,19 +200,19 @@ public class PlayerInteractorTests : InteractionTestBase
         Assert.AreEqual(0, nearby.InteractCount);
     }
 
-    // ────────────────────────────── SetActiveInteractable ─────────────────────────
+    // ────────────────────────────── SetActiveCanvas ─────────────────────────
 
     [Test]
-    public void SetActiveInteractable_Lock_EntersUiMode()
+    public void SetActiveCanvas_Lock_EntersUiMode()
     {
         PlayerInteractor player = CreatePlayer();
         player._camInputController = CreateCamInputController();
         player._camInputController.enabled = true;
         TestInteractable interactable = CreateInteractable(_near, priority: 20);
 
-        player.SetActiveInteractable(interactable, lockPlayer: true);
+        player.SetActiveCanvas(interactable, lockPlayer: true);
 
-        Assert.AreSame(interactable, player._activeInteractable);
+        Assert.AreSame(interactable, player._activeCanvas);
         Assert.IsFalse(player._movement.InputEnabled);
         Assert.IsFalse(player._camInputController.enabled);
         Assert.AreEqual("UI", player._playerInput.currentActionMap.name);
@@ -220,16 +220,16 @@ public class PlayerInteractorTests : InteractionTestBase
     }
 
     [Test]
-    public void SetActiveInteractable_Unlock_RestoresGameplayMode()
+    public void SetActiveCanvas_Unlock_RestoresGameplayMode()
     {
         PlayerInteractor player = CreatePlayer();
         player._camInputController = CreateCamInputController();
         TestInteractable interactable = CreateInteractable(_near, priority: 20);
-        player.SetActiveInteractable(interactable, lockPlayer: true);
+        player.SetActiveCanvas(interactable, lockPlayer: true);
 
-        player.SetActiveInteractable(interactable, lockPlayer: false);
+        player.SetActiveCanvas(interactable, lockPlayer: false);
 
-        Assert.IsNull(player._activeInteractable);
+        Assert.IsNull(player._activeCanvas);
         Assert.IsTrue(player._movement.InputEnabled);
         Assert.IsTrue(player._camInputController.enabled);
         Assert.AreEqual("Player", player._playerInput.currentActionMap.name);
@@ -237,25 +237,25 @@ public class PlayerInteractorTests : InteractionTestBase
     }
 
     [Test]
-    public void SetActiveInteractable_NoLock_DoesNotStoreInteractable()
+    public void SetActiveCanvas_NoLock_DoesNotStoreInteractable()
     {
         PlayerInteractor player = CreatePlayer();
         TestInteractable interactable = CreateInteractable(_near, priority: 20);
 
-        player.SetActiveInteractable(interactable, lockPlayer: false);
+        player.SetActiveCanvas(interactable, lockPlayer: false);
 
-        Assert.IsNull(player._activeInteractable);
+        Assert.IsNull(player._activeCanvas);
     }
 
     [TestCase(true)]
     [TestCase(false)]
-    public void SetActiveInteractable_WithoutCameraInputController_DoesNotThrow(bool lockPlayer)
+    public void SetActiveCanvas_WithoutCameraInputController_DoesNotThrow(bool lockPlayer)
     {
         PlayerInteractor player = CreatePlayer();
         player._camInputController = null;
         TestInteractable interactable = CreateInteractable(_near, priority: 20);
 
-        Assert.DoesNotThrow(() => player.SetActiveInteractable(interactable, lockPlayer));
+        Assert.DoesNotThrow(() => player.SetActiveCanvas(interactable, lockPlayer));
         Assert.AreEqual(!lockPlayer, player._movement.InputEnabled);
     }
 

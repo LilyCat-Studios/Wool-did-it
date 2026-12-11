@@ -3,14 +3,15 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.InputSystem;
 #if UNITY_EDITOR
 using UnityEditor.SceneManagement;
 #endif
 
 [Category("Player Message")]
-public class PlayerMessageTests
+public class PlayerMessageTests : InputTestFixture
 {
-    private const string _ScenePath = "Assets/Level/Scenes/SheepExampleScene.unity";
+    private const string _ScenePath = "Assets/Level/Scenes/TestSceneForMovement.unity";
 
     private PlayerMessage _playerMessage;
     private Canvas _messageCanvas;
@@ -44,6 +45,17 @@ public class PlayerMessageTests
 
         _messageCanvas = _playerMessage._canvasGroup.GetComponentInParent<Canvas>();
         Assert.That(_messageCanvas, Is.Not.Null, "Parent Canvas is missing on prefab.");
+    }
+
+    [TearDown]
+    public override void TearDown()
+    {
+        foreach (var pi in Object.FindObjectsByType<PlayerInput>(FindObjectsSortMode.None))
+        {
+            pi.enabled = false;
+        }
+
+        base.TearDown();
     }
 
     [UnityTearDown]
