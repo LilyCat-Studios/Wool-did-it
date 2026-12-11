@@ -1,3 +1,4 @@
+using PurrNet;
 using UnityEngine;
 
 public class SheepSkinCustomiser : MonoBehaviour
@@ -17,22 +18,23 @@ public class SheepSkinCustomiser : MonoBehaviour
             ? _skins[_currentSkinIndex].SkinId
             : null;
     
-    private int _currentSkinIndex = 0;
+    private SyncVar<int> _currentSkinIndex = new();
 
     private void Start()
     {
         UpdateSkin();
+        _currentSkinIndex.value = 0;
     }
 
     public void NextSkin()
     {
         if (_skins.Length == 0) return;
 
-        _currentSkinIndex++;
+        _currentSkinIndex.value++;
 
         if (_currentSkinIndex >= _skins.Length)
         {
-            _currentSkinIndex = 0;
+            _currentSkinIndex.value = 0;
         }
         UpdateSkin();
     }
@@ -41,11 +43,11 @@ public class SheepSkinCustomiser : MonoBehaviour
     {
         if (_skins.Length == 0) return;
 
-        _currentSkinIndex--;
+        _currentSkinIndex.value--;
 
         if (_currentSkinIndex < 0)
         {
-            _currentSkinIndex = _skins.Length - 1;
+            _currentSkinIndex.value = _skins.Length - 1;
         }
         UpdateSkin();
     }

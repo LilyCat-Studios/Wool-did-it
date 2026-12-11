@@ -1,3 +1,4 @@
+using PurrNet;
 using UnityEngine;
 
 public class SheepHatCustomiser : MonoBehaviour
@@ -14,12 +15,13 @@ public class SheepHatCustomiser : MonoBehaviour
             ? _hats[_currentHatIndex].HatId
             : null;
     
-    private int _currentHatIndex = 0;
+    private SyncVar<int> _currentHatIndex = new();
     private GameObject _currentHat;
 
-    private void Start()
-    {
-        UpdateHat();
+    private void Start() {
+        _currentHatIndex.value = 0;
+        UpdateHat(_currentHatIndex.value);
+        _currentHatIndex.onChanged += UpdateHat;
     }
 
     public void NextHat()
@@ -27,14 +29,14 @@ public class SheepHatCustomiser : MonoBehaviour
         if (_hats == null || _hats.Length == 0)
             return;
         
-        _currentHatIndex++;
+        _currentHatIndex.value++;
 
         if (_currentHatIndex >= _hats.Length)
         {
-            _currentHatIndex = 0;
+            _currentHatIndex.value = 0;
         }
 
-        UpdateHat();
+        UpdateHat(_currentHatIndex.value);
     }
 
     public void PreviousHat()
@@ -42,17 +44,17 @@ public class SheepHatCustomiser : MonoBehaviour
         if (_hats == null || _hats.Length == 0)
             return;
         
-        _currentHatIndex--;
+        _currentHatIndex.value--;
 
         if (_currentHatIndex < 0)
         {
-            _currentHatIndex = _hats.Length - 1;
+            _currentHatIndex.value = _hats.Length - 1;
         }
 
-        UpdateHat();
+        UpdateHat(_currentHatIndex.value);
     }
 
-    private void UpdateHat()
+    private void UpdateHat(int index)
     {
         if (_currentHat != null)
         {
@@ -63,7 +65,7 @@ public class SheepHatCustomiser : MonoBehaviour
 
             _currentHat = null;
         }
-
+        
         SheepHatData selectedHat = _hats[_currentHatIndex];
 
         if (selectedHat == null || selectedHat.HatPrefab == null)
