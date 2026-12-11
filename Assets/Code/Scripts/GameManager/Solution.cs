@@ -2,11 +2,18 @@
 {
     public class Solution
     {
-        // who
-        public string _sheepColor { get; private set; }
-        // what
-        public string _weaponType { get; private set; }
-        // where
-        public string _location { get; private set; }
+        public SheepColor SheepColor { get; }
+        public Weapon Weapon { get; }
+        public MurderLocation Location { get; }
+
+        public Solution(
+            SheepColor sheepColor,
+            Weapon weapon,
+            MurderLocation location)
+        {
+            SheepColor = sheepColor;
+            Weapon = weapon;
+            Location = location;
+        }
     }
 }

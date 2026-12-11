@@ -9,7 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4490580350145036632}
+  - component: {fileID: 585339137999814214}
   - component: {fileID: 5467850525956756753}
+  - component: {fileID: 3518124875981887992}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -32,6 +34,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &585339137999814214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7709481545931725426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5681fe548eb84304ea28a286062791f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PurrNet.Runtime::PurrNet.NetworkIdentity
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
 --- !u!114 &5467850525956756753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44,3 +69,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4426935d3510aea42b9b8d8d89fb6a78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::LocalPlayerIdentity
+--- !u!114 &3518124875981887992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7709481545931725426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fb9564f6cd7a4b4ca6274763766c277, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::GameManager
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _sessionSettings:
+    TaskTimeout: 60
+    ChaosLevelThreshold: 100
+    NightSheepCount: 1
+    WeaponCount: 5
+    ClueCountPerSheepRoute: 10
+    MinimumRouteLength: 5
+    MaximumRouteLength: 10

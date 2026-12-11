@@ -1,12 +1,11 @@
 using UnityEngine;
 
-public class GameState : MonoBehaviour
+
+public enum GameState
 {
-    public enum GameState
-    {
-        InLobby,
-        Playing,
-        Voting,
-        Finished
-    }   
-}
+    InLobby,
+    Playing,
+    Voting,
+    Finished
+}   
+

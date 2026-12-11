@@ -1,3 +1,4 @@
+using PurrNet;
 using UnityEngine;
 
 public class EggManager : MonoBehaviour
@@ -43,6 +44,18 @@ public class EggManager : MonoBehaviour
 
         ChickenAI[] chickens = FindObjectsByType<ChickenAI>(FindObjectsSortMode.None);
 
+        // Get the PurrNet NetworkIdentity from the player.
+        NetworkIdentity playerIdentity = player.GetComponentInParent<NetworkIdentity>();
+        if (playerIdentity == null || !playerIdentity.owner.HasValue)
+        {
+            Debug.LogWarning("Could not retrieve the player's PurrNet PlayerID.");
+            return;
+        }
+        string playerId = playerIdentity.owner.Value.ToString();
+        
+        // Register the destroyed egg in the GameManager.
+        GameManager.Instance.RegisterEggDestroyed(playerId);
+        
         foreach (ChickenAI chicken in chickens)
         {
             float distance = Vector3.Distance(eggPosition, chicken.transform.position);
