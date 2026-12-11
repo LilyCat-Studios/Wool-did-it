@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The fixed data of a task. Create assets via Assets > Create > Farm > Task Definition.
+// The fixed data of a task. Create assets via Assets > Create > Game > Task Definition.
 // Never store changing state in here (it is shared between everything that uses the asset).
 [CreateAssetMenu(fileName = "NewTask", menuName = "Game/Task Definition")]
 public class TaskData : ScriptableObject
