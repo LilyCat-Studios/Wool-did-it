@@ -2,10 +2,13 @@ using PurrNet;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using TMPro;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(PlayerInput))]
 [RequireComponent(typeof(SheepMovement))]
-// [RequireComponent(typeof(SheepController))]
+[RequireComponent(typeof(SheepController))]
 public class PlayerInteractor : NetworkBehaviour
 {
     [Header("Interaction Settings")]
@@ -15,14 +18,17 @@ public class PlayerInteractor : NetworkBehaviour
     [Header("Camera Blend Settings")]
     [SerializeField] private float _vcamBlendDuration = 0.5f;
 
+    private IInteractable _holdTarget;
+    private float _holdTimer;
+
     internal PlayerInput _playerInput;
     internal SheepMovement _movement;
     internal CinemachineBrain _cinemachineBrain;
     internal CinemachineInputAxisController _camInputController;
-    internal IInteractable _activeInteractable;
+    internal IInteractable _activeCanvas;
 
     // Public property so Clues can easily call SheepController methods
-    // public SheepController _sheep { get; private set; }
+    public SheepController Sheep { get; private set; }
 
     public void SetCameraBlendSpeed(float duration)
     {
@@ -33,9 +39,11 @@ public class PlayerInteractor : NetworkBehaviour
         _cinemachineBrain.DefaultBlend = blend;
     }
 
-    public void SetActiveInteractable(IInteractable interactable, bool lockPlayer)
+    public void SetActiveCanvas(IInteractable interactable, bool lockPlayer)
     {
-        _activeInteractable = lockPlayer ? interactable : null;
+        CancelHold();
+
+        _activeCanvas = lockPlayer ? interactable : null;
 
         _movement.InputEnabled = !lockPlayer;
 
@@ -52,13 +60,14 @@ public class PlayerInteractor : NetworkBehaviour
     {
         _playerInput = GetComponent<PlayerInput>();
         _movement = GetComponent<SheepMovement>();
-        // _sheep = GetComponent<SheepController>();
+        Sheep = GetComponent<SheepController>();
     }
 
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
-        if (!isOwner) return;
+
+        _playerInput.SwitchCurrentActionMap("Player");
 
         if (Camera.main != null)
         {
@@ -71,19 +80,104 @@ public class PlayerInteractor : NetworkBehaviour
             _camInputController = vcam.GetComponent<CinemachineInputAxisController>();
     }
 
+    protected override void OnDespawned(bool asServer)
+    {
+        if (isOwner && _camInputController != null)
+            _camInputController.enabled = true;
+
+        CancelHold();
+
+        base.OnDespawned(asServer);
+    }
+
+    private void Update()
+    {
+        if (!isOwner || _holdTarget == null) return;
+
+        // Target destroyed (e.g. by another player) or we walked away
+        if (IsDestroyed(_holdTarget) || !IsStillInRange(_holdTarget))
+        {
+            CancelHold();
+            return;
+        }
+
+        _holdTimer += Time.deltaTime;
+        bool showUI = _holdTimer >= 0.15f;
+        float duration = _holdTarget.HoldDuration;
+        float progress = Mathf.Clamp01(_holdTimer / duration);
+
+        _holdTarget.OnHoldProgress(progress, showUI);
+
+        if (_holdTimer >= duration)
+        {
+            IInteractable target = _holdTarget;
+            CancelHold();
+            target.InteractHold(this);
+        }
+    }
+
+    private void StartHold(IInteractable target)
+    {
+        _holdTarget = target;
+        _holdTimer = 0f;
+    }
+
+    internal void CancelHold()
+    {
+        if (_holdTarget != null && !IsDestroyed(_holdTarget))
+            _holdTarget.OnHoldCancelled();
+
+        _holdTarget = null;
+        _holdTimer = 0f;
+    }
+
+    private void ReleaseHold()
+    {
+        IInteractable target = _holdTarget;
+        bool wasTap = target != null
+                      && !IsDestroyed(target)
+                      && target.InteractOnTap
+                      && _holdTimer < target.HoldDuration;
+
+        CancelHold();
+
+        if (wasTap && IsStillInRange(target))
+            target.Interact(this);
+    }
+
+    private bool IsStillInRange(IInteractable target)
+    {
+        if (target is not Component c) return false;
+        return (c.transform.position - transform.position).sqrMagnitude
+               <= _interactRadius * _interactRadius;
+    }
+
+    // Interface refs don't use Unity's overloaded == null, so check manually
+    private static bool IsDestroyed(IInteractable target) =>
+        target is UnityEngine.Object o && o == null;
+
     // Called automatically by PlayerInput (Send Messages) on "Interact" (E)
     private void OnInteract(InputValue value)
     {
-        if (!isOwner || !value.isPressed) return;
+        if (!isOwner) return;
+
+        if (!value.isPressed)
+        {
+            ReleaseHold();
+            return;
+        }
+
         HandleInteractPressed();
     }
 
     internal void HandleInteractPressed()
     {
         // If currently locked onto a World Canvas, pressing E exits it
-        if (_activeInteractable != null)
+        if (_activeCanvas != null)
         {
-            _activeInteractable.Interact(this);
+            if (IsTypingInInputField()) return;
+
+            _activeCanvas.Interact(this);
             return;
         }
 
@@ -96,14 +190,18 @@ public class PlayerInteractor : NetworkBehaviour
             return;
         }
 
-        // if (_sheep != null && _sheep.Carried != null)
-        // {
-        //     _sheep.RequestDropClue();
-        //     return;
-        // }
+        if (Sheep != null && Sheep.Carried != null)
+        {
+            Sheep.RequestDropItem();
+            return;
+        }
 
-        // Otherwise interact with nearby clue or other default object
-        closest?.Interact(this);
+        if (closest == null) return;
+
+        if (closest.HoldDuration > 0f)
+            StartHold(closest);
+        else
+            closest.Interact(this);
     }
 
     internal IInteractable GetClosestInteractable()
@@ -136,6 +234,22 @@ public class PlayerInteractor : NetworkBehaviour
         }
 
         return closestInteractable;
+    }
+
+    private bool IsTypingInInputField()
+    {
+        if (EventSystem.current == null) return false;
+
+        GameObject selected = EventSystem.current.currentSelectedGameObject;
+        if (selected == null) return false;
+
+        if (selected.TryGetComponent(out TMP_InputField tmpInput))
+            return tmpInput.isFocused;
+
+        if (selected.TryGetComponent(out InputField legacyInput))
+            return legacyInput.isFocused;
+
+        return false;
     }
 
     // Visualizes the interaction radius in the Scene view
