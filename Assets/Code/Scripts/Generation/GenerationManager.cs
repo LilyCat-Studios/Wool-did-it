@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -22,7 +21,8 @@ public class GenerationManager : MonoBehaviour
 
         // Generate Killer Path
         List<Node> validStartNodes = FindValidStartNodes(5, new List<Node>() { _bodyLocation });
-        GeneratePathFromStart(validStartNodes[Random.Range(0, validStartNodes.Count) - 1], Color.darkRed,
+        if (validStartNodes.Count == 0) return;
+        GeneratePathFromStart(validStartNodes[Random.Range(0, validStartNodes.Count)], Color.darkRed,
             new List<Node>() { _bodyLocation });
 
         // Generate Suspect Paths
@@ -40,9 +40,8 @@ public class GenerationManager : MonoBehaviour
     {
         int pathLength = Random.Range(minPathLength, maxPathLength);
 
-        List<List<Node>> possiblePaths = FindPossiblePaths(startLocation, pathLength, waypoints);
-
-        List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count - 1)];
+        List<Node> path = FindRandomPath(startLocation, pathLength, waypoints);
+        if (path == null) return;
 
         foreach (Node n in path)
         {
@@ -54,151 +53,70 @@ public class GenerationManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Generate a path with a specific Node as the middle (WIP).
-    /// </summary>
-    /// <param name="middleLocation">Node that will be in the middle of the path</param>
-    /// <param name="color">Color of the path</param>
-    /// <param name="waypoints">Node(s) the path must pass through</param>
-    private void GeneratePathFromMiddle(Node middleLocation, Color color, List<Node> waypoints)
-    {
-        int pathLength = Random.Range(minPathLength, maxPathLength);
-        int directionLength = Random.Range(0, pathLength - 1);
-        int otherDirectionLength = pathLength - directionLength;
-
-        Node destination = FindReachableEndNodes(middleLocation, directionLength)[Random.Range(0, maxPathLength)];
-        Node otherDestination =
-            FindReachableEndNodes(middleLocation, otherDirectionLength)[Random.Range(0, maxPathLength)];
-
-        List<List<Node>> possiblePaths = FindPossiblePaths(middleLocation, directionLength, waypoints);
-        List<List<Node>> otherPossiblePaths =
-            FindPossiblePaths(middleLocation, otherDirectionLength, waypoints);
-
-        List<Node> path = possiblePaths[Random.Range(0, possiblePaths.Count)];
-        List<Node> otherPath = otherPossiblePaths[Random.Range(0, otherPossiblePaths.Count)];
-    }
-
-    /// <summary>
     /// Returns possible paths from a start location to a destination through a specified Node.
     /// </summary>
     /// <param name="startLocation">Node that is the start location of the path</param>
     /// <param name="pathLength">Int that is the length of the path</param>
     /// <param name="waypoints">Node(s) the path has to go through</param>
     /// <returns></returns>
-    private List<List<Node>> FindPossiblePaths(Node startLocation, int pathLength,
-        List<Node> waypoints)
+    private List<Node> FindRandomPath(Node startLocation, int pathLength, List<Node> waypoints)
     {
-        List<List<Node>> allPaths = new List<List<Node>>();
-        List<Node> currentPath = new List<Node> { startLocation };
-        List<Node> visited = new List<Node> { startLocation };
+        List<Node> path = new List<Node> { startLocation };
+        HashSet<Node> visited = new HashSet<Node> { startLocation };
+        HashSet<Node> remainingWaypoints = new HashSet<Node>(waypoints);
+        remainingWaypoints.Remove(startLocation);
 
-        RecursivePathSearch(startLocation, pathLength, currentPath, visited, allPaths, waypoints);
-
-        if (allPaths.Count == 0) Debug.Log("No paths found.");
-
-        return allPaths;
+        return TryExtendPath(startLocation, pathLength, path, visited, remainingWaypoints) ? path : null;
     }
 
-    /// <summary>
-    /// Recursively search through the Node graph for valid paths.
-    /// </summary>
-    /// <param name="current">Node being checked</param>
-    /// <param name="remainingSteps">Int counting the remaining length of the path</param>
-    /// <param name="currentPath">List&lt;Node&gt; of Nodes that are part of the current path</param>
-    /// <param name="visited">List&lt;Node&gt; of every Node that has been checked</param>
-    /// <param name="allPaths">List&lt;List&lt;Node&gt;&gt; that valid paths will be added to</param>
-    /// <param name="waypoints">List&lt;Node&gt; of Nodes a valid path must pass through</param>
-    private void RecursivePathSearch(Node current, int remainingSteps, List<Node> currentPath,
-        List<Node> visited, List<List<Node>> allPaths, List<Node> waypoints)
+    /// <summary>Randomized depth-first search that stops at the first valid path.</summary>
+    private bool TryExtendPath(Node current, int remainingSteps, List<Node> path, HashSet<Node> visited,
+        HashSet<Node> remainingWaypoints)
     {
         if (remainingSteps == 0)
         {
-            if (CheckWaypoints(currentPath, waypoints) || waypoints.Count == 0)
-            {
-                allPaths.Add(new List<Node>(currentPath));
-            }
-
-            return;
+            return remainingWaypoints.Count == 0;
         }
 
-        foreach (Node neighbor in current.connectedPaths)
+        List<Node> neighbors = new List<Node>(current.connectedPaths);
+        for (int i = neighbors.Count - 1; i > 0; i--)
         {
-            if (visited.Contains(neighbor))
-            {
-                continue;
-            }
+            int j = Random.Range(0, i + 1);
+            (neighbors[i], neighbors[j]) = (neighbors[j], neighbors[i]);
+        }
 
-            currentPath.Add(neighbor);
-            visited.Add(neighbor);
+        foreach (Node neighbor in neighbors)
+        {
+            if (!visited.Add(neighbor)) continue;
 
-            RecursivePathSearch(neighbor, remainingSteps - 1, currentPath, visited, allPaths, waypoints);
+            bool wasWaypoint = remainingWaypoints.Remove(neighbor);
+            path.Add(neighbor);
+            if (TryExtendPath(neighbor, remainingSteps - 1, path, visited, remainingWaypoints)) return true;
 
-            currentPath.RemoveAt(currentPath.Count - 1);
             visited.Remove(neighbor);
-        }
-    }
-
-    /// <summary>
-    /// Returns the end nodes of all possible paths calculated from the starting location.
-    /// </summary>
-    /// <param name="startLocation"> Node the algorithm starts from </param>
-    /// <param name="pathLength"> Int that defines the length of the path </param>
-    private List<Node> FindReachableEndNodes(Node startLocation, int pathLength)
-    {
-        Queue<(Node, int)> queue = new Queue<(Node, int)>();
-        List<Node> exploredNodes = new List<Node>();
-        List<Node> reachableNodes = new List<Node>();
-
-        queue.Enqueue((startLocation, 0));
-        exploredNodes.Add(startLocation);
-
-        while (queue.Count > 0)
-        {
-            (Node currentNode, int steps) = queue.Dequeue();
-
-            if (steps == pathLength)
-            {
-                reachableNodes.Add(currentNode);
-            }
-
-            if (steps >= pathLength) continue;
-            foreach (Node node in currentNode.connectedPaths)
-            {
-                if (exploredNodes.Contains(node)) continue;
-                queue.Enqueue((node, steps + 1));
-            }
+            path.RemoveAt(path.Count - 1);
+            if (wasWaypoint) remainingWaypoints.Add(neighbor);
         }
 
-        return reachableNodes;
-    }
-
-    /// <summary>
-    /// Check if every waypoint the path should go through is reached by the path.
-    /// </summary>
-    /// <param name="currentPath">List&lt;Node&gt; containing the Nodes to be checked</param>
-    /// <param name="waypoints">List&lt;Node&gt; containing the waypoints to be checked against</param>
-    /// <returns>true if all waypoints are in the currentPath</returns>
-    private bool CheckWaypoints(List<Node> currentPath, List<Node> waypoints)
-    {
-        return waypoints.All(currentPath.Contains);
+        return false;
     }
 
     private List<Node> FindValidStartNodes(int pathLength, List<Node> waypoints)
     {
-        List<Node> reachableNodes = new List<Node>();
+        HashSet<Node> reachableNodes = new HashSet<Node>();
 
         foreach (Node node in waypoints)
         {
             Queue<(Node, int)> queue = new Queue<(Node, int)>();
-            List<Node> exploredNodes = new List<Node>();
+            HashSet<Node> exploredNodes = new HashSet<Node> { node };
 
             queue.Enqueue((node, 0));
-            exploredNodes.Add(node);
 
             while (queue.Count > 0)
             {
                 (Node currentNode, int steps) = queue.Dequeue();
 
-                if (steps <= pathLength)
+                if (steps > 0 && steps <= pathLength)
                 {
                     reachableNodes.Add(currentNode);
                 }
@@ -206,12 +124,12 @@ public class GenerationManager : MonoBehaviour
                 if (steps >= pathLength) continue;
                 foreach (Node node2 in currentNode.connectedPaths)
                 {
-                    if (exploredNodes.Contains(node2)) continue;
+                    if (!exploredNodes.Add(node2)) continue;
                     queue.Enqueue((node2, steps + 1));
                 }
             }
         }
 
-        return reachableNodes;
+        return new List<Node>(reachableNodes);
     }
 }
