@@ -17,14 +17,10 @@ public class SheepController : NetworkBehaviour
     [SerializeField] private SyncVar<Clue> _carried = new();
 
     // Only ever filled on the owning client (via TargetRpc).
-    private readonly HashSet<int> _clues = new();
     private Clue _attached;
 
-    public event Action<int> OnClueCollected;          // owner only
     public event Action<Clue> OnCarriedChanged;    // everyone
 
-
-    public IReadOnlyCollection<int> ClueIds => _clues;
     public Clue Carried => _carried.value;
     public Transform CarryPoint => _carryPoint;
     public Transform CarryPointBasket => _carryPointBasket;
@@ -56,8 +52,6 @@ public class SheepController : NetworkBehaviour
     }
 
     #region Clues
-
-    public bool HasClue(int clueId) => _clues.Contains(clueId);
 
     // Called the interaction script on the owner's client.
     public void RequestPickupClue(Clue clue)
@@ -102,7 +96,7 @@ public class SheepController : NetworkBehaviour
         if (!CanInteract(clue) || !clue.Data.CanBeDestroyed || clue.IsHeld) return;
 
         Collect(clue);
-        Destroy(clue.gameObject); // on the server this despawns it for all clients
+        clue.SetDestroyedServer();
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -124,26 +118,14 @@ public class SheepController : NetworkBehaviour
     // Records the first finder and adds the clue to this player's list.
     private void Collect(Clue clue)
     {
-        if (clue == null || !owner.HasValue)
-        return;
+        if (clue == null || !owner.HasValue) return;
 
-        // This executes on the server inside the ServerRpc.
-        // Only the first player is recorded.
-        clue.Check(owner.Value);
-
-        // Notify the discovering player's client.
-        GiveClueTarget(owner.Value, clue.ClueId);
+        // Gives the gamemanger the clue id and the player id.
+        // GameManager.Instance.RegisterClue(owner.Value, clue);
     }
 
     private bool CanInteract(Clue clue) =>
         clue != null && owner.HasValue && InRange(clue.transform.position);
-
-    [TargetRpc]
-    private void GiveClueTarget(PlayerID target, int clueId)
-    {
-        if (_clues.Add(clueId))
-            OnClueCollected?.Invoke(clueId);
-    }
 
     private void HandleCarriedChanged(Clue newClue)
     {

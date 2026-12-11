@@ -216,7 +216,7 @@ MonoBehaviour:
       Enabled: 1
       Input:
         InputAction: {fileID: -5630151704836100654, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
-        Gain: 3
+        Gain: 4
         CancelDeltaTime: 0
       InputValue: 0
       Driver:
@@ -227,7 +227,7 @@ MonoBehaviour:
       Enabled: 1
       Input:
         InputAction: {fileID: -5630151704836100654, guid: d2cbe8f6295bba14e95fcc83740f606d, type: 3}
-        Gain: -1
+        Gain: -2
         CancelDeltaTime: 0
       InputValue: 0
       Driver:

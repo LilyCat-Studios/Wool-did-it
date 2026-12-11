@@ -2,6 +2,9 @@ using PurrNet;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using TMPro;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(PlayerInput))]
 [RequireComponent(typeof(SheepMovement))]
@@ -177,6 +180,8 @@ public class PlayerInteractor : NetworkBehaviour
         // If currently locked onto a World Canvas, pressing E exits it
         if (_activeCanvas != null)
         {
+            if (IsTypingInInputField()) return;
+
             _activeCanvas.Interact(this);
             return;
         }
@@ -269,6 +274,22 @@ public class PlayerInteractor : NetworkBehaviour
         }
 
         return closestInteractable;
+    }
+
+    private bool IsTypingInInputField()
+    {
+        if (EventSystem.current == null) return false;
+
+        GameObject selected = EventSystem.current.currentSelectedGameObject;
+        if (selected == null) return false;
+
+        if (selected.TryGetComponent(out TMP_InputField tmpInput))
+            return tmpInput.isFocused;
+
+        if (selected.TryGetComponent(out InputField legacyInput))
+            return legacyInput.isFocused;
+
+        return false;
     }
 
     // Visualizes the interaction radius in the Scene view

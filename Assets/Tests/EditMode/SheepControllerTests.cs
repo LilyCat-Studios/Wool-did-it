@@ -21,33 +21,10 @@ public class SheepControllerTests
     }
 
     #region Initial State
-
-    [Test]
-    public void Sheep_WhenCreated_HasNoCollectedClues()
-    {
-        Assert.That(_sheep.ClueIds, Is.Empty);
-    }
-
     [Test]
     public void Sheep_WhenCreated_HasNoCarriedClue()
     {
         Assert.That(_sheep.Carried, Is.Null);
-    }
-
-    #endregion
-
-    #region Clue Queries
-
-    [Test]
-    public void HasClue_WhenClueDoesNotExist_ReturnsFalse()
-    {
-        Assert.That(_sheep.HasClue(10), Is.False);
-    }
-
-    [Test]
-    public void ClueIds_WhenCreated_IsEmpty()
-    {
-        Assert.That(_sheep.ClueIds.Count, Is.EqualTo(0));
     }
 
     #endregion

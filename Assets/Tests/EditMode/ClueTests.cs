@@ -31,21 +31,12 @@ public class ClueTests
     // --------------------------------------------------
     // Initialization
     // --------------------------------------------------
-
-    [Test]
-    public void Initialize_SetsClueId()
-    {
-        _clue.Initialize(42, null);
-
-        Assert.AreEqual(42, _clue.ClueId);
-    }
-
     [Test]
     public void Initialize_SetsClueBase()
     {
         ClueBase data = ScriptableObject.CreateInstance<ClueBase>();
 
-        _clue.Initialize(10, data);
+        _clue.Initialize(data);
 
         Assert.AreSame(data, _clue.Data);
 
@@ -58,10 +49,9 @@ public class ClueTests
         ClueBase first = ScriptableObject.CreateInstance<ClueBase>();
         ClueBase second = ScriptableObject.CreateInstance<ClueBase>();
 
-        _clue.Initialize(1, first);
-        _clue.Initialize(2, second);
+        _clue.Initialize(first);
+        _clue.Initialize(second);
 
-        Assert.AreEqual(2, _clue.ClueId);
         Assert.AreSame(second, _clue.Data);
 
         Object.DestroyImmediate(first);
@@ -76,13 +66,6 @@ public class ClueTests
     public void Initially_IsNotHeld()
     {
         Assert.IsFalse(_clue.IsHeld);
-    }
-
-    [Test]
-    public void Initially_HasNoFirstFinder()
-    {
-        Assert.IsFalse(_clue.HasFirstFinder);
-        Assert.IsNull(_clue.FirstFinderId);
     }
 
     [Test]
@@ -104,7 +87,7 @@ public class ClueTests
     [Test]
     public void Interact_WithNullClueBase_DoesNothing()
     {
-        _clue.Initialize(1, null);
+        _clue.Initialize(null);
 
         Assert.DoesNotThrow(() => _clue.Interact(null));
     }

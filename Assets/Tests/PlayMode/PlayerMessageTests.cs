@@ -11,7 +11,7 @@ using UnityEditor.SceneManagement;
 [Category("Player Message")]
 public class PlayerMessageTests : InputTestFixture
 {
-    private const string _ScenePath = "Assets/Level/Scenes/SheepExampleScene.unity";
+    private const string _ScenePath = "Assets/Level/Scenes/TestSceneForMovement.unity";
 
     private PlayerMessage _playerMessage;
     private Canvas _messageCanvas;
