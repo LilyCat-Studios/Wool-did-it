@@ -20,9 +20,11 @@ public class GenerationManager : MonoBehaviour
                 [Random.Range(0, _nodes.Length)]; //Once the ClueLocation is implemented this randomization needs to be restricted to Nodes that can have a body
 
         // Generate Killer Path
-        List<Node> validStartNodes = FindValidStartNodes(5, new List<Node>() { _bodyLocation });
+        int pathLength = Random.Range(minPathLength, maxPathLength);
+        List<Node> validStartNodes = FindValidStartNodes(pathLength, new List<Node>() { _bodyLocation });
+
         if (validStartNodes.Count == 0) return;
-        GeneratePathFromStart(validStartNodes[Random.Range(0, validStartNodes.Count)], Color.darkRed,
+        GeneratePathFromStart(pathLength, validStartNodes[Random.Range(0, validStartNodes.Count)], Color.darkRed,
             new List<Node>() { _bodyLocation });
 
         // Generate Suspect Paths
@@ -33,13 +35,12 @@ public class GenerationManager : MonoBehaviour
     /// <summary>
     /// Generate a path with a specific Node as the start position.
     /// </summary>
+    /// <param name="pathLength"></param>
     /// <param name="startLocation">Node the path will start from</param>
     /// <param name="color">Color of the path</param>
     /// <param name="waypoints">Node(s) the path must pass through</param>
-    private void GeneratePathFromStart(Node startLocation, Color color, List<Node> waypoints)
+    private void GeneratePathFromStart(int pathLength, Node startLocation, Color color, List<Node> waypoints)
     {
-        int pathLength = Random.Range(minPathLength, maxPathLength);
-
         List<Node> path = FindRandomPath(startLocation, pathLength, waypoints);
         if (path == null) return;
 
