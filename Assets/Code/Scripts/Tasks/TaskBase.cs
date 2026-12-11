@@ -12,7 +12,7 @@ public abstract class TaskBase : NetworkBehaviour
     public event Action<TaskBase> OnBecameChaotic;
 
     // Synced state. Only changes are sent over the network (event driven, nothing per frame).
-    private readonly SyncVar<bool> _isChaotic = new(false);
+    private readonly SyncVar<bool> _isChaotic = new();
     private readonly SyncList<PlayerID> _completedBy = new();
 
     // Cached so we never touch the ScriptableObject in hot paths.
