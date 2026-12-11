@@ -15,6 +15,6 @@ public interface IInteractable
     void InteractHold(PlayerInteractor player) => Interact(player);
 
 
-    void OnHoldProgress(float progress) { }
+    void OnHoldProgress(float progress, bool showUI) { }
     void OnHoldCancelled() { }
 }

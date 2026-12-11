@@ -102,10 +102,11 @@ public class PlayerInteractor : NetworkBehaviour
         }
 
         _holdTimer += Time.deltaTime;
+        bool showUI = _holdTimer >= 0.15f;
         float duration = _holdTarget.HoldDuration;
         float progress = Mathf.Clamp01(_holdTimer / duration);
 
-        _holdTarget.OnHoldProgress(progress);
+        _holdTarget.OnHoldProgress(progress, showUI);
 
         if (_holdTimer >= duration)
         {
