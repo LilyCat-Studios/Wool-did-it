@@ -89,7 +89,6 @@ public class SheepMovement : NetworkBehaviour
         _playerInput.enabled = isOwner;
         _lastPosition = transform.position;
         _active = true;
-
         if (!isOwner || _ownerInitialised) return;
         _ownerInitialised = true;
 
