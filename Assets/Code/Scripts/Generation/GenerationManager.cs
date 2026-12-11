@@ -104,10 +104,11 @@ public class GenerationManager : MonoBehaviour
 
     private List<Node> FindValidStartNodes(int pathLength, List<Node> waypoints)
     {
-        HashSet<Node> reachableNodes = new HashSet<Node>();
+        HashSet<Node> startNodes = null;
 
         foreach (Node node in waypoints)
         {
+            HashSet<Node> waypointStartNodes = new HashSet<Node>();
             Queue<(Node, int)> queue = new Queue<(Node, int)>();
             HashSet<Node> exploredNodes = new HashSet<Node> { node };
 
@@ -119,7 +120,7 @@ public class GenerationManager : MonoBehaviour
 
                 if (steps > 0 && steps <= pathLength)
                 {
-                    reachableNodes.Add(currentNode);
+                    waypointStartNodes.Add(currentNode);
                 }
 
                 if (steps >= pathLength) continue;
@@ -129,8 +130,17 @@ public class GenerationManager : MonoBehaviour
                     queue.Enqueue((node2, steps + 1));
                 }
             }
+
+            if (startNodes == null)
+            {
+                startNodes = waypointStartNodes;
+            }
+            else
+            {
+                startNodes.IntersectWith(waypointStartNodes);
+            }
         }
 
-        return new List<Node>(reachableNodes);
+        return startNodes == null ? new List<Node>() : new List<Node>(startNodes);
     }
 }
