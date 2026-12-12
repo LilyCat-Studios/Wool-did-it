@@ -1,7 +1,8 @@
+using System;
 using PurrNet;
 using UnityEngine;
 
-public class SheepHatCustomiser : MonoBehaviour
+public class SheepHatCustomiser : NetworkBehaviour
 {
     [Header("Hat Settings")]
     [SerializeField] private Transform _hatHolder;
@@ -15,13 +16,21 @@ public class SheepHatCustomiser : MonoBehaviour
             ? _hats[_currentHatIndex].HatId
             : null;
     
-    private SyncVar<int> _currentHatIndex = new();
+    private int _currentHatIndex = 0;
+    private SyncVar<int> _remoteHatIndex = new(0);
     private GameObject _currentHat;
 
+    protected override void OnSpawned(bool asServer) {
+        base.OnSpawned();
+
+        _remoteHatIndex.onChanged -= SetHat;
+        _remoteHatIndex.onChanged += SetHat;
+
+        UpdateHat();
+    }
+    
     private void Start() {
-        _currentHatIndex.value = 0;
-        UpdateHat(_currentHatIndex.value);
-        _currentHatIndex.onChanged += UpdateHat;
+        _currentHatIndex = 0;
     }
 
     public void NextHat()
@@ -29,14 +38,14 @@ public class SheepHatCustomiser : MonoBehaviour
         if (_hats == null || _hats.Length == 0)
             return;
         
-        _currentHatIndex.value++;
+        _currentHatIndex++;
 
         if (_currentHatIndex >= _hats.Length)
         {
-            _currentHatIndex.value = 0;
+            _currentHatIndex = 0;
         }
 
-        UpdateHat(_currentHatIndex.value);
+        UpdateHat();
     }
 
     public void PreviousHat()
@@ -44,35 +53,46 @@ public class SheepHatCustomiser : MonoBehaviour
         if (_hats == null || _hats.Length == 0)
             return;
         
-        _currentHatIndex.value--;
-
+        _currentHatIndex--;
         if (_currentHatIndex < 0)
         {
-            _currentHatIndex.value = _hats.Length - 1;
+            _currentHatIndex = _hats.Length - 1;
         }
 
-        UpdateHat(_currentHatIndex.value);
+        UpdateHat();
     }
 
-    private void UpdateHat(int index)
-    {
-        if (_currentHat != null)
-        {
-            if (Application.isPlaying)
-                Destroy(_currentHat);
-            else
-                DestroyImmediate(_currentHat);
+    private void UpdateHat() {
+        _remoteHatIndex.value = _currentHatIndex;
+        // if (_currentHat != null)
+        // {
+        //     if (Application.isPlaying)
+        //         Destroy(_currentHat);
+        //     else
+        //         DestroyImmediate(_currentHat);
+        //
+        //     _currentHat = null;
+        // }
+        //
+        // SheepHatData selectedHat = _hats[_currentHatIndex];
+        //
+        // if (selectedHat == null || selectedHat.HatPrefab == null)
+        //     return;
+        //
+        // _currentHat = Instantiate(selectedHat.HatPrefab, _hatHolder);
+        // _currentHat.transform.localPosition = Vector3.zero;
+        // _currentHat.transform.localRotation = Quaternion.identity;
+    }
 
+    private void SetHat(int index) {
+        if(_currentHat) {
+            Destroy(_currentHat);
             _currentHat = null;
         }
-        
-        SheepHatData selectedHat = _hats[_currentHatIndex];
-
-        if (selectedHat == null || selectedHat.HatPrefab == null)
-            return;
-
-        _currentHat = Instantiate(selectedHat.HatPrefab, _hatHolder);
-        _currentHat.transform.localPosition = Vector3.zero;
-        _currentHat.transform.localRotation = Quaternion.identity;
+        if(_hats[index] && _hats[index].HatPrefab) {
+            _currentHat = Instantiate(_hats[index].HatPrefab, _hatHolder);
+            _currentHat.transform.localPosition = _hats[index].HatOffset.position;
+            _currentHat.transform.localRotation = _hats[index].HatOffset.localRotation;
+        }
     }
 }
