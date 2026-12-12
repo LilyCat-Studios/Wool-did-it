@@ -19,7 +19,7 @@ public class SheepHatCustomiser : NetworkBehaviour
             : null;
     
     private int _currentHatIndex = 0;
-    private SyncVar<int> _remoteHatIndex = new(0, ownerOnly:false);
+    private SyncVar<int> _remoteHatIndex = new(0, ownerAuth:true);
     private GameObject _currentHat;
 
     protected override void OnSpawned(bool asServer) {
@@ -28,7 +28,7 @@ public class SheepHatCustomiser : NetworkBehaviour
         _remoteHatIndex.onChanged -= SetHat;
         _remoteHatIndex.onChanged += SetHat;
         
-        UpdateHat();
+        SetHat(_remoteHatIndex);
     }
 
     protected override void OnDespawned(bool asServer) {
@@ -37,11 +37,19 @@ public class SheepHatCustomiser : NetworkBehaviour
         _remoteHatIndex.onChanged -= SetHat;
     }
 
+    protected override void OnSerialize(BitPacker packer) {
+        base.OnSerialize(packer);
+        packer.WriteInteger(_currentHatIndex, 32);
+    }
+    
     protected override void OnDeserialize(BitPacker packer) {
         base.OnDeserialize(packer);
-        UpdateHat();
+        long readIndex = 0;
+        packer.ReadInteger(ref readIndex, 4);
+        _currentHatIndex = (int)readIndex;
+        _remoteHatIndex.value = _currentHatIndex;
     }
-
+    
     private void Start() {
         _currentHatIndex = _defaultHatIndex;
     }
