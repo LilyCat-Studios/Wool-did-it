@@ -458,11 +458,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb1bcff42a1a4524d94cf078a60e3d70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepHatCustomiser
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
   _hatHolder: {fileID: 7982327993774467299}
   _hats:
   - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
   - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
   - {fileID: 11400000, guid: 061a1ba71b27cd84f9375c33a04300c3, type: 2}
+  - {fileID: 11400000, guid: 541072f88ba5b7c4888d4f90f32530c9, type: 2}
 --- !u!114 &8939232926835501635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -478,9 +490,16 @@ MonoBehaviour:
   _bodyRenderer: {fileID: 9203950126807738828}
   _woolRenderer: {fileID: 4919831360736570552}
   _skins:
+  - {fileID: 11400000, guid: 2e67ae8bc78b34c4eaf73baaf675d049, type: 2}
+  - {fileID: 11400000, guid: 67e6557d252e37746b10f4317699b17d, type: 2}
   - {fileID: 11400000, guid: ff49babf6b6a73245835d5f5f941fbb6, type: 2}
+  - {fileID: 11400000, guid: fffdf1c83a17a844487f02f220351b27, type: 2}
   - {fileID: 11400000, guid: 5e0bc88bd33ffd94a94efc97ab48e1e2, type: 2}
   - {fileID: 11400000, guid: 94aa884ad314ea34ebf6c649a65952fb, type: 2}
+  - {fileID: 11400000, guid: 3e0c6a90f77c45741afde5fd2e3219cf, type: 2}
+  - {fileID: 11400000, guid: df8be7016d98fe347af40fef7120fb1c, type: 2}
+  - {fileID: 11400000, guid: e5f4d23a41401c44db22e0691f583f6e, type: 2}
+  - {fileID: 11400000, guid: f16d8999e45cfb041852cbbab0ee9232, type: 2}
 --- !u!114 &1973783860356393344
 MonoBehaviour:
   m_ObjectHideFlags: 0
