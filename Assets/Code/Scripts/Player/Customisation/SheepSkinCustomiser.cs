@@ -1,13 +1,15 @@
 using PurrNet;
+using PurrNet.Packing;
 using UnityEngine;
 
-public class SheepSkinCustomiser : MonoBehaviour
+public class SheepSkinCustomiser : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private Renderer _bodyRenderer;
     [SerializeField] private Renderer _woolRenderer;
 
     [Header("Available Skins")]
+    [SerializeField] private int _defaultSkinIndex = 0; 
     [SerializeField] private SheepSkinData[] _skins;
 
     public string CurrentSkinId =>
@@ -17,24 +19,45 @@ public class SheepSkinCustomiser : MonoBehaviour
         _skins[_currentSkinIndex] != null
             ? _skins[_currentSkinIndex].SkinId
             : null;
-    
-    private SyncVar<int> _currentSkinIndex = new();
+
+    private int _currentSkinIndex;
+    private SyncVar<int> _remoteSkinIndex = new(0, ownerOnly: false);
+
+    protected override void OnSpawned(bool asServer) {
+        base.OnSpawned(asServer);
+
+        _remoteSkinIndex.onChanged -= SetSkin;
+        _remoteSkinIndex.onChanged += SetSkin;
+
+        UpdateSkin();
+    }
+
+    protected override void OnDespawned(bool asServer) {
+        base.OnDespawned(asServer);
+
+        _remoteSkinIndex.onChanged -= SetSkin;
+    }
+
+    protected override void OnDeserialize(BitPacker packer) {
+        base.OnDeserialize(packer);
+        
+        UpdateSkin();
+    }
 
     private void Start()
     {
-        UpdateSkin();
-        _currentSkinIndex.value = 0;
+        _currentSkinIndex = _defaultSkinIndex;
     }
 
     public void NextSkin()
     {
         if (_skins.Length == 0) return;
 
-        _currentSkinIndex.value++;
+        _currentSkinIndex++;
 
         if (_currentSkinIndex >= _skins.Length)
         {
-            _currentSkinIndex.value = 0;
+            _currentSkinIndex = 0;
         }
         UpdateSkin();
     }
@@ -43,30 +66,33 @@ public class SheepSkinCustomiser : MonoBehaviour
     {
         if (_skins.Length == 0) return;
 
-        _currentSkinIndex.value--;
+        _currentSkinIndex--;
 
         if (_currentSkinIndex < 0)
         {
-            _currentSkinIndex.value = _skins.Length - 1;
+            _currentSkinIndex = _skins.Length - 1;
         }
         UpdateSkin();
     }
 
-    private void UpdateSkin()
-    {
+    private void UpdateSkin() {
+        _remoteSkinIndex.value = _currentSkinIndex;
+    }
+    
+    private void SetSkin(int index){
         if (_skins == null ||
-            _skins.Length == 0 ||
+        _skins.Length == 0 ||
             _bodyRenderer == null ||
             _woolRenderer == null)
         {
             return;
         }
-        
-        if (!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
-        SheepSkinData skin = _skins[_currentSkinIndex];
+        if(!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
-        if (!skin) return;
+        SheepSkinData skin = _skins[index];
+
+        if(!skin) return;
 
         _bodyRenderer.material = skin.BodyMaterial;
         _woolRenderer.material = skin.WoolMaterial;

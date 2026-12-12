@@ -1,11 +1,13 @@
 using System;
 using PurrNet;
+using PurrNet.Packing;
 using UnityEngine;
 
 public class SheepHatCustomiser : NetworkBehaviour
 {
     [Header("Hat Settings")]
     [SerializeField] private Transform _hatHolder;
+    [SerializeField] private int _defaultHatIndex = 0; 
     [SerializeField] private SheepHatData[] _hats;
     
     public string CurrentHatId =>
@@ -17,7 +19,7 @@ public class SheepHatCustomiser : NetworkBehaviour
             : null;
     
     private int _currentHatIndex = 0;
-    private SyncVar<int> _remoteHatIndex = new(0);
+    private SyncVar<int> _remoteHatIndex = new(0, ownerOnly:false);
     private GameObject _currentHat;
 
     protected override void OnSpawned(bool asServer) {
@@ -25,12 +27,23 @@ public class SheepHatCustomiser : NetworkBehaviour
 
         _remoteHatIndex.onChanged -= SetHat;
         _remoteHatIndex.onChanged += SetHat;
-
+        
         UpdateHat();
     }
-    
+
+    protected override void OnDespawned(bool asServer) {
+        base.OnDespawned(asServer);
+
+        _remoteHatIndex.onChanged -= SetHat;
+    }
+
+    protected override void OnDeserialize(BitPacker packer) {
+        base.OnDeserialize(packer);
+        UpdateHat();
+    }
+
     private void Start() {
-        _currentHatIndex = 0;
+        _currentHatIndex = _defaultHatIndex;
     }
 
     public void NextHat()
