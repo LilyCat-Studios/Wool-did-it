@@ -26,18 +26,21 @@ public class SheepSkinCustomiser : NetworkBehaviour
     protected override void OnSpawned(bool asServer) {
         base.OnSpawned(asServer);
 
+        //add the SetSkin method to the delegate so your skin will also change for other players
         _remoteSkinIndex.onChanged -= SetSkin;
         _remoteSkinIndex.onChanged += SetSkin;
 
         SetSkin(_remoteSkinIndex);
     }
 
+    //whenever a player joins, this function will run from you and will send the current skinindex to the other player
     protected override void OnDespawned(bool asServer) {
         base.OnDespawned(asServer);
 
         _remoteSkinIndex.onChanged -= SetSkin;
     }
     
+    //whenever a player joins, this function will run on the joining client and receive the current skinindex for each player
     protected override void OnSerialize(BitPacker packer) {
         base.OnSerialize(packer);
         packer.WriteInteger(_currentSkinIndex, 32);

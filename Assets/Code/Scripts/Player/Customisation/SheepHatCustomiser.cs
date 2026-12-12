@@ -25,6 +25,7 @@ public class SheepHatCustomiser : NetworkBehaviour
     protected override void OnSpawned(bool asServer) {
         base.OnSpawned();
 
+        //add the SetHat method to the delegate so your hat will also change for other players
         _remoteHatIndex.onChanged -= SetHat;
         _remoteHatIndex.onChanged += SetHat;
         
@@ -37,11 +38,13 @@ public class SheepHatCustomiser : NetworkBehaviour
         _remoteHatIndex.onChanged -= SetHat;
     }
 
+    //whenever a player joins, this function will run from you and will send the current hatindex to the other player
     protected override void OnSerialize(BitPacker packer) {
         base.OnSerialize(packer);
         packer.WriteInteger(_currentHatIndex, 32);
     }
     
+    //whenever a player joins, this function will run on the joining client and receive the current hatindex for each player
     protected override void OnDeserialize(BitPacker packer) {
         base.OnDeserialize(packer);
         long readIndex = 0;
@@ -85,24 +88,6 @@ public class SheepHatCustomiser : NetworkBehaviour
 
     private void UpdateHat() {
         _remoteHatIndex.value = _currentHatIndex;
-        // if (_currentHat != null)
-        // {
-        //     if (Application.isPlaying)
-        //         Destroy(_currentHat);
-        //     else
-        //         DestroyImmediate(_currentHat);
-        //
-        //     _currentHat = null;
-        // }
-        //
-        // SheepHatData selectedHat = _hats[_currentHatIndex];
-        //
-        // if (selectedHat == null || selectedHat.HatPrefab == null)
-        //     return;
-        //
-        // _currentHat = Instantiate(selectedHat.HatPrefab, _hatHolder);
-        // _currentHat.transform.localPosition = Vector3.zero;
-        // _currentHat.transform.localRotation = Quaternion.identity;
     }
 
     private void SetHat(int index) {
