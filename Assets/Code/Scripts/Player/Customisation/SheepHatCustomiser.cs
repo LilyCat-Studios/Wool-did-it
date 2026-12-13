@@ -19,7 +19,7 @@ public class SheepHatCustomiser : NetworkBehaviour
             : null;
     
     private int _currentHatIndex = 0;
-    private SyncVar<int> _remoteHatIndex = new(0, ownerAuth:true);
+    internal SyncVar<int> _remoteHatIndex = new(0, ownerAuth:true);
     private GameObject _currentHat;
 
     protected override void OnSpawned(bool asServer) {
@@ -55,6 +55,7 @@ public class SheepHatCustomiser : NetworkBehaviour
     
     private void Start() {
         _currentHatIndex = _defaultHatIndex;
+        SetHat(_currentHatIndex);
     }
 
     public void NextHat()
@@ -90,15 +91,21 @@ public class SheepHatCustomiser : NetworkBehaviour
         _remoteHatIndex.value = _currentHatIndex;
     }
 
-    private void SetHat(int index) {
+    internal void SetHat(int index) {
         if(_currentHat) {
-            Destroy(_currentHat);
+            if(Application.isPlaying) {
+                Destroy(_currentHat);
+            } else {
+                DestroyImmediate(_currentHat);
+            }
             _currentHat = null;
         }
         if(_hats[index] && _hats[index].HatPrefab) {
             _currentHat = Instantiate(_hats[index].HatPrefab, _hatHolder);
-            _currentHat.transform.localPosition = _hats[index].HatOffset.position;
-            _currentHat.transform.localRotation = _hats[index].HatOffset.localRotation;
+            if(_hats[index].HatOffset) {
+                _currentHat.transform.localPosition = _hats[index].HatOffset.position;
+                _currentHat.transform.localRotation = _hats[index].HatOffset.localRotation;
+            }
         }
     }
 }

@@ -21,7 +21,7 @@ public class SheepSkinCustomiser : NetworkBehaviour
             : null;
 
     private int _currentSkinIndex;
-    private SyncVar<int> _remoteSkinIndex = new(0, ownerAuth: true);
+    internal SyncVar<int> _remoteSkinIndex = new(0, ownerAuth: true);
 
     protected override void OnSpawned(bool asServer) {
         base.OnSpawned(asServer);
@@ -57,6 +57,7 @@ public class SheepSkinCustomiser : NetworkBehaviour
     private void Start()
     {
         _currentSkinIndex = _defaultSkinIndex;
+        SetSkin(_currentSkinIndex);
     }
 
     public void NextSkin()
@@ -89,7 +90,7 @@ public class SheepSkinCustomiser : NetworkBehaviour
         _remoteSkinIndex.value = _currentSkinIndex;
     }
     
-    private void SetSkin(int index){
+    internal void SetSkin(int index){
         if (_skins == null ||
         _skins.Length == 0 ||
             _bodyRenderer == null ||
