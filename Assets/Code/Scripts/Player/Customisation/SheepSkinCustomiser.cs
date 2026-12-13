@@ -1,13 +1,18 @@
+
 using UnityEngine;
 
 public class SheepSkinCustomiser : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Renderer _bodyRenderer;
-    [SerializeField] private Renderer _woolRenderer;
+    [SerializeField] private Renderer[] _woolRenderer;
 
     [Header("Available Skins")]
     [SerializeField] private SheepSkinData[] _skins;
+
+    private int _currentSkinIndex = 0;
+
+    private Material _selectedWoolMaterial;
 
     public string CurrentSkinId =>
         _skins != null &&
@@ -16,8 +21,6 @@ public class SheepSkinCustomiser : MonoBehaviour
         _skins[_currentSkinIndex] != null
             ? _skins[_currentSkinIndex].SkinId
             : null;
-    
-    private int _currentSkinIndex = 0;
 
     private void Start()
     {
@@ -26,47 +29,86 @@ public class SheepSkinCustomiser : MonoBehaviour
 
     public void NextSkin()
     {
-        if (_skins.Length == 0) return;
+        if (_skins == null || _skins.Length == 0)
+            return;
 
-        _currentSkinIndex++;
+        _currentSkinIndex =
+            (_currentSkinIndex + 1) % _skins.Length;
 
-        if (_currentSkinIndex >= _skins.Length)
-        {
-            _currentSkinIndex = 0;
-        }
         UpdateSkin();
     }
 
     public void PreviousSkin()
     {
-        if (_skins.Length == 0) return;
+        if (_skins == null || _skins.Length == 0)
+            return;
 
-        _currentSkinIndex--;
+        _currentSkinIndex =
+            (_currentSkinIndex - 1 + _skins.Length) % _skins.Length;
 
-        if (_currentSkinIndex < 0)
-        {
-            _currentSkinIndex = _skins.Length - 1;
-        }
         UpdateSkin();
+    }
+
+    public void SelectSkin(int index)
+    {
+        if (_skins == null || index < 0 || index >= _skins.Length)
+        {
+            Debug.LogWarning("Invalid skin index: " + index);
+            return;
+        }
+
+        _currentSkinIndex = index;
+        UpdateSkin();
+    }
+
+    public void SetWoolMaterial(Material material)
+    {
+        if (material == null)
+        {
+            Debug.LogWarning("Wool material is missing!");
+            return;
+        }
+
+        _selectedWoolMaterial = material;
+
+        ApplyWoolMaterial(material);
     }
 
     private void UpdateSkin()
     {
         if (_skins == null ||
             _skins.Length == 0 ||
-            _bodyRenderer == null ||
-            _woolRenderer == null)
+            _currentSkinIndex >= _skins.Length)
         {
             return;
         }
-        
-        if (!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
         SheepSkinData skin = _skins[_currentSkinIndex];
 
-        if (!skin) return;
+        if (skin == null)
+            return;
 
-        _bodyRenderer.material = skin.BodyMaterial;
-        _woolRenderer.material = skin.WoolMaterial;
+        if (_bodyRenderer != null)
+            _bodyRenderer.material = skin.BodyMaterial;
+
+        // Use the selected color if one was chosen.
+        // Otherwise use the default skin wool material.
+        Material woolMaterial = _selectedWoolMaterial != null
+            ? _selectedWoolMaterial
+            : skin.WoolMaterial;
+
+        ApplyWoolMaterial(woolMaterial);
+    }
+
+    private void ApplyWoolMaterial(Material material)
+    {
+        if (material == null || _woolRenderer == null)
+            return;
+
+        foreach (Renderer renderer in _woolRenderer)
+        {
+            if (renderer != null)
+                renderer.material = material;
+        }
     }
 }

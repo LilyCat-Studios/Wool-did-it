@@ -269,12 +269,10 @@ public class HatCarousel : MonoBehaviour
             return;
         }
         previewCustomiser.SetHeadHolder(hatAnchor);
-
         // Connect the preview customiser to the manager.
         _previewCustomiser = previewCustomiser;
 
         _customisationManager.SetPreviewHatCustomiser(previewCustomiser);
-
         UpdatePreviewHat();
 
         Debug.Log("Sheep preview successfully created!");

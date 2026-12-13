@@ -10,6 +10,9 @@ public class SheepCustomisationManager : MonoBehaviour
     
     [Header("Preview References")]
     [SerializeField] private SheepHatCustomiser _previewHatCustomiser;
+    [SerializeField] private SheepSkinCustomiser _previewSkinCustomiser;
+    
+    private Material _selectedWoolMaterial;
     
 
     
@@ -80,5 +83,32 @@ public class SheepCustomisationManager : MonoBehaviour
             " | Manager: " + gameObject.name
         );
     }
+    public void SetPreviewSkinCustomiser(SheepSkinCustomiser customiser)
+    {
+        _previewSkinCustomiser = customiser;
+
+        if (_previewSkinCustomiser != null &&
+            _selectedWoolMaterial != null)
+        {
+            _previewSkinCustomiser.SetWoolMaterial(_selectedWoolMaterial);
+        }
+    }
+
+    public void SelectWoolMaterial(Material material)
+    {
+        if (material == null)
+            return;
+
+        _selectedWoolMaterial = material;
+
+        if (_previewSkinCustomiser == null)
+        {
+            Debug.LogWarning("Preview Skin Customiser is not connected yet!");
+            return;
+        }
+
+        _previewSkinCustomiser.SetWoolMaterial(material);
+    }
+    
     
 }
