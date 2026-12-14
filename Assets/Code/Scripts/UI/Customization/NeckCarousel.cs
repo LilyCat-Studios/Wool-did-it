@@ -1,0 +1,299 @@
+
+using UnityEngine;
+
+public class NeckCarousel : MonoBehaviour
+{
+    [Header("Neck Accessories")]
+    [SerializeField] private SheepNeckAccessoryData[] _neckAccessories;
+
+    [Header("Display Positions")]
+    [SerializeField] private Transform _leftPosition;
+    [SerializeField] private Transform _centerPosition;
+    [SerializeField] private Transform _rightPosition;
+
+    [Header("Display Boxes")]
+    [SerializeField] private BoxCollider _leftBox;
+    [SerializeField] private BoxCollider _centerBox;
+    [SerializeField] private BoxCollider _rightBox;
+
+    [Header("Preview")]
+    [SerializeField] private Transform _previewPosition;
+    [SerializeField] private BoxCollider _previewBox;
+
+    [Header("Scale Settings")]
+    [SerializeField, Range(0.1f, 1f)]
+    private float _boxFillPercentage = 0.85f;
+
+    [SerializeField, Range(0.1f, 1f)]
+    private float _sheepFillPercentage = 0.85f;
+
+    [Header("Selection")]
+    [SerializeField] private int _selectedIndex = 0;
+
+    [Header("Sheep Preview")]
+    [SerializeField] private GameObject _sheepPrefab;
+    [SerializeField] private SheepCustomisationManager _customisationManager;
+    [SerializeField] private HatShopInteraction _hatShopInteraction;
+
+    private GameObject[] _displayedNecks = new GameObject[3];
+
+    private GameObject _previewSheep;
+    private SheepNeckAccessoryCustomiser _previewCustomiser;
+
+    private void Start()
+    {
+        Debug.Log("NeckCarousel initialized");
+
+        if (_neckAccessories == null || _neckAccessories.Length == 0)
+        {
+            Debug.LogError("No neck accessories assigned!", this);
+            return;
+        }
+
+        _selectedIndex = Mathf.Clamp(
+            _selectedIndex, 0, _neckAccessories.Length - 1
+        );
+
+        CreateSheepPreview();
+        RefreshCarousel();
+    }
+
+    public void NextNeck()
+    {
+        if (_neckAccessories == null || _neckAccessories.Length == 0)
+            return;
+
+        _selectedIndex = (_selectedIndex + 1) % _neckAccessories.Length;
+
+        RefreshCarousel();
+        UpdatePreviewNeck();
+
+        Debug.Log($"Next Neck: {_selectedIndex}");
+    }
+
+    public void PreviousNeck()
+    {
+        if (_neckAccessories == null || _neckAccessories.Length == 0)
+            return;
+
+        _selectedIndex =
+            (_selectedIndex - 1 + _neckAccessories.Length)
+            % _neckAccessories.Length;
+
+        RefreshCarousel();
+        UpdatePreviewNeck();
+
+        Debug.Log($"Previous Neck: {_selectedIndex}");
+    }
+
+    private void RefreshCarousel()
+    {
+        ClearDisplayedNeck();
+
+        if (_neckAccessories == null || _neckAccessories.Length == 0)
+            return;
+
+        int leftIndex =
+            (_selectedIndex - 1 + _neckAccessories.Length)
+            % _neckAccessories.Length;
+
+        int centerIndex = _selectedIndex;
+
+        int rightIndex =
+            (_selectedIndex + 1) % _neckAccessories.Length;
+
+        DisplayNeck(leftIndex, _leftPosition, _leftBox, 0);
+        DisplayNeck(centerIndex, _centerPosition, _centerBox, 1);
+        DisplayNeck(rightIndex, _rightPosition, _rightBox, 2);
+    }
+
+    private void DisplayNeck(
+        int index,
+        Transform position,
+        BoxCollider displayBox,
+        int slot)
+    {
+        if (position == null || displayBox == null)
+            return;
+
+        SheepNeckAccessoryData accessory = _neckAccessories[index];
+
+        if (accessory == null || accessory.AccessoryPrefab == null)
+        {
+            Debug.LogWarning($"Neck accessory or prefab missing at index {index}");
+            return;
+        }
+
+        GameObject neck = Instantiate(
+            accessory.AccessoryPrefab,
+            position
+        );
+
+        neck.transform.localPosition = Vector3.zero;
+        neck.transform.localRotation = Quaternion.identity;
+        neck.transform.localScale = Vector3.one;
+
+        FitNeckInBox(neck, displayBox);
+
+        _displayedNecks[slot] = neck;
+    }
+
+    private void FitNeckInBox(GameObject neck, BoxCollider box)
+    {
+        Renderer[] renderers =
+            neck.GetComponentsInChildren<Renderer>(true);
+
+        if (renderers.Length == 0 || box == null)
+            return;
+
+        Bounds bounds = GetCombinedBounds(neck);
+
+        Vector3 boxSize = box.bounds.size;
+        Vector3 neckSize = bounds.size;
+
+        if (neckSize.x <= 0 || neckSize.y <= 0 || neckSize.z <= 0)
+            return;
+
+        float scaleFactor = Mathf.Min(
+            boxSize.x / neckSize.x,
+            boxSize.y / neckSize.y,
+            boxSize.z / neckSize.z
+        );
+
+        scaleFactor *= _boxFillPercentage;
+
+        neck.transform.localScale *= scaleFactor;
+
+        bounds = GetCombinedBounds(neck);
+
+        neck.transform.position += box.bounds.center - bounds.center;
+    }
+
+    private Bounds GetCombinedBounds(GameObject target)
+    {
+        Renderer[] renderers =
+            target.GetComponentsInChildren<Renderer>(true);
+
+        Bounds bounds = renderers[0].bounds;
+
+        foreach (Renderer renderer in renderers)
+            bounds.Encapsulate(renderer.bounds);
+
+        return bounds;
+    }
+
+    private void ClearDisplayedNeck()
+    {
+        for (int i = 0; i < _displayedNecks.Length; i++)
+        {
+            if (_displayedNecks[i] != null)
+            {
+                Destroy(_displayedNecks[i]);
+                _displayedNecks[i] = null;
+            }
+        }
+    }
+
+    public int GetSelectedNeck()
+    {
+        return _selectedIndex;
+    }
+
+    private void CreateSheepPreview()
+    {
+        if (_sheepPrefab == null || _previewPosition == null)
+        {
+            Debug.LogError("Sheep prefab or preview position is missing!", this);
+            return;
+        }
+
+        _previewSheep = Instantiate(
+            _sheepPrefab,
+            _previewPosition.position,
+            _previewPosition.rotation * Quaternion.Euler(0f, -90f, 0f)
+        );
+
+        if (_hatShopInteraction != null)
+            _hatShopInteraction.SetSheepPreview(_previewSheep);
+
+        _previewCustomiser =
+            _previewSheep.GetComponentInChildren<SheepNeckAccessoryCustomiser>(true);
+
+        if (_previewCustomiser == null)
+        {
+            Debug.LogError(
+                "SheepNeckAccessoryCustomiser not found on preview sheep!",
+                this
+            );
+            return;
+        }
+
+        // Give the preview customiser the same ScriptableObjects
+        // that are used by this carousel.
+        _previewCustomiser.SetAccessories(_neckAccessories);
+
+        // Connect the preview customiser to the manager.
+        if (_customisationManager != null)
+        {
+            _customisationManager.SetPreviewNeckAccessoryCustomiser(
+                _previewCustomiser
+            );
+        }
+
+        FitSheepInPreviewBox(_previewSheep, _previewBox);
+
+        UpdatePreviewNeck();
+
+        Debug.Log("Neck sheep preview successfully created!");
+    }
+
+    private void UpdatePreviewNeck()
+    {
+        if (_previewCustomiser == null)
+            return;
+
+        _previewCustomiser.SelectAccessory(_selectedIndex);
+    }
+
+    private void FitSheepInPreviewBox(GameObject sheep, BoxCollider box)
+    {
+        if (sheep == null || box == null)
+            return;
+
+        Renderer[] renderers =
+            sheep.GetComponentsInChildren<Renderer>(true);
+
+        if (renderers.Length == 0)
+            return;
+
+        Bounds bounds = GetCombinedBounds(sheep);
+
+        Vector3 boxSize = box.bounds.size;
+        Vector3 sheepSize = bounds.size;
+
+        if (sheepSize.x <= 0 || sheepSize.y <= 0 || sheepSize.z <= 0)
+            return;
+
+        float scaleFactor = Mathf.Min(
+            boxSize.x / sheepSize.x,
+            boxSize.y / sheepSize.y,
+            boxSize.z / sheepSize.z
+        );
+
+        scaleFactor *= _sheepFillPercentage;
+
+        sheep.transform.localScale *= scaleFactor;
+
+        bounds = GetCombinedBounds(sheep);
+
+        sheep.transform.position += box.bounds.center - bounds.center;
+    }
+
+    private void OnDestroy()
+    {
+        if (_previewSheep != null)
+            Destroy(_previewSheep);
+
+        ClearDisplayedNeck();
+    }
+}

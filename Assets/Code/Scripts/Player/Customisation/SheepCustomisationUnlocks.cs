@@ -9,6 +9,7 @@ public class SheepCustomisationUnlocks : MonoBehaviour
     [Header("Available Items")]
     [SerializeField] private SheepSkinData[] _availableSkins;
     [SerializeField] private SheepHatData[] _availableHats;
+    [SerializeField] private SheepNeckAccessoryData[] _availableNeckAccessories;
 
     private readonly List<string> _unlockedItemIds = new();
 
@@ -83,6 +84,11 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         TryUnlockItem(hatId);
     }
 
+    public void RequestUnlockNeckAccessory(string accessoryId)
+    {
+        TryUnlockItem(accessoryId);
+    }
+    
     private void TryUnlockItem(string itemId)
     {
         if (!_isInitialized)
@@ -116,7 +122,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
             return;
         }
 
-        // Betaal eerst de aankoop.
         if (unlockCost > 0 &&
             !playerPoints.TrySpendPoints(unlockCost))
         {
@@ -130,7 +135,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         {
             _unlockedItemIds.Remove(itemId);
 
-            // Probeer de punten terug te geven als opslaan mislukt.
             if (unlockCost > 0)
                 playerPoints.TryAddPoints(unlockCost);
 
@@ -162,6 +166,17 @@ public class SheepCustomisationUnlocks : MonoBehaviour
                     continue;
 
                 AddUnlockedItem(hat.HatId);
+            }
+        }
+
+        if (_availableNeckAccessories != null)
+        {
+            foreach (SheepNeckAccessoryData accessory in _availableNeckAccessories)
+            {
+                if (accessory == null || accessory.UnlockCost != 0)
+                    continue;
+
+                AddUnlockedItem(accessory.AccessoryId);
             }
         }
     }
@@ -207,6 +222,18 @@ public class SheepCustomisationUnlocks : MonoBehaviour
             }
         }
 
+        if (_availableNeckAccessories != null)
+        {
+            foreach (SheepNeckAccessoryData accessory in _availableNeckAccessories)
+            {
+                if (accessory == null || accessory.AccessoryId != itemId)
+                    continue;
+
+                matchingItems++;
+                itemCost = accessory.UnlockCost;
+            }
+        }
+
         if (matchingItems != 1 || itemCost < 0)
         {
             Debug.LogWarning(
@@ -219,7 +246,7 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
         return itemCost;
     }
-
+    
 
     private void LoadUnlockedItems()
     {

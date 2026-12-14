@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class SheepCustomisationManager : MonoBehaviour
@@ -6,16 +5,16 @@ public class SheepCustomisationManager : MonoBehaviour
     [Header("Customization References")]
     [SerializeField] private SheepHatCustomiser _hatCustomiser;
     [SerializeField] private SheepSkinCustomiser _skinCustomiser;
+    [SerializeField] private SheepNeckAccessoryCustomiser _neckAccessoryCustomiser;
     [SerializeField] private SheepCustomisationUnlocks _customisationUnlocks;
-    
+
     [Header("Preview References")]
     [SerializeField] private SheepHatCustomiser _previewHatCustomiser;
     [SerializeField] private SheepSkinCustomiser _previewSkinCustomiser;
-    
-    private Material _selectedWoolMaterial;
-    
+    [SerializeField] private SheepNeckAccessoryCustomiser _previewNeckAccessoryCustomiser;
 
-    
+    private Material _selectedWoolMaterial;
+
     public void NextHat()
     {
         if (_previewHatCustomiser == null)
@@ -24,11 +23,6 @@ public class SheepCustomisationManager : MonoBehaviour
             return;
         }
 
-        Debug.Log(
-            "NEXT HAT BUTTON | Manager: " + gameObject.name +
-            " | Target: " + _previewHatCustomiser.gameObject.name
-        );
-
         _previewHatCustomiser.NextHat();
     }
 
@@ -36,51 +30,57 @@ public class SheepCustomisationManager : MonoBehaviour
     {
         if (_previewHatCustomiser == null)
         {
-            Debug.LogWarning("Preview hat customiser is missing");
+            Debug.LogWarning("Preview Hat Customiser is missing!");
             return;
         }
+
         _previewHatCustomiser.PreviousHat();
     }
 
-    public void NextSkin()
-    {
-        _skinCustomiser.NextSkin();
-    }
-    
-    public void PreviousSkin()
-    {
-        _skinCustomiser.PreviousSkin();
-    }
-    
     public void BuySelectedHat()
     {
-        if (_previewHatCustomiser == null)
+        if (_previewHatCustomiser == null || _customisationUnlocks == null)
         {
-            Debug.LogWarning("Preview hat customiser is missing");
+            Debug.LogWarning("Hat preview or unlock system is missing!");
             return;
         }
-        _customisationUnlocks.RequestUnlockHat(_previewHatCustomiser.CurrentHatId);
-    }
 
-    public void BuySelectedSkin()
-    {
-        _customisationUnlocks.RequestUnlockSkin(_skinCustomiser.CurrentSkinId);
+        _customisationUnlocks.RequestUnlockHat(
+            _previewHatCustomiser.CurrentHatId
+        );
     }
 
     public void SetPreviewHatCustomiser(SheepHatCustomiser customiser)
     {
         if (customiser == null)
         {
-            Debug.LogError("Preview customiser is NULL!");
+            Debug.LogError("Preview Hat Customiser is NULL!");
             return;
         }
 
         _previewHatCustomiser = customiser;
 
-        Debug.Log(
-            "PREVIEW CONNECTED: " +
-            _previewHatCustomiser.gameObject.name +
-            " | Manager: " + gameObject.name
+        Debug.Log("Preview Hat Customiser connected!");
+    }
+    public void NextSkin()
+    {
+        if (_skinCustomiser != null)
+            _skinCustomiser.NextSkin();
+    }
+
+    public void PreviousSkin()
+    {
+        if (_skinCustomiser != null)
+            _skinCustomiser.PreviousSkin();
+    }
+
+    public void BuySelectedSkin()
+    {
+        if (_skinCustomiser == null || _customisationUnlocks == null)
+            return;
+
+        _customisationUnlocks.RequestUnlockSkin(
+            _skinCustomiser.CurrentSkinId
         );
     }
     public void SetPreviewSkinCustomiser(SheepSkinCustomiser customiser)
@@ -90,7 +90,9 @@ public class SheepCustomisationManager : MonoBehaviour
         if (_previewSkinCustomiser != null &&
             _selectedWoolMaterial != null)
         {
-            _previewSkinCustomiser.SetWoolMaterial(_selectedWoolMaterial);
+            _previewSkinCustomiser.SetWoolMaterial(
+                _selectedWoolMaterial
+            );
         }
     }
 
@@ -109,6 +111,54 @@ public class SheepCustomisationManager : MonoBehaviour
 
         _previewSkinCustomiser.SetWoolMaterial(material);
     }
-    
-    
+
+    public void NextNeckAccessory()
+    {
+        if (_previewNeckAccessoryCustomiser == null)
+        {
+            Debug.LogError("Preview Neck Accessory Customiser is missing!");
+            return;
+        }
+
+        _previewNeckAccessoryCustomiser.NextAccessory();
+    }
+
+    public void PreviousNeckAccessory()
+    {
+        if (_previewNeckAccessoryCustomiser == null)
+        {
+            Debug.LogError("Preview Neck Accessory Customiser is missing!");
+            return;
+        }
+
+        _previewNeckAccessoryCustomiser.PreviousAccessory();
+    }
+
+    public void BuySelectedNeckAccessory()
+    {
+        if (_previewNeckAccessoryCustomiser == null ||
+            _customisationUnlocks == null)
+        {
+            Debug.LogWarning("Neck accessory preview or unlock system is missing!");
+            return;
+        }
+
+        _customisationUnlocks.RequestUnlockNeckAccessory(
+            _previewNeckAccessoryCustomiser.CurrentAccessoryId
+        );
+    }
+
+    public void SetPreviewNeckAccessoryCustomiser(
+        SheepNeckAccessoryCustomiser customiser)
+    {
+        if (customiser == null)
+        {
+            Debug.LogError("Preview Neck Accessory Customiser is NULL!");
+            return;
+        }
+
+        _previewNeckAccessoryCustomiser = customiser;
+
+        Debug.Log("Preview Neck Accessory Customiser connected!");
+    }
 }
