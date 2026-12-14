@@ -29,7 +29,7 @@ public class GuessboardInteraction : MonoBehaviour, IInteractable
        if (_interactionCollider != null)
            _interactionCollider.enabled = !_isInteracting;
        
-       player.SetActiveInteractable(this, _isInteracting);
+       player.SetActiveCanvas(this, _isInteracting);
     }
 
     private void Start()

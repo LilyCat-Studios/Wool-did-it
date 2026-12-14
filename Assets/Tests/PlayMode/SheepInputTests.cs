@@ -13,7 +13,7 @@ using UnityEditor.SceneManagement;
 [Category("Player Input")]
 public class SheepInputTests : InputTestFixture
 {
-    private const string _ScenePath = "Assets/Level/Scenes/SheepExampleScene.unity";
+    private const string _ScenePath = "Assets/Level/Scenes/TestSceneForMovement.unity";
 
     private Keyboard _keyboard;
 
@@ -53,7 +53,7 @@ public class SheepInputTests : InputTestFixture
     }
 
     [TearDown]
-    public void Cleanup()
+    public override void TearDown()
     {
         foreach (var pi in Object.FindObjectsByType<PlayerInput>(FindObjectsSortMode.None))
         {
@@ -62,6 +62,8 @@ public class SheepInputTests : InputTestFixture
 
         _sheep = null;
         _keyboard = null;
+
+        base.TearDown(); // Crucial: resets InputSystem's internal state monitors and virtual devices
     }
 
     [UnityTearDown]
