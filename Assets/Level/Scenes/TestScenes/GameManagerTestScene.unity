@@ -8753,8 +8753,39 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7709481545931725426, guid: 034f6ac44085f1640b8697a50f5aac13, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1799991747}
   m_SourcePrefab: {fileID: 100100000, guid: 034f6ac44085f1640b8697a50f5aac13, type: 3}
+--- !u!1 &1799991746 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7709481545931725426, guid: 034f6ac44085f1640b8697a50f5aac13, type: 3}
+  m_PrefabInstance: {fileID: 1799991745}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1799991747
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1799991746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5681fe548eb84304ea28a286062791f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PurrNet.Runtime::PurrNet.NetworkIdentity
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
 --- !u!1001 &1801980135
 PrefabInstance:
   m_ObjectHideFlags: 0
