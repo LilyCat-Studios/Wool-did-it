@@ -38,6 +38,26 @@ public class Basket : NetworkBehaviour, IInteractable
         CacheComponents();
     }
 
+    protected override void OnSpawned(bool asServer)
+    {
+        base.OnSpawned(asServer);
+
+        _carrier.onChanged -= HandleCarrierChanged;
+        _carrier.onChanged += HandleCarrierChanged;
+        HandleCarrierChanged(_carrier.value);
+    }
+
+    protected override void OnDespawned(bool asServer)
+    {
+        _carrier.onChanged -= HandleCarrierChanged;
+
+        if (asServer)
+            _carrier.value = null;
+
+        ApplyHeldState(null);
+        base.OnDespawned(asServer);
+    }
+
     private void CacheComponents()
     {
         _networkTransform = GetComponent<NetworkTransform>();
@@ -62,6 +82,8 @@ public class Basket : NetworkBehaviour, IInteractable
         _carrier.value = sheep;
         ApplyHeldState(sheep);  
     }
+
+    private void HandleCarrierChanged(SheepController carrier) => ApplyHeldState(carrier);
     
     internal void ApplyHeldState(SheepController carrier)
     {
