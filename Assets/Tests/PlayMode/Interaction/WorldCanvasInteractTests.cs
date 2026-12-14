@@ -66,7 +66,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
         Assert.IsTrue(rig.Camera.gameObject.activeSelf);
         Assert.AreEqual(10, rig.Camera.Priority.Value);
         Assert.IsFalse(rig.Collider.enabled, "Collider must be disabled so clicks reach the UI.");
-        Assert.AreSame(rig.Canvas, player._activeInteractable);
+        Assert.AreSame(rig.Canvas, player._activeCanvas);
         Assert.IsFalse(player._movement.InputEnabled);
         AssertCursorFree(true);
     }
@@ -83,7 +83,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
         Assert.IsFalse(rig.Camera.gameObject.activeSelf);
         Assert.AreEqual(0, rig.Camera.Priority.Value);
         Assert.IsTrue(rig.Collider.enabled);
-        Assert.IsNull(player._activeInteractable);
+        Assert.IsNull(player._activeCanvas);
         Assert.IsTrue(player._movement.InputEnabled);
         AssertCursorFree(false);
     }
@@ -118,7 +118,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
 
         Assert.AreEqual(expectedInteracting, rig.Camera.gameObject.activeSelf);
         Assert.AreEqual(!expectedInteracting, rig.Collider.enabled);
-        Assert.AreEqual(expectedInteracting, player._activeInteractable != null);
+        Assert.AreEqual(expectedInteracting, player._activeCanvas != null);
         Assert.AreEqual(!expectedInteracting, player._movement.InputEnabled);
     }
 
@@ -131,7 +131,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
         Assert.DoesNotThrow(() => rig.Canvas.Interact(player));
 
         Assert.IsFalse(rig.Collider.enabled);
-        Assert.AreSame(rig.Canvas, player._activeInteractable);
+        Assert.AreSame(rig.Canvas, player._activeCanvas);
     }
 
     [Test]
@@ -143,7 +143,7 @@ public class WorldCanvasInteractTests : InteractionTestBase
         Assert.DoesNotThrow(() => rig.Canvas.Interact(player));
 
         Assert.IsTrue(rig.Camera.gameObject.activeSelf);
-        Assert.AreSame(rig.Canvas, player._activeInteractable);
+        Assert.AreSame(rig.Canvas, player._activeCanvas);
     }
 
     // ─────────────────────── Player + canvas together (integration) ───────────────
@@ -162,14 +162,14 @@ public class WorldCanvasInteractTests : InteractionTestBase
         // First press: the canvas is the closest interactable, so we enter it.
         player.HandleInteractPressed();
 
-        Assert.AreSame(rig.Canvas, player._activeInteractable);
+        Assert.AreSame(rig.Canvas, player._activeCanvas);
         Assert.IsTrue(rig.Camera.gameObject.activeSelf);
         Assert.IsFalse(rig.Collider.enabled);
 
         // Second press: the active interactable is exited even though its collider is disabled.
         player.HandleInteractPressed();
 
-        Assert.IsNull(player._activeInteractable);
+        Assert.IsNull(player._activeCanvas);
         Assert.IsFalse(rig.Camera.gameObject.activeSelf);
         Assert.IsTrue(rig.Collider.enabled);
         Assert.IsTrue(player._movement.InputEnabled);
