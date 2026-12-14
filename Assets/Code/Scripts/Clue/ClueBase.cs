@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum ClueType
+public enum ClueBaseType
 {
     Location,
     Murder,
@@ -14,7 +14,7 @@ public class ClueBase : ScriptableObject
     [Header("Information")]
     public string clueName;
     [TextArea] public string description;
-    public ClueType clueType;
+    public ClueBaseType clueType;
 
     [Header("Visuals")]
     public Sprite clueImage;

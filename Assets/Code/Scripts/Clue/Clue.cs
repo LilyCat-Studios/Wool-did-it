@@ -42,10 +42,10 @@ public class Clue : NetworkBehaviour, IInteractable
             ? _destroyHoldDuration
             : 0f;
 
-    public void OnHoldProgress(float progress)
+    public void OnHoldProgress(float progress, bool showUI)
     {
         if (_holdCanvas == null) return;
-        if (progress < 0.15f) return; // Don't show the UI until the player has held for a short time.
+        if (!showUI) return;
 
         if (!_holdCanvas.enabled) _holdCanvas.enabled = true;
         _holdFillImage.fillAmount = progress;
