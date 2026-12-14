@@ -109,3 +109,4 @@ ExportedObj/
 
 # Auto-generated cache in Assets folder
 **/[Aa]ssets/[Ss]ceneDependencyCache*
+/PerformanceBenchmarks/Local
