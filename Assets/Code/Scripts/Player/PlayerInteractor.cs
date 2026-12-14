@@ -192,30 +192,27 @@ public class PlayerInteractor : NetworkBehaviour
         // If currently holding a clue or basket, pressing E interacts with it (drops it)
         if (_activeHoldTarget != null)
         {
-            Debug.Log($"Interacting with active hold target: {_activeHoldTarget}");
             if (_activeHoldTarget is Basket basket)
             {
-                Debug.Log($"You are holding a basket.");
+                //TODO: Make function handleBasketInteract() to make it easier to read and maintain.
                 //pick up closest egg. If none, drop basket.
                 Debug.Log($"Closest interactable: {closest?.GetType()}");
-                if (closest != null && closest?.GetType() == typeof(Egg))
+                if (closest?.GetType() == typeof(Egg))
                 {
-                    Debug.Log($"Closest interactable is an egg. Trying to add egg to basket.");
-                    if (basket.addEggToBasket())
+                    if (basket.AddEggToBasket())
                     {
-                        Debug.Log($"Egg added to basket.");
                         closest.Interact(this);
                         return;
                     }
-                    else
-                    {
-                        Debug.Log("Basket is full");
-                    }
                     return;
                 }
-                else
+
+                if (closest?.GetType() == typeof(EggDeposit))
                 {
-                    Debug.Log("Closest interactable is not an egg. Dropping basket.");
+                    closest.Interact(this);
+                    return;
+                }
+                {
                     _activeHoldTarget.Interact(this);
                     return;
                 }

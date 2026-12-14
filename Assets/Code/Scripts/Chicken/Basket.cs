@@ -10,7 +10,7 @@ public class Basket : NetworkBehaviour, IInteractable
     private NetworkTransform _networkTransform;
     private Rigidbody _rigidbody;
     private Collider[] _colliders;
-    private int _eggCount = 0;
+    private SyncVar<int> _eggCount = new(0);
 
     public bool IsHeld => _carrier.value != null;
     public int InteractionPriority => 0;
@@ -95,15 +95,28 @@ public class Basket : NetworkBehaviour, IInteractable
         }
     }
     
-    public bool addEggToBasket()
+    public bool AddEggToBasket()
     {
-        if (_eggCount < 5)
+        if (_eggCount.value < 5)
         {
-            _eggCount++;
-            Debug.Log($"Egg added to basket. Total eggs: {_eggCount}");
+            _eggCount.value++;
+            Debug.Log($"Egg added to basket. Total eggs: {_eggCount.value}");
             return true;
         }
-        Debug.Log($"Basket is full: {_eggCount}/5");
+        Debug.Log($"Basket is full: {_eggCount.value}/5");
         return false;
+    }
+    
+    public int DepositEggs()
+    {
+        if (_eggCount.value > 0)
+        {
+            Debug.Log($"Deposited {_eggCount.value} eggs.");
+            int depositedEggs = _eggCount.value;
+            _eggCount.value = 0;
+            return depositedEggs;
+        }
+        Debug.Log("No eggs to deposit.");
+        return 0;
     }
 }

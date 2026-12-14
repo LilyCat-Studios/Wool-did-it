@@ -38,6 +38,9 @@ public class Egg : NetworkBehaviour, IInteractable
     public int InteractionPriority { get; }
     public void Interact(PlayerInteractor player)
     {
-        _eggManager.HandleEggPickUp(this);
+        if (player._activeHoldTarget is Basket)
+        {
+            _eggManager.HandleEggPickUp(this);
+        }
     }
 }
