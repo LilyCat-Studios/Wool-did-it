@@ -29,4 +29,17 @@ public class SessionSettings
 
     [Min(1)]
     public int MaximumRouteLength = 10;
+
+    public void Validate()
+    {
+        TaskTimeout = Mathf.Max(1f, TaskTimeout);
+        ChaosLevelThreshold = Mathf.Max(0f, ChaosLevelThreshold);
+
+        NightSheepCount = Mathf.Max(0, NightSheepCount);
+        WeaponCount = Mathf.Max(0, WeaponCount);
+        ClueCountPerSheepRoute = Mathf.Max(0, ClueCountPerSheepRoute);
+
+        MinimumRouteLength = Mathf.Max(1, MinimumRouteLength);
+        MaximumRouteLength = Mathf.Max(MinimumRouteLength, MaximumRouteLength);
+    }
 }
