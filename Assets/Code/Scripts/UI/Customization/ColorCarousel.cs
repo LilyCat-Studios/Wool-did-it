@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class ColorCarousel : MonoBehaviour
 {
-    [Header("Wool Materials")]
-    [SerializeField] private Material[] _woolMaterials;
+    [Header("Skin Data")]
+    [SerializeField] private SheepSkinData[] _skinData;
 
     [Header("Color Display")]
     [SerializeField] private Renderer _colorSphere;
@@ -17,6 +17,9 @@ public class ColorCarousel : MonoBehaviour
     [Header("Selection")]
     [SerializeField] private int _selectedIndex = 0;
 
+    [Header("Item Information")]
+    [SerializeField] private CustomizationItemInfoUI _infoUI;
+
     private GameObject _previewSheep;
     private SheepSkinCustomiser _previewSkinCustomiser;
 
@@ -24,9 +27,9 @@ public class ColorCarousel : MonoBehaviour
     {
         CreateSheepPreview();
 
-        if (_woolMaterials == null || _woolMaterials.Length == 0)
+        if (_skinData == null || _skinData.Length == 0)
         {
-            Debug.LogError("No wool materials assigned!");
+            Debug.LogError("No skin data assigned!", this);
             return;
         }
 
@@ -41,68 +44,72 @@ public class ColorCarousel : MonoBehaviour
             return;
         }
 
-        // Create an independent preview sheep.
         _previewSheep = Instantiate(
             _sheepPrefab,
             _previewPosition.position,
             _previewPosition.rotation * Quaternion.Euler(0f, 90f, 0f)
         );
 
-        // Find the skin customiser on the preview sheep.
         _previewSkinCustomiser =
             _previewSheep.GetComponentInChildren<SheepSkinCustomiser>(true);
 
         if (_previewSkinCustomiser == null)
         {
-            Debug.LogError(
-                "No SheepSkinCustomiser found on preview sheep!"
-            );
-            
+            Debug.LogError("No SheepSkinCustomiser found on preview sheep!");
         }
+
         if (_hatShopInteraction != null)
         {
             _hatShopInteraction.SetSheepPreview(_previewSheep);
         }
         else
         {
-            Debug.LogError("HatShopInteraction is not assigned in HatCarousel!");
+            Debug.LogError("HatShopInteraction is not assigned!", this);
         }
     }
 
     public void NextColor()
     {
-        if (_woolMaterials == null || _woolMaterials.Length == 0)
+        if (_skinData == null || _skinData.Length == 0)
             return;
 
-        _selectedIndex = (_selectedIndex + 1) % _woolMaterials.Length;
+        _selectedIndex = (_selectedIndex + 1) % _skinData.Length;
 
         SelectColor(_selectedIndex);
     }
 
     public void PreviousColor()
     {
-        if (_woolMaterials == null || _woolMaterials.Length == 0)
+        if (_skinData == null || _skinData.Length == 0)
             return;
 
         _selectedIndex =
-            (_selectedIndex - 1 + _woolMaterials.Length) % _woolMaterials.Length;
+            (_selectedIndex - 1 + _skinData.Length) % _skinData.Length;
 
         SelectColor(_selectedIndex);
     }
 
     public void SelectColor(int index)
     {
-        if (_woolMaterials == null ||
+        if (_skinData == null ||
             index < 0 ||
-            index >= _woolMaterials.Length)
+            index >= _skinData.Length)
         {
-            Debug.LogWarning("Invalid wool color index: " + index);
+            Debug.LogWarning("Invalid skin index: " + index);
             return;
         }
 
         _selectedIndex = index;
 
-        Material selectedMaterial = _woolMaterials[_selectedIndex];
+        SheepSkinData selectedSkin = _skinData[_selectedIndex];
+
+        if (selectedSkin == null)
+        {
+            Debug.LogWarning("Selected skin data is missing!");
+            return;
+        }
+
+        Material selectedMaterial = selectedSkin.WoolMaterial;
 
         if (selectedMaterial == null)
         {
@@ -116,18 +123,50 @@ public class ColorCarousel : MonoBehaviour
             _colorSphere.sharedMaterial = selectedMaterial;
         }
 
-        // Update the wool on the preview sheep.
+        // Update the independent preview sheep.
         if (_previewSkinCustomiser != null)
         {
             _previewSkinCustomiser.SetWoolMaterial(selectedMaterial);
         }
 
-        Debug.Log("Selected wool color: " + selectedMaterial.name);
+        // Update name, cost and unlock status.
+        UpdateColorInformation();
+
+        Debug.Log("Selected wool color: " + selectedSkin.SkinName);
+    }
+
+    private void UpdateColorInformation()
+    {
+        if (_infoUI == null)
+        {
+            Debug.LogWarning("Color Info UI is not assigned!", this);
+            return;
+        }
+
+        if (_skinData == null ||
+            _selectedIndex < 0 ||
+            _selectedIndex >= _skinData.Length)
+            return;
+
+        SheepSkinData selectedSkin = _skinData[_selectedIndex];
+
+        if (selectedSkin == null)
+            return;
+
+        _infoUI.UpdateItem(
+            selectedSkin.SkinName,
+            selectedSkin.SkinId,
+            selectedSkin.UnlockCost
+        );
+    }
+
+    public void RefreshSelectedItemInfo()
+    {
+        UpdateColorInformation();
     }
 
     private void OnDestroy()
     {
-        // Clean up the preview sheep when this object is destroyed.
         if (_previewSheep != null)
         {
             Destroy(_previewSheep);

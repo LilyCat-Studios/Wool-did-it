@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class WoolAdornmentCarousel : MonoBehaviour
@@ -21,6 +22,9 @@ public class WoolAdornmentCarousel : MonoBehaviour
     [SerializeField] private BoxCollider _previewBox;
 
     [SerializeField] private SheepCustomisationManager _customisationManager;
+
+    [Header("Item Information")]
+    [SerializeField] private CustomizationItemInfoUI _infoUI;
 
     [Header("Scale Settings")]
     [SerializeField, Range(0.1f, 1f)]
@@ -55,6 +59,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         CreateSheepPreview();
         RefreshCarousel();
+        UpdateAdornmentInformation();
     }
 
     public void NextAdornment()
@@ -67,6 +72,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewAdornment();
+        UpdateAdornmentInformation();
 
         Debug.Log($"Next Adornment: {_selectedIndex}");
     }
@@ -82,6 +88,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewAdornment();
+        UpdateAdornmentInformation();
 
         Debug.Log($"Previous Adornment: {_selectedIndex}");
     }
@@ -213,8 +220,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
         _previewSheep = Instantiate(
             _sheepPrefab,
             _previewPosition.position,
-            _previewPosition.rotation *
-            Quaternion.Euler(0f, 0f, 0f)
+            _previewPosition.rotation * Quaternion.Euler(0f, 0f, 0f)
         );
 
         _previewCustomiser =
@@ -231,7 +237,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
         }
 
         _previewCustomiser.SetAdornments(_adornments);
-        
+
         if (_customisationManager != null)
         {
             _customisationManager.SetPreviewWoolAdornmentCustomiser(
@@ -292,6 +298,37 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         sheep.transform.position +=
             box.bounds.center - bounds.center;
+    }
+
+    private void UpdateAdornmentInformation()
+    {
+        if (_infoUI == null)
+        {
+            Debug.LogWarning("Wool Adornment Info UI is not assigned!", this);
+            return;
+        }
+
+        if (_adornments == null ||
+            _selectedIndex < 0 ||
+            _selectedIndex >= _adornments.Length)
+            return;
+
+        SheepWoolAdornmentData selectedAdornment =
+            _adornments[_selectedIndex];
+
+        if (selectedAdornment == null)
+            return;
+
+        _infoUI.UpdateItem(
+            selectedAdornment.AdornmentName,
+            selectedAdornment.AdornmentId,
+            selectedAdornment.UnlockCost
+        );
+    }
+
+    public void RefreshSelectedItemInfo()
+    {
+        UpdateAdornmentInformation();
     }
 
     private void OnDestroy()

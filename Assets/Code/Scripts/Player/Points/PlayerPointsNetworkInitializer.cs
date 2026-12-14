@@ -8,6 +8,7 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
     [SerializeField] private SheepCustomisationUnlocks _customisationUnlocks;
 
     private bool _hasInitializedLocalPlayer;
+    private ShopUIInitializer _shopUIInitializer;
 
     protected override void OnSpawned(bool asServer)
     {
@@ -60,6 +61,17 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
         }
 
         _customisationUnlocks.Initialize(playerId);
+        _shopUIInitializer = FindFirstObjectByType<ShopUIInitializer>();
+
+        if (_shopUIInitializer != null)
+        {
+            _shopUIInitializer.InitializeShopUIs(_customisationUnlocks);
+        }
+        else
+        {
+            Debug.LogError("ShopUIInitializer was not found in the scene!");
+        }
+        
 
         _hasInitializedLocalPlayer = true;
 

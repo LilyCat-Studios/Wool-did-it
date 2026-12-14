@@ -33,6 +33,10 @@ public class HatCarousel : MonoBehaviour
     
     [Header("Sheep Preview Scale")]
     [SerializeField, Range(0.1f, 1f)] private float sheepFillPercentage = 0.85f;
+    
+    [Header("Item Information")]
+    [SerializeField] private SheepHatData[] _hatData;
+    [SerializeField] private CustomizationItemInfoUI _infoUI;
 
     private GameObject[] displayedHats = new GameObject[3];
     private GameObject _previewSheep;
@@ -41,8 +45,10 @@ public class HatCarousel : MonoBehaviour
     private void Start()
     {
         Debug.Log("HatCarousel initialized");
+
         CreateSheepPreview();
         RefreshCarousel();
+        UpdateHatInformation();
     }
 
     public void NextHat()
@@ -54,6 +60,7 @@ public class HatCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewHat();
+        UpdateHatInformation();
 
         Debug.Log($"Next hat: {selectedIndex}");
     }
@@ -70,8 +77,13 @@ public class HatCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewHat();
+        UpdateHatInformation();
 
         Debug.Log($"Previous hat: {selectedIndex}");
+    }
+    public void RefreshSelectedItemInfo()
+    {
+        UpdateHatInformation();
     }
 
     private void RefreshCarousel()
@@ -334,5 +346,34 @@ public class HatCarousel : MonoBehaviour
 
         sheep.transform.position += offset;
     }
+    private void UpdateHatInformation()
+    {
+        if (_infoUI == null)
+        {
+            Debug.LogWarning("Hat Info UI is not assigned!", this);
+            return;
+        }
 
+        if (_hatData == null ||
+            selectedIndex < 0 ||
+            selectedIndex >= _hatData.Length)
+        {
+            Debug.LogWarning("Hat Data is missing or index is invalid!", this);
+            return;
+        }
+
+        SheepHatData selectedHat = _hatData[selectedIndex];
+
+        if (selectedHat == null)
+        {
+            Debug.LogWarning("Selected Hat Data is null!", this);
+            return;
+        }
+
+        _infoUI.UpdateItem(
+            selectedHat.HatName,
+            selectedHat.HatId,
+            selectedHat.UnlockCost
+        );
+    }
 }

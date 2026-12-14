@@ -335,6 +335,7 @@ MonoBehaviour:
   _previewHatCustomiser: {fileID: -6256201825467749437}
   _previewSkinCustomiser: {fileID: 8939232926835501635, guid: 4802659a3230cee44b5a36ce977e72c9, type: 3}
   _previewNeckAccessoryCustomiser: {fileID: 5683453409024300523, guid: 6b7a427eefba17e4783a0103cef795c1, type: 3}
+  _previewWoolAdornmentCustomiser: {fileID: 3019249653645967470}
 --- !u!114 &-6256201825467749437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -407,6 +408,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae1dfe363a290c248b670fd9b3a47dd0, type: 2}
   - {fileID: 11400000, guid: 4be10b30903fb4d418229dadebbc8847, type: 2}
   - {fileID: 11400000, guid: e812a5944d8be75479b10625445f1cc2, type: 2}
+  _availableWoolAdornments: []
 --- !u!114 &3750042891585206895
 MonoBehaviour:
   m_ObjectHideFlags: 0

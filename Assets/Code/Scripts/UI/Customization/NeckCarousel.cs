@@ -35,6 +35,9 @@ public class NeckCarousel : MonoBehaviour
     [SerializeField] private SheepCustomisationManager _customisationManager;
     [SerializeField] private HatShopInteraction _hatShopInteraction;
 
+    [Header("Item Information")]
+    [SerializeField] private CustomizationItemInfoUI _infoUI;
+
     private GameObject[] _displayedNecks = new GameObject[3];
 
     private GameObject _previewSheep;
@@ -56,6 +59,7 @@ public class NeckCarousel : MonoBehaviour
 
         CreateSheepPreview();
         RefreshCarousel();
+        UpdateNeckInformation();
     }
 
     public void NextNeck()
@@ -67,6 +71,7 @@ public class NeckCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewNeck();
+        UpdateNeckInformation();
 
         Debug.Log($"Next Neck: {_selectedIndex}");
     }
@@ -82,8 +87,14 @@ public class NeckCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewNeck();
+        UpdateNeckInformation();
 
         Debug.Log($"Previous Neck: {_selectedIndex}");
+    }
+
+    public void RefreshSelectedItemInfo()
+    {
+        UpdateNeckInformation();
     }
 
     private void RefreshCarousel()
@@ -120,7 +131,9 @@ public class NeckCarousel : MonoBehaviour
 
         if (accessory == null || accessory.AccessoryPrefab == null)
         {
-            Debug.LogWarning($"Neck accessory or prefab missing at index {index}");
+            Debug.LogWarning(
+                $"Neck accessory or prefab missing at index {index}", this
+            );
             return;
         }
 
@@ -228,11 +241,8 @@ public class NeckCarousel : MonoBehaviour
             return;
         }
 
-        // Give the preview customiser the same ScriptableObjects
-        // that are used by this carousel.
         _previewCustomiser.SetAccessories(_neckAccessories);
 
-        // Connect the preview customiser to the manager.
         if (_customisationManager != null)
         {
             _customisationManager.SetPreviewNeckAccessoryCustomiser(
@@ -287,6 +297,32 @@ public class NeckCarousel : MonoBehaviour
         bounds = GetCombinedBounds(sheep);
 
         sheep.transform.position += box.bounds.center - bounds.center;
+    }
+
+    private void UpdateNeckInformation()
+    {
+        if (_infoUI == null)
+        {
+            Debug.LogWarning("Neck Info UI is not assigned!", this);
+            return;
+        }
+
+        if (_neckAccessories == null ||
+            _selectedIndex < 0 ||
+            _selectedIndex >= _neckAccessories.Length)
+            return;
+
+        SheepNeckAccessoryData selectedNeck =
+            _neckAccessories[_selectedIndex];
+
+        if (selectedNeck == null)
+            return;
+
+        _infoUI.UpdateItem(
+            selectedNeck.AccessoryName,
+            selectedNeck.AccessoryId,
+            selectedNeck.UnlockCost
+        );
     }
 
     private void OnDestroy()

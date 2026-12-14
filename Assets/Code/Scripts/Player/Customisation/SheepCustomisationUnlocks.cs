@@ -10,6 +10,7 @@ public class SheepCustomisationUnlocks : MonoBehaviour
     [SerializeField] private SheepSkinData[] _availableSkins;
     [SerializeField] private SheepHatData[] _availableHats;
     [SerializeField] private SheepNeckAccessoryData[] _availableNeckAccessories;
+    [SerializeField] private SheepWoolAdornmentData[] _availableWoolAdornments;
 
     private readonly List<string> _unlockedItemIds = new();
 
@@ -57,6 +58,10 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
         LoadUnlockedItems();
         UnlockFreeItems();
+        Debug.Log(
+            "INITIALIZED UNLOCKS INSTANCE: " + GetInstanceID() +
+            " | No Hat unlocked: " + IsUnlocked("hat_none")
+        );
 
         SaveUnlockedItems();
 
@@ -68,8 +73,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
     public bool IsUnlocked(string itemId)
     {
-        if (!_isInitialized || string.IsNullOrEmpty(itemId))
-            return false;
 
         return _unlockedItemIds.Contains(itemId);
     }
@@ -151,36 +154,45 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
     private void UnlockFreeItems()
     {
-        if (_availableSkins != null)
+        foreach (SheepHatData item in _availableHats)
         {
-            foreach (SheepSkinData skin in _availableSkins)
-            {
-                if (skin == null || skin.UnlockCost != 0)
-                    continue;
-
-                AddUnlockedItem(skin.SkinId);
-            }
+            if (item != null && item.UnlockCost == 0)
+                AddUnlockedItem(item.HatId);
         }
 
-        if (_availableHats != null)
+        foreach (SheepSkinData item in _availableSkins)
         {
-            foreach (SheepHatData hat in _availableHats)
-            {
-                if (hat == null || hat.UnlockCost != 0)
-                    continue;
-
-                AddUnlockedItem(hat.HatId);
-            }
+            if (item != null && item.UnlockCost == 0)
+                AddUnlockedItem(item.SkinId);
         }
 
-        if (_availableNeckAccessories != null)
+        foreach (SheepNeckAccessoryData item in _availableNeckAccessories)
         {
-            foreach (SheepNeckAccessoryData accessory in _availableNeckAccessories)
-            {
-                if (accessory == null || accessory.UnlockCost != 0)
-                    continue;
+            if (item != null && item.UnlockCost == 0)
+                AddUnlockedItem(item.AccessoryId);
+        }
 
-                AddUnlockedItem(accessory.AccessoryId);
+        foreach (SheepWoolAdornmentData item in _availableWoolAdornments)
+        {
+            if (item != null && item.UnlockCost == 0)
+                AddUnlockedItem(item.AdornmentId);
+        }
+        foreach (SheepHatData item in _availableHats)
+        {
+            if (item == null)
+                continue;
+
+            Debug.Log(
+                "Checking hat: " + item.HatName +
+                " | ID: " + item.HatId +
+                " | Cost: " + item.UnlockCost
+            );
+
+            if (item.UnlockCost == 0)
+            {
+                AddUnlockedItem(item.HatId);
+
+                Debug.Log("FREE HAT UNLOCKED: " + item.HatId);
             }
         }
     }
@@ -237,6 +249,17 @@ public class SheepCustomisationUnlocks : MonoBehaviour
                 itemCost = accessory.UnlockCost;
             }
         }
+        if (_availableWoolAdornments != null)
+        {
+            foreach (SheepWoolAdornmentData adornment in _availableWoolAdornments)
+            {
+                if (adornment == null || adornment.AdornmentId != itemId)
+                    continue;
+
+                matchingItems++;
+                itemCost = adornment.UnlockCost;
+            }
+        }
 
         if (matchingItems != 1 || itemCost < 0)
         {
@@ -249,6 +272,10 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         }
 
         return itemCost;
+    }
+    public int GetUnlockCost(string itemId)
+    {
+        return GetItemCost(itemId);
     }
     
 
