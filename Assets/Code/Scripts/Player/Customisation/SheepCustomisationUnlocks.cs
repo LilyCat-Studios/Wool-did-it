@@ -88,7 +88,11 @@ public class SheepCustomisationUnlocks : MonoBehaviour
     {
         TryUnlockItem(accessoryId);
     }
-    
+
+    public void RequestUnlockWoolAdornment(string adornmentId)
+    {
+        TryUnlockItem(adornmentId);
+    }
     private void TryUnlockItem(string itemId)
     {
         if (!_isInitialized)

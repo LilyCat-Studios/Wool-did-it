@@ -84,6 +84,7 @@ GameObject:
   - component: {fileID: 4707657833661039127}
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 5683453409024300523}
+  - component: {fileID: 5973137987764167702}
   m_Layer: 0
   m_Name: SheepPreviewNeck
   m_TagString: Player
@@ -417,6 +418,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae1dfe363a290c248b670fd9b3a47dd0, type: 2}
   - {fileID: 11400000, guid: 4be10b30903fb4d418229dadebbc8847, type: 2}
   - {fileID: 11400000, guid: e812a5944d8be75479b10625445f1cc2, type: 2}
+--- !u!114 &5973137987764167702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02dfa0ecc90e43eb995b9795111f7269, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepWoolAdornmentCustomiser
+  _adornmentHolder: {fileID: 0}
+  _adornments: []
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0

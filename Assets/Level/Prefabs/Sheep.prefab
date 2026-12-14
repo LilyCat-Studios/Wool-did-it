@@ -62,6 +62,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1341970495145007792}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5056751661913628217
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5150359687661036727}
+  m_Layer: 0
+  m_Name: AdornmentHolder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5150359687661036727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5056751661913628217}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.016, y: 0.949, z: -0.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1341970495145007792}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6693415516059634508
 GameObject:
   m_ObjectHideFlags: 0
@@ -86,6 +117,7 @@ GameObject:
   - component: {fileID: 4707657833661039127}
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 5683453409024300523}
+  - component: {fileID: 3019249653645967470}
   m_Layer: 0
   m_Name: Sheep
   m_TagString: Player
@@ -476,6 +508,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ae1dfe363a290c248b670fd9b3a47dd0, type: 2}
   - {fileID: 11400000, guid: 4be10b30903fb4d418229dadebbc8847, type: 2}
   - {fileID: 11400000, guid: e812a5944d8be75479b10625445f1cc2, type: 2}
+--- !u!114 &3019249653645967470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02dfa0ecc90e43eb995b9795111f7269, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepWoolAdornmentCustomiser
+  _adornmentHolder: {fileID: 5150359687661036727}
+  _adornments:
+  - {fileID: 11400000, guid: 3545264bc51cd9e4cba889a885d1d579, type: 2}
+  - {fileID: 11400000, guid: 8cf5c447813c1284eab65174db00fee7, type: 2}
+  - {fileID: 11400000, guid: 4fd3fbd328aed6549b6e795832cd4f76, type: 2}
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
@@ -576,6 +625,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4100940571959591691}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5150359687661036727}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
 --- !u!4 &1341970495145007792 stripped

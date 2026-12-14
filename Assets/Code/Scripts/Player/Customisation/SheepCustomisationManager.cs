@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class SheepCustomisationManager : MonoBehaviour
@@ -12,8 +13,11 @@ public class SheepCustomisationManager : MonoBehaviour
     [SerializeField] private SheepHatCustomiser _previewHatCustomiser;
     [SerializeField] private SheepSkinCustomiser _previewSkinCustomiser;
     [SerializeField] private SheepNeckAccessoryCustomiser _previewNeckAccessoryCustomiser;
+    [SerializeField] private SheepWoolAdornmentCustomiser _previewWoolAdornmentCustomiser;
 
     private Material _selectedWoolMaterial;
+
+    // ---------------- HATS ----------------
 
     public void NextHat()
     {
@@ -62,6 +66,9 @@ public class SheepCustomisationManager : MonoBehaviour
 
         Debug.Log("Preview Hat Customiser connected!");
     }
+
+    // ---------------- SKINS ----------------
+
     public void NextSkin()
     {
         if (_skinCustomiser != null)
@@ -83,6 +90,7 @@ public class SheepCustomisationManager : MonoBehaviour
             _skinCustomiser.CurrentSkinId
         );
     }
+
     public void SetPreviewSkinCustomiser(SheepSkinCustomiser customiser)
     {
         _previewSkinCustomiser = customiser;
@@ -111,6 +119,8 @@ public class SheepCustomisationManager : MonoBehaviour
 
         _previewSkinCustomiser.SetWoolMaterial(material);
     }
+
+    // ---------------- NECK ACCESSORIES ----------------
 
     public void NextNeckAccessory()
     {
@@ -160,5 +170,55 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewNeckAccessoryCustomiser = customiser;
 
         Debug.Log("Preview Neck Accessory Customiser connected!");
+    }
+
+    public void NextWoolAdornment()
+    {
+        if (_previewWoolAdornmentCustomiser == null)
+        {
+            Debug.LogError("Preview Wool Adornment Customiser is missing!");
+            return;
+        }
+
+        _previewWoolAdornmentCustomiser.NextAdornment();
+    }
+
+    public void PreviousWoolAdornment()
+    {
+        if (_previewWoolAdornmentCustomiser == null)
+        {
+            Debug.LogError("Preview Wool Adornment Customiser is missing!");
+            return;
+        }
+
+        _previewWoolAdornmentCustomiser.PreviousAdornment();
+    }
+
+    public void BuySelectedWoolAdornment()
+    {
+        if (_previewWoolAdornmentCustomiser == null ||
+            _customisationUnlocks == null)
+        {
+            Debug.LogWarning("Wool adornment preview or unlock system is missing!");
+            return;
+        }
+
+        _customisationUnlocks.RequestUnlockWoolAdornment(
+            _previewWoolAdornmentCustomiser.CurrentAdornmentId
+        );
+    }
+
+    public void SetPreviewWoolAdornmentCustomiser(
+        SheepWoolAdornmentCustomiser customiser)
+    {
+        if (customiser == null)
+        {
+            Debug.LogError("Preview Wool Adornment Customiser is NULL!");
+            return;
+        }
+
+        _previewWoolAdornmentCustomiser = customiser;
+
+        Debug.Log("Preview Wool Adornment Customiser connected!");
     }
 }
