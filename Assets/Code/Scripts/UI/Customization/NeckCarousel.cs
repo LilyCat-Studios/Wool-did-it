@@ -37,6 +37,9 @@ public class NeckCarousel : MonoBehaviour
 
     [Header("Item Information")]
     [SerializeField] private CustomizationItemInfoUI _infoUI;
+    
+    [Header("Central Outfit Preview")]
+    [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
     private GameObject[] _displayedNecks = new GameObject[3];
 
@@ -60,6 +63,7 @@ public class NeckCarousel : MonoBehaviour
         CreateSheepPreview();
         RefreshCarousel();
         UpdateNeckInformation();
+        UpdateCentralNeck();
     }
 
     public void NextNeck()
@@ -71,6 +75,7 @@ public class NeckCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewNeck();
+        UpdateCentralNeck();
         UpdateNeckInformation();
 
         Debug.Log($"Next Neck: {_selectedIndex}");
@@ -87,6 +92,7 @@ public class NeckCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewNeck();
+        UpdateCentralNeck();
         UpdateNeckInformation();
 
         Debug.Log($"Previous Neck: {_selectedIndex}");
@@ -95,6 +101,17 @@ public class NeckCarousel : MonoBehaviour
     public void RefreshSelectedItemInfo()
     {
         UpdateNeckInformation();
+    }
+    
+    private void UpdateCentralNeck()
+    {
+        if (_centralOutfitPreview == null)
+        {
+            Debug.LogWarning("Central Outfit Preview is not assigned!", this);
+            return;
+        }
+
+        _centralOutfitPreview.SetNeckAccessory(_selectedIndex);
     }
 
     private void RefreshCarousel()

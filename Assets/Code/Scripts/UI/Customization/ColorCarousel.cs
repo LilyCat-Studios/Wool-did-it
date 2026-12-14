@@ -19,6 +19,9 @@ public class ColorCarousel : MonoBehaviour
 
     [Header("Item Information")]
     [SerializeField] private CustomizationItemInfoUI _infoUI;
+    
+    [Header("Central Outfit Preview")]
+    [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
     private GameObject _previewSheep;
     private SheepSkinCustomiser _previewSkinCustomiser;
@@ -131,8 +134,25 @@ public class ColorCarousel : MonoBehaviour
 
         // Update name, cost and unlock status.
         UpdateColorInformation();
+        UpdateCentralColor();
 
         Debug.Log("Selected wool color: " + selectedSkin.SkinName);
+    }
+    
+    private void UpdateCentralColor()
+    {
+        if (_centralOutfitPreview == null)
+        {
+            Debug.LogWarning(
+                "Central Outfit Preview is not assigned in ColorCarousel!",
+                this
+            );
+            return;
+        }
+
+        SheepSkinData selectedSkin = _skinData[_selectedIndex];
+
+        _centralOutfitPreview.SetWoolColor(selectedSkin.WoolMaterial);
     }
 
     private void UpdateColorInformation()

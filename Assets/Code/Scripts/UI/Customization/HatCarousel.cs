@@ -37,6 +37,9 @@ public class HatCarousel : MonoBehaviour
     [Header("Item Information")]
     [SerializeField] private SheepHatData[] _hatData;
     [SerializeField] private CustomizationItemInfoUI _infoUI;
+    
+    [Header("Central Outfit Preview")]
+    [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
     private GameObject[] displayedHats = new GameObject[3];
     private GameObject _previewSheep;
@@ -49,6 +52,7 @@ public class HatCarousel : MonoBehaviour
         CreateSheepPreview();
         RefreshCarousel();
         UpdateHatInformation();
+        UpdateCentralHat();
     }
 
     public void NextHat()
@@ -60,6 +64,7 @@ public class HatCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewHat();
+        UpdateCentralHat();
         UpdateHatInformation();
 
         Debug.Log($"Next hat: {selectedIndex}");
@@ -77,6 +82,7 @@ public class HatCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewHat();
+        UpdateCentralHat();
         UpdateHatInformation();
 
         Debug.Log($"Previous hat: {selectedIndex}");
@@ -286,6 +292,7 @@ public class HatCarousel : MonoBehaviour
 
         _customisationManager.SetPreviewHatCustomiser(previewCustomiser);
         UpdatePreviewHat();
+        UpdateHatInformation();
 
         Debug.Log("Sheep preview successfully created!");
     }
@@ -299,6 +306,21 @@ public class HatCarousel : MonoBehaviour
 
         _previewCustomiser.SelectHat(selectedIndex);
     }
+    
+    private void UpdateCentralHat()
+    {
+        if (_centralOutfitPreview == null)
+        {
+            Debug.LogWarning(
+                "Central Outfit Preview is not assigned in HatCarousel!",
+                this
+            );
+            return;
+        }
+
+        _centralOutfitPreview.SetHat(selectedIndex);
+    }
+    
     private void FitSheepInPreviewBox(GameObject sheep, BoxCollider box)
     {
         if (sheep == null || box == null)

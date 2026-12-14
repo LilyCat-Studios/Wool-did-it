@@ -7,6 +7,16 @@ public class ShopUIInitializer : MonoBehaviour
 
     public void InitializeShopUIs(SheepCustomisationUnlocks unlocks)
     {
+        if (unlocks == null)
+        {
+            Debug.LogError(
+                "Cannot initialize shop UI: Unlock system is null!",
+                this
+            );
+
+            return;
+        }
+
         foreach (CustomizationItemInfoUI shopUI in _shopInfoUIs)
         {
             if (shopUI != null)
@@ -14,5 +24,7 @@ public class ShopUIInitializer : MonoBehaviour
                 shopUI.SetUnlockSystem(unlocks);
             }
         }
+
+        Debug.Log("All shop UIs initialized!", this);
     }
 }

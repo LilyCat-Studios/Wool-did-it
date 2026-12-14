@@ -14,10 +14,15 @@ public class SheepCustomisationManager : MonoBehaviour
     [SerializeField] private SheepSkinCustomiser _previewSkinCustomiser;
     [SerializeField] private SheepNeckAccessoryCustomiser _previewNeckAccessoryCustomiser;
     [SerializeField] private SheepWoolAdornmentCustomiser _previewWoolAdornmentCustomiser;
+    
+    [Header("Central Outfit Preview")]
+    [SerializeField] private SheepHatCustomiser _centralHatCustomiser;
+    [SerializeField] private SheepSkinCustomiser _centralSkinCustomiser;
+    [SerializeField] private SheepNeckAccessoryCustomiser _centralNeckCustomiser;
+    [SerializeField] private SheepWoolAdornmentCustomiser _centralAdornmentCustomiser;
 
     private Material _selectedWoolMaterial;
-
-    // ---------------- HATS ----------------
+    
 
     public void NextHat()
     {

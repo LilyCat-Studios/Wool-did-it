@@ -35,6 +35,9 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
     [Header("Shop")]
     [SerializeField] private HatShopInteraction _shopInteraction;
+    
+    [Header("Central Outfit Preview")]
+    [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
     private int _selectedIndex;
 
@@ -60,6 +63,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
         CreateSheepPreview();
         RefreshCarousel();
         UpdateAdornmentInformation();
+        UpdateCentralAdornment();
     }
 
     public void NextAdornment()
@@ -72,6 +76,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewAdornment();
+        UpdateCentralAdornment();
         UpdateAdornmentInformation();
 
         Debug.Log($"Next Adornment: {_selectedIndex}");
@@ -88,9 +93,21 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         RefreshCarousel();
         UpdatePreviewAdornment();
+        UpdateCentralAdornment();
         UpdateAdornmentInformation();
 
         Debug.Log($"Previous Adornment: {_selectedIndex}");
+    }
+    
+    private void UpdateCentralAdornment()
+    {
+        if (_centralOutfitPreview == null)
+        {
+            Debug.LogWarning("Central Outfit Preview is not assigned!", this);
+            return;
+        }
+
+        _centralOutfitPreview.SetWoolAdornment(_selectedIndex);
     }
 
     private void RefreshCarousel()

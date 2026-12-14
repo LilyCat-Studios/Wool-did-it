@@ -96,6 +96,107 @@ public class SheepCustomisationUnlocks : MonoBehaviour
     {
         TryUnlockItem(adornmentId);
     }
+    
+public bool TryPurchaseOutfit(
+    string hatId,
+    string skinId,
+    string neckAccessoryId,
+    string woolAdornmentId)
+{
+    if (!_isInitialized)
+    {
+        Debug.LogError("Unlocks are not initialized!", this);
+        return false;
+    }
+
+    string[] itemIds =
+    {
+        hatId,
+        skinId,
+        neckAccessoryId,
+        woolAdornmentId
+    };
+    
+    foreach (string itemId in itemIds)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+        {
+            Debug.LogError("An outfit item has an empty ID!", this);
+            return false;
+        }
+    }
+    
+    int totalCost = 0;
+    List<string> itemsToUnlock = new List<string>();
+
+    foreach (string itemId in itemIds)
+    {
+        if (itemsToUnlock.Contains(itemId))
+            continue;
+
+        if (IsUnlocked(itemId))
+            continue;
+
+        int cost = GetItemCost(itemId);
+
+        if (cost < 0)
+        {
+            Debug.LogError("Unknown or duplicate item ID: " + itemId, this);
+            return false;
+        }
+
+        totalCost += cost;
+        itemsToUnlock.Add(itemId);
+    }
+
+    if (itemsToUnlock.Count == 0)
+    {
+        Debug.Log("The complete outfit is already unlocked!");
+        return true;
+    }
+
+    PlayerPoints playerPoints = GetComponent<PlayerPoints>();
+
+    if (playerPoints == null || !playerPoints.IsInitialized)
+    {
+        Debug.LogError("PlayerPoints is not initialized!", this);
+        return false;
+    }
+    
+    if (totalCost > 0 &&
+        !playerPoints.TrySpendPoints(totalCost))
+    {
+        Debug.Log("Not enough points for the complete outfit!");
+        return false;
+    }
+    
+    foreach (string itemId in itemsToUnlock)
+    {
+        _unlockedItemIds.Add(itemId);
+    }
+    
+    if (!SaveUnlockedItems())
+    {
+        foreach (string itemId in itemsToUnlock)
+        {
+            _unlockedItemIds.Remove(itemId);
+        }
+
+        if (totalCost > 0)
+            playerPoints.TryAddPoints(totalCost);
+
+        Debug.LogError("Outfit purchase failed. Changes were reverted!", this);
+        return false;
+    }
+
+    Debug.Log(
+        $"Complete outfit purchased! Items: {itemsToUnlock.Count}, " +
+        $"Total cost: {totalCost}"
+    );
+
+    return true;
+}
+
     private void TryUnlockItem(string itemId)
     {
         if (!_isInitialized)

@@ -1,3 +1,4 @@
+
 using TMPro;
 using UnityEngine;
 
@@ -10,6 +11,11 @@ public class CustomizationItemInfoUI : MonoBehaviour
 
     private SheepCustomisationUnlocks _customisationUnlocks;
 
+    private string _currentItemName;
+    private string _currentItemId;
+    private int _currentItemCost;
+    private bool _hasItem;
+
     public void SetUnlockSystem(SheepCustomisationUnlocks unlocks)
     {
         _customisationUnlocks = unlocks;
@@ -21,33 +27,48 @@ public class CustomizationItemInfoUI : MonoBehaviour
                 : "NULL"),
             this
         );
+        
+        if (_hasItem)
+        {
+            RefreshItem();
+        }
     }
 
     public void UpdateItem(string itemName, string itemId, int itemCost)
     {
+        _currentItemName = itemName;
+        _currentItemId = itemId;
+        _currentItemCost = itemCost;
+        _hasItem = true;
+
+        RefreshItem();
+    }
+
+    private void RefreshItem()
+    {
+        if (!_hasItem)
+            return;
+
         if (_itemNameText != null)
-            _itemNameText.text = itemName;
+            _itemNameText.text = _currentItemName;
 
         if (_itemCostText != null)
-            _itemCostText.text = itemCost + " points";
-
+            _itemCostText.text = _currentItemCost + " points";
+        
         if (_customisationUnlocks == null)
-        {
-            Debug.LogWarning(
-                "Customisation Unlocks reference is missing!",
-                this
-            );
             return;
-        }
 
-        bool isUnlocked = _customisationUnlocks.IsUnlocked(itemId);
+        bool isUnlocked =
+            _customisationUnlocks.IsUnlocked(_currentItemId);
 
         if (_unlockStatusText != null)
-            _unlockStatusText.text = isUnlocked ? "Unlocked" : "Locked";
+        {
+            _unlockStatusText.text =
+                isUnlocked ? "Unlocked" : "Locked";
+        }
 
         Debug.Log(
-            "UI checking item: " + itemId +
-            " | Instance: " + _customisationUnlocks.GetInstanceID() +
+            "UI checking item: " + _currentItemId +
             " | Is unlocked: " + isUnlocked,
             this
         );
@@ -55,6 +76,12 @@ public class CustomizationItemInfoUI : MonoBehaviour
 
     public void ClearItem()
     {
+        _hasItem = false;
+
+        _currentItemName = "";
+        _currentItemId = "";
+        _currentItemCost = 0;
+
         if (_itemNameText != null)
             _itemNameText.text = "";
 
