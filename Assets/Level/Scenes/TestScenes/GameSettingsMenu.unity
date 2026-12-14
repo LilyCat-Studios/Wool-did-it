@@ -7131,7 +7131,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::HUDSettings
   _hudToggle: {fileID: 615615292}
-  _crossHairToggle: {fileID: 0}
+  _crossHairToggle: {fileID: 1940198067}
 --- !u!114 &615615292
 MonoBehaviour:
   m_ObjectHideFlags: 0
