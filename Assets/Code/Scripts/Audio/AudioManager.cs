@@ -24,6 +24,10 @@ public class AudioManager : MonoBehaviour
         public AudioSource Source { get; }
         public bool InUse { get; set; }
         public int SoundId { get; set; }
+        public SoundSettings Settings { get; set; }
+        public float NextPlayTime { get; set; } = -1f;
+        public Transform FollowTarget { get; set; }
+        public bool IsFollowing { get; set; }
 
         public AudioSlot(AudioSource source)
         {
@@ -44,6 +48,7 @@ public class AudioManager : MonoBehaviour
     private readonly List<AudioSlot> _slots = new List<AudioSlot>();
     // ID 0 is reserved for invalid sounds
     private int _nextSoundId = 1;
+    private float _audioTime;
     
     internal int PoolSize => _slots.Count;
     internal int EnabledCount { get; private set; }
@@ -75,18 +80,39 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    private void Update()
+    private void LateUpdate()
     {
+        _audioTime += Time.unscaledDeltaTime;
+
         foreach (AudioSlot slot in _slots)
         {
-            if (slot.InUse && !slot.Source.isPlaying)
+            if (!slot.InUse)
+            {
+                continue;
+            }
+
+            if (slot.IsFollowing)
+            {
+                UpdateFollow(slot);
+            }
+
+            if (!slot.InUse || slot.Source.isPlaying)
+            {
+                continue;
+            }
+
+            if (slot.Settings.UsesInterval)
+            {
+                UpdateInterval(slot);
+            }
+            else
             {
                 ReleaseSlot(slot);
             }
         }
     }
 
-    public SoundReference Play(SoundSettings settings, Vector3? position = null)
+    public SoundReference Play(SoundSettings settings, Vector3? position = null, Transform follow = null)
     {
         AudioClip clip = settings?.GetClip();
 
@@ -107,6 +133,15 @@ public class AudioManager : MonoBehaviour
         AudioSlot slot = _slots[index];
         slot.InUse = true;
         slot.SoundId = _nextSoundId++;
+        slot.Settings = settings;
+        slot.NextPlayTime = -1f;
+        slot.FollowTarget = follow;
+        slot.IsFollowing = follow != null && settings.Is3D;
+
+        if (position == null && follow != null)
+        {
+            position = follow.position;
+        }
 
         ApplySettings(slot.Source, settings, clip, position);
         slot.Source.Play();
@@ -166,6 +201,49 @@ public class AudioManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         StopAll();
+    }
+
+    private void UpdateInterval(AudioSlot slot)
+    {
+        if (slot.NextPlayTime < 0f)
+        {
+            slot.NextPlayTime = _audioTime + slot.Settings.Interval;
+            return;
+        }
+
+        if (_audioTime < slot.NextPlayTime)
+        {
+            return;
+        }
+
+        AudioClip clip = slot.Settings.GetClip();
+
+        if (clip == null)
+        {
+            ReleaseSlot(slot);
+            return;
+        }
+
+        slot.Source.clip = clip;
+        slot.Source.pitch = slot.Settings.GetPitch();
+        slot.Source.Play();
+        slot.NextPlayTime = -1f;
+    }
+
+    private void UpdateFollow(AudioSlot slot)
+    {
+        if (slot.FollowTarget != null)
+        {
+            slot.Source.transform.position = slot.FollowTarget.position;
+            return;
+        }
+
+        slot.IsFollowing = false;
+
+        if (slot.Settings.Loops)
+        {
+            ReleaseSlot(slot);
+        }
     }
 
     private void ApplySettings(AudioSource source, SoundSettings settings, AudioClip clip, Vector3? position)
@@ -240,6 +318,10 @@ public class AudioManager : MonoBehaviour
         slot.Source.Stop();
         slot.Source.clip = null;
         slot.InUse = false;
+        slot.Settings = null;
+        slot.NextPlayTime = -1f;
+        slot.FollowTarget = null;
+        slot.IsFollowing = false;
 
         if (EnabledCount > _basePoolSize)
         {

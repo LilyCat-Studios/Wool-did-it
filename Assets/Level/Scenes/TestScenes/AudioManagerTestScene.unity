@@ -346,6 +346,70 @@ MonoBehaviour:
     _maxDistance: 100
     _rolloffMode: 0
   _soundPosition: {fileID: 0}
+  _variedSound:
+    _clips:
+    - {fileID: 8300000, guid: 78b136d6001d7b041ad9e1e0ae59f642, type: 3}
+    _category: 0
+    _volume: 1
+    _randomizePitch: 1
+    _pitchMultiplier: 1
+    _pitchMin: 0.8
+    _pitchMax: 1.2
+    _loop: 0
+    _interval: 0
+    _is3D: 0
+    _minDistance: 1
+    _maxDistance: 100
+    _rolloffMode: 0
+  _randomClipSound:
+    _clips:
+    - {fileID: 8300000, guid: 78b136d6001d7b041ad9e1e0ae59f642, type: 3}
+    - {fileID: 8300000, guid: f8ceed52e9589ce418a32d60bebe79f1, type: 3}
+    - {fileID: 8300000, guid: ab430ff409e079447a0afb4c0b4f4d4d, type: 3}
+    - {fileID: 8300000, guid: 4ed3563008934a742b9d3517a7f1b694, type: 3}
+    - {fileID: 8300000, guid: 014b5b842d907cf4f8998c217e864338, type: 3}
+    _category: 0
+    _volume: 1
+    _randomizePitch: 0
+    _pitchMultiplier: 1
+    _pitchMin: 0.8
+    _pitchMax: 1.2
+    _loop: 0
+    _interval: 0
+    _is3D: 0
+    _minDistance: 1
+    _maxDistance: 100
+    _rolloffMode: 0
+  _intervalSound:
+    _clips:
+    - {fileID: 8300000, guid: 78b136d6001d7b041ad9e1e0ae59f642, type: 3}
+    _category: 0
+    _volume: 1
+    _randomizePitch: 1
+    _pitchMultiplier: 1
+    _pitchMin: 0.8
+    _pitchMax: 1.2
+    _loop: 0
+    _interval: 0.4
+    _is3D: 0
+    _minDistance: 1
+    _maxDistance: 100
+    _rolloffMode: 0
+  _orbitSound:
+    _clips:
+    - {fileID: 8300000, guid: 351e39fcca4c45047bc715cfcb5d4539, type: 3}
+    _category: 0
+    _volume: 1
+    _randomizePitch: 0
+    _pitchMultiplier: 1
+    _pitchMin: 0.8
+    _pitchMax: 1.2
+    _loop: 0
+    _interval: 0
+    _is3D: 1
+    _minDistance: 2
+    _maxDistance: 100
+    _rolloffMode: 0
 --- !u!4 &1889058105
 Transform:
   m_ObjectHideFlags: 0
