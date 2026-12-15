@@ -8,7 +8,7 @@ public readonly struct SoundReference
     internal readonly int SlotIndex;
     internal readonly int SoundId;
 
-    public bool IsValid => SoundId >= 0;
+    public bool IsValid => SoundId > 0;
 
     internal SoundReference(int slotIndex, int soundId)
     {
@@ -263,7 +263,6 @@ public class AudioManager : MonoBehaviour
         if (position == null)
         {
             Debug.LogWarning("3D sound requires a position.");
-            return;
         }
 
         source.spatialBlend = 1f;
@@ -353,6 +352,7 @@ public class AudioManager : MonoBehaviour
 
         AudioSource source = sourceObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
+        source.Stop();
 
         EnabledCount++;
         return new AudioSlot(source);
