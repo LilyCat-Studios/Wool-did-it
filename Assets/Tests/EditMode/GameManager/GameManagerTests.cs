@@ -1,5 +1,6 @@
 using System.Reflection;
 using NUnit.Framework;
+using PurrNet;
 using UnityEngine;
 
 public class GameManagerTests
@@ -161,6 +162,33 @@ public class GameManagerTests
     public void GetDogDragCount_ReturnsZeroForUnknownPlayer()
     {
         Assert.AreEqual(0, _gameManager.GetDogDragCount("UnknownPlayer"));
+    }
+
+    [Test]
+    public void GetPersonalStatsForPlayer_AggregatesPlayerStatisticsAndCluePickups()
+    {
+        PlayerID playerId = default;
+        string id = playerId.ToString();
+
+        InvokePrivateMethod("RegisterTaskCompletedOnServer", id, Task.CollectingEggs);
+        InvokePrivateMethod("RegisterTaskCompletedOnServer", id, Task.CleaningTheBarn);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", id);
+        InvokePrivateMethod("RegisterDogDragOnServer", id);
+
+        GameObject clue = new("Clue");
+        _gameManager.RegisterCluePickup(id, clue, null);
+        _gameManager.RegisterCluePickup(id, clue, null);
+
+        PersonalEndGameStats stats = _gameManager.GetPersonalStatsForPlayer(playerId);
+
+        Assert.AreEqual(2, stats.TasksCompleted.Count);
+        Assert.AreEqual(10, stats.TasksCompleted.Points);
+        Assert.AreEqual(1, stats.EggsDestroyed.Count);
+        Assert.AreEqual(1, stats.TimesDraggedByDog.Count);
+        Assert.AreEqual(2, stats.CluesPickedUp.Count);
+        Assert.AreEqual(30, stats.TotalPoints);
+
+        Object.DestroyImmediate(clue);
     }
 
     // Clues
