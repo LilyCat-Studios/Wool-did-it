@@ -14,6 +14,7 @@ public class OutfitPurchaseUI : MonoBehaviour
     [SerializeField] private OutfitItemRowUI _itemRowPrefab;
     [SerializeField] private TMP_Text _totalPriceText;
     [SerializeField] private TMP_Text _feedbackText;
+    [SerializeField] private TMP_Text _currentPoints;
 
     private readonly List<GameObject> _createdRows = new();
 
@@ -94,6 +95,8 @@ public class OutfitPurchaseUI : MonoBehaviour
 
         if (_totalPriceText != null)
             _totalPriceText.text = totalPrice + " Points";
+       
+        RefreshCurrentPoints();
     }
 
     public void PurchaseOutfit()
@@ -127,6 +130,8 @@ public class OutfitPurchaseUI : MonoBehaviour
         {
             ShowFeedback("Purchase failed! Not enough points or an error occurred.");
         }
+        
+        RefreshCurrentPoints();
     }
 
     private void ShowFeedback(string message)
@@ -149,5 +154,17 @@ public class OutfitPurchaseUI : MonoBehaviour
         }
 
         _createdRows.Clear();
+    }
+    private void RefreshCurrentPoints()
+    {
+        if (_currentPoints == null || _unlockSystem == null)
+            return;
+
+        PlayerPoints points = _unlockSystem.GetComponent<PlayerPoints>();
+
+        if (points == null)
+            return;
+
+        _currentPoints.text = points.CurrentPoints + " Points";
     }
 }
