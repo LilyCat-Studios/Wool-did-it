@@ -6,6 +6,8 @@ public class Egg : NetworkBehaviour, IInteractable
     private EggManager _eggManager;
     private bool _hasBeenTriggered;
 
+    public bool CanBePickedUp => !_hasBeenTriggered;
+
     public void Initialize(EggManager eggManager)
     {
         _eggManager = eggManager;
@@ -38,9 +40,22 @@ public class Egg : NetworkBehaviour, IInteractable
     public int InteractionPriority { get; }
     public void Interact(PlayerInteractor player)
     {
-        if (player._activeHoldTarget is Basket)
-        {
-            _eggManager.HandleEggPickUp(this);
-        }
+        if (player != null && player._activeHoldTarget is Basket basket)
+            player.Sheep.RequestCollectEgg(basket, this);
+    }
+
+    internal bool PickUpServer()
+    {
+        if (!isServer || !CanBePickedUp)
+            return false;
+
+        _hasBeenTriggered = true;
+        if (_eggManager != null)
+            _eggManager.HandleEggPickUp();
+        else
+            Debug.LogError("EggManager reference is missing!");
+
+        Destroy(gameObject);
+        return true;
     }
 }

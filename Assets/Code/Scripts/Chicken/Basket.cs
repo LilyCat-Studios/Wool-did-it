@@ -11,8 +11,10 @@ public class Basket : NetworkBehaviour, IInteractable
     private Rigidbody _rigidbody;
     private Collider[] _colliders;
     private SyncVar<int> _eggCount = new(0);
+    private SheepController _activeCarrier;
 
     public bool IsHeld => _carrier.value != null;
+    public int EggCount => _eggCount.value;
     public int InteractionPriority => 0;
     
 
@@ -26,7 +28,7 @@ public class Basket : NetworkBehaviour, IInteractable
         {
             player.Sheep.RequestPickupBasket(this);
         }
-        else
+        else if (IsCarriedBy(player.Sheep))
         {
             player.Sheep.RequestDropBasket(this);
         }
@@ -54,7 +56,7 @@ public class Basket : NetworkBehaviour, IInteractable
         if (asServer)
             _carrier.value = null;
 
-        ApplyHeldState(null);
+        HandleCarrierChanged(null);
         base.OnDespawned(asServer);
     }
 
@@ -80,10 +82,31 @@ public class Basket : NetworkBehaviour, IInteractable
     {
         if (!isServer) return;
         _carrier.value = sheep;
-        ApplyHeldState(sheep);  
+        HandleCarrierChanged(sheep);
     }
 
-    private void HandleCarrierChanged(SheepController carrier) => ApplyHeldState(carrier);
+    private void HandleCarrierChanged(SheepController carrier)
+    {
+        if (_activeCarrier != null && _activeCarrier.isOwner)
+        {
+            PlayerInteractor previousInteractor = _activeCarrier.GetComponent<PlayerInteractor>();
+            if (previousInteractor != null && previousInteractor._activeHoldTarget == this)
+                previousInteractor.SetActiveHoldTarget(null);
+        }
+
+        _activeCarrier = carrier;
+        ApplyHeldState(carrier);
+
+        if (carrier != null && carrier.isOwner)
+        {
+            PlayerInteractor interactor = carrier.GetComponent<PlayerInteractor>();
+            if (interactor != null)
+                interactor.SetActiveHoldTarget(this);
+        }
+    }
+
+    public bool IsCarriedBy(SheepController sheep) =>
+        sheep != null && _carrier.value == sheep;
     
     internal void ApplyHeldState(SheepController carrier)
     {
@@ -117,9 +140,14 @@ public class Basket : NetworkBehaviour, IInteractable
         }
     }
     
-    public bool AddEggToBasket()
+    public bool CanAddEgg => _eggCount.value < 5;
+
+    internal bool AddEggToBasketServer()
     {
-        if (_eggCount.value < 5)
+        if (!isServer)
+            return false;
+
+        if (CanAddEgg)
         {
             _eggCount.value++;
             Debug.Log($"Egg added to basket. Total eggs: {_eggCount.value}");
@@ -129,8 +157,11 @@ public class Basket : NetworkBehaviour, IInteractable
         return false;
     }
     
-    public int DepositEggs()
+    internal int DepositEggsServer()
     {
+        if (!isServer)
+            return 0;
+
         if (_eggCount.value > 0)
         {
             Debug.Log($"Deposited {_eggCount.value} eggs.");

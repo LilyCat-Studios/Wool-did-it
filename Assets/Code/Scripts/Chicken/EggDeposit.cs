@@ -5,14 +5,21 @@ public class EggDeposit : NetworkBehaviour, IInteractable
 {
     private SyncVar<int> _eggCount = new(0);
 
-    
+    public int EggCount => _eggCount.value;
+
     public int InteractionPriority { get; }
     public void Interact(PlayerInteractor player)
     {
         if (player._activeHoldTarget is Basket basket)
-        {
-            _eggCount.value += basket.DepositEggs();
-            Debug.Log("Egg deposit " + _eggCount.value);
-        }
+            player.Sheep.RequestDepositEggs(basket, this);
+    }
+
+    internal void AddEggsServer(int eggCount)
+    {
+        if (!isServer || eggCount <= 0)
+            return;
+
+        _eggCount.value += eggCount;
+        Debug.Log("Egg deposit " + _eggCount.value);
     }
 }

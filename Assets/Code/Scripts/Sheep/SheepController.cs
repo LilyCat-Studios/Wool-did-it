@@ -145,13 +145,10 @@ public class SheepController : NetworkBehaviour
     [ServerRpc(requireOwnership: true)]
     private void PickupBasketServer(Basket basket)
     {
-        if (basket.IsHeld) return;
-        
+        if (basket == null || basket.IsHeld || !InRange(basket.transform.position))
+            return;
+
         basket.SetCarrierServer(this);
-        
-        PlayerInteractor player = GetComponent<PlayerInteractor>();
-        player.SetActiveHoldTarget(basket);
-        
     }
     
     public void RequestDropBasket(Basket basket)
@@ -163,13 +160,59 @@ public class SheepController : NetworkBehaviour
     [ServerRpc(requireOwnership: true)]
     private void DropBasketServer(Basket basket)
     {
-        if (basket.IsHeld)
-        {
+        if (basket != null && basket.IsCarriedBy(this))
             basket.SetCarrierServer(null);
-            
-            PlayerInteractor player = GetComponent<PlayerInteractor>();
-            player.SetActiveHoldTarget(null);
-        }
+    }
+
+    public void RequestCollectEgg(Basket basket, Egg egg)
+    {
+        if (isOwner && basket != null && egg != null)
+            CollectEggServer(basket, egg);
+    }
+
+    [ServerRpc(requireOwnership: true)]
+    private void CollectEggServer(Basket basket, Egg egg, RPCInfo info = default)
+    {
+        if (!info.asServer ||
+            basket == null ||
+            egg == null ||
+            !basket.IsCarriedBy(this) ||
+            !basket.CanAddEgg ||
+            !egg.CanBePickedUp ||
+            !InRange(egg.transform.position))
+            return;
+
+        if (!egg.PickUpServer() || !basket.AddEggToBasketServer())
+            return;
+
+        GameManager.Instance?.RegisterEggPickUpFromServer(info.sender.ToString());
+    }
+
+    public void RequestDepositEggs(Basket basket, EggDeposit deposit)
+    {
+        if (isOwner && basket != null && deposit != null)
+            DepositEggsServer(basket, deposit);
+    }
+
+    [ServerRpc(requireOwnership: true)]
+    private void DepositEggsServer(Basket basket, EggDeposit deposit, RPCInfo info = default)
+    {
+        if (!info.asServer ||
+            basket == null ||
+            deposit == null ||
+            !basket.IsCarriedBy(this) ||
+            !InRange(deposit.transform.position))
+            return;
+
+        int depositedEggs = basket.DepositEggsServer();
+        if (depositedEggs <= 0)
+            return;
+
+        deposit.AddEggsServer(depositedEggs);
+        GameManager.Instance?.RegisterEggDepositFromServer(
+            info.sender.ToString(),
+            depositedEggs
+        );
     }
     
     #endregion

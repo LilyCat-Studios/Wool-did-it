@@ -45,6 +45,8 @@ public class EggManager : MonoBehaviour
         // Ask the GameManager to register the destroyed egg.
         if (GameManager.Instance != null)
             GameManager.Instance.RequestEggDestroyed();
+        else
+            Debug.LogError("GameManager reference is missing in EggManager!");
 
         ChickenAI[] chickens = FindObjectsByType<ChickenAI>(FindObjectsSortMode.None);
 
@@ -59,11 +61,10 @@ public class EggManager : MonoBehaviour
                 chicken.BecomeAngry(player);
         }
     }
-    public void HandleEggPickUp(Egg egg)
+    public void HandleEggPickUp()
     {
         if (_activeEggCount > 0)
             _activeEggCount--;
-        Destroy(egg.gameObject);
         Debug.Log($"Active eggs: {_activeEggCount}");
     }
 }

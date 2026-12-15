@@ -189,6 +189,7 @@ public class PlayerInteractor : NetworkBehaviour
 
         // Find the closest interactable object around the player
         IInteractable closest = GetClosestInteractable();
+        Debug.Log($"Trying to interact with: {closest?.GetType()}");
 
         // If currently holding a clue or basket, pressing E interacts with it (drops it)
         if (_activeHoldTarget != null)
@@ -197,18 +198,13 @@ public class PlayerInteractor : NetworkBehaviour
             {
                 //TODO: Make function handleBasketInteract() to make it easier to read and maintain.
                 //pick up closest egg. If none, drop basket.
-                Debug.Log($"Closest interactable: {closest?.GetType()}");
-                if (closest?.GetType() == typeof(Egg))
+                if (closest is Egg)
                 {
-                    if (basket.AddEggToBasket())
-                    {
-                        closest.Interact(this);
-                        return;
-                    }
+                    closest.Interact(this);
                     return;
                 }
 
-                if (closest?.GetType() == typeof(EggDeposit))
+                if (closest is EggDeposit)
                 {
                     closest.Interact(this);
                     return;
