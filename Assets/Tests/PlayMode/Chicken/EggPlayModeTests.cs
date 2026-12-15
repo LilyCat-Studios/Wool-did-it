@@ -8,7 +8,9 @@ public class EggPlayModeTests
     private GameObject _eggObject;
     private GameObject _playerObject;
     private GameObject _managerObject;
+    private GameObject _gameManagerObject;
 
+    private GameManager _gameManager;
     private EggManager _eggManager;
     private Egg _egg;
 
@@ -18,6 +20,9 @@ public class EggPlayModeTests
         _managerObject = new GameObject("EggManager");
         _eggManager = _managerObject.AddComponent<EggManager>();
 
+        _gameManagerObject = new GameObject("GameManager");
+        _gameManager = _gameManagerObject.AddComponent<GameManager>();
+        
         _eggObject = new GameObject("Egg");
         _eggObject.transform.position = Vector3.zero;
 
@@ -43,6 +48,7 @@ public class EggPlayModeTests
         Object.Destroy(_eggObject);
         Object.Destroy(_playerObject);
         Object.Destroy(_managerObject);
+        Object.Destroy(_gameManagerObject);
     }
 
     [UnityTest]
