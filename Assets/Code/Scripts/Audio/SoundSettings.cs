@@ -25,9 +25,9 @@ public class SoundSettings
 
     [Header("Pitch")]
     [SerializeField] private bool _randomizePitch;
-    [SerializeField, Range(_minPitch, _maxPitch)] private float _pitchMulitplier = 1f;
-    [SerializeField, Range(_minPitch, _maxPitch)] private float _pitchMin = _minPitch;
-    [SerializeField, Range(_minPitch, _maxPitch)] private float _pitchMax = _maxPitch;
+    [SerializeField, Range(_minPitch, _maxPitch)] private float _pitchMultiplier = 1f;
+    [SerializeField, Range(_minPitch, _maxPitch)] private float _pitchMin = 0.8f;
+    [SerializeField, Range(_minPitch, _maxPitch)] private float _pitchMax = 1.2f;
 
     [Header("Repeat")]
     [SerializeField] private bool _loop;
@@ -67,7 +67,7 @@ public class SoundSettings
     {
         if (!_randomizePitch)
         {
-            return Mathf.Clamp(_pitchMulitplier, _minPitch, _maxPitch);
+            return Mathf.Clamp(_pitchMultiplier, _minPitch, _maxPitch);
         }
 
         float low = Mathf.Min(_pitchMin, _pitchMax);
