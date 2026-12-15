@@ -156,7 +156,8 @@ public class BaahWheelInputTests : InputTestFixture
         {
             playerInput.enabled = false;
         }
-
+        
+        
         _inputManager = null;
         _controller = null;
         _view = null;
