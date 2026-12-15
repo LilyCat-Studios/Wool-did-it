@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using Unity.Cinemachine;
 using PurrNet;
@@ -33,6 +32,7 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
 
     public int InteractionPriority => _activePriority;
 
+    // Set the camera and shop UI to inactive initially.
     private void Start()
     {
         if (_shopCamera != null)
@@ -48,6 +48,7 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
             _outfitPurchaseCanvas.SetActive(false);
     }
 
+    // Toggle the shop when the player interacts.
     public void Interact(PlayerInteractor player)
     {
         _isInteracting = !_isInteracting;
@@ -80,9 +81,10 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
         if (_interactionCollider != null)
             _interactionCollider.enabled = !_isInteracting;
 
-        player.SetActiveInteractable(this, _isInteracting);
+        player.SetActiveCanvas(this, _isInteracting);
     }
 
+    // Find the local player's sheep model using network ownership.
     private void FindLocalPlayerModel()
     {
         SheepMovement[] players =
@@ -112,12 +114,14 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
         Debug.LogError("Local player's sheep was not found!", this);
     }
 
+    // Show or hide the local player's sheep model.
     private void SetPlayerModelVisible(bool visible)
     {
         if (_playerModel != null)
             _playerModel.SetActive(visible);
     }
 
+    // Refresh the information for the currently selected shop items.
     private void RefreshSelectedItemInfo()
     {
         if (_hatCarousel != null)
@@ -133,6 +137,7 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
             _woolAdornmentCarousel.RefreshSelectedItemInfo();
     }
 
+    // Register the preview sheep and set its visibility.
     public void SetSheepPreview(GameObject preview)
     {
         _sheepPreview = preview;

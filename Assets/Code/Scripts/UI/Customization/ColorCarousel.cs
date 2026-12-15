@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ColorCarousel : MonoBehaviour
@@ -19,13 +18,14 @@ public class ColorCarousel : MonoBehaviour
 
     [Header("Item Information")]
     [SerializeField] private CustomizationItemInfoUI _infoUI;
-    
+
     [Header("Central Outfit Preview")]
     [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
     private GameObject _previewSheep;
     private SheepSkinCustomiser _previewSkinCustomiser;
 
+    // Create the preview sheep and select the starting color.
     private void Start()
     {
         CreateSheepPreview();
@@ -39,6 +39,7 @@ public class ColorCarousel : MonoBehaviour
         SelectColor(_selectedIndex);
     }
 
+    // Create an independent sheep for the color preview.
     private void CreateSheepPreview()
     {
         if (_sheepPrefab == null || _previewPosition == null)
@@ -71,6 +72,7 @@ public class ColorCarousel : MonoBehaviour
         }
     }
 
+    // Select the next color in the list.
     public void NextColor()
     {
         if (_skinData == null || _skinData.Length == 0)
@@ -81,6 +83,7 @@ public class ColorCarousel : MonoBehaviour
         SelectColor(_selectedIndex);
     }
 
+    // Select the previous color in the list.
     public void PreviousColor()
     {
         if (_skinData == null || _skinData.Length == 0)
@@ -92,6 +95,7 @@ public class ColorCarousel : MonoBehaviour
         SelectColor(_selectedIndex);
     }
 
+    // Apply the selected color to the previews and update the UI.
     public void SelectColor(int index)
     {
         if (_skinData == null ||
@@ -138,7 +142,8 @@ public class ColorCarousel : MonoBehaviour
 
         Debug.Log("Selected wool color: " + selectedSkin.SkinName);
     }
-    
+
+    // Send the selected color to the central outfit preview.
     private void UpdateCentralColor()
     {
         if (_centralOutfitPreview == null)
@@ -158,6 +163,7 @@ public class ColorCarousel : MonoBehaviour
         );
     }
 
+    // Update the displayed item name, ID and cost.
     private void UpdateColorInformation()
     {
         if (_infoUI == null)
@@ -183,11 +189,13 @@ public class ColorCarousel : MonoBehaviour
         );
     }
 
+    // Refresh the displayed information for the selected item.
     public void RefreshSelectedItemInfo()
     {
         UpdateColorInformation();
     }
 
+    // Destroy the preview sheep when this object is destroyed.
     private void OnDestroy()
     {
         if (_previewSheep != null)

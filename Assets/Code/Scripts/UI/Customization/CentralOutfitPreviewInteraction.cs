@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using Unity.Cinemachine;
 using PurrNet;
@@ -23,6 +22,7 @@ public class CentralOutfitPreviewInteraction : MonoBehaviour, IInteractable
 
     public int InteractionPriority => _activePriority;
 
+    // Set the preview camera and purchase UI to inactive initially.
     private void Start()
     {
         if (_previewCamera != null)
@@ -35,6 +35,7 @@ public class CentralOutfitPreviewInteraction : MonoBehaviour, IInteractable
             _purchaseCanvas.SetActive(false);
     }
 
+    // Toggle the outfit preview when the player interacts.
     public void Interact(PlayerInteractor player)
     {
         _isInteracting = !_isInteracting;
@@ -58,8 +59,10 @@ public class CentralOutfitPreviewInteraction : MonoBehaviour, IInteractable
         if (_interactionCollider != null)
             _interactionCollider.enabled = !_isInteracting;
 
-        player.SetActiveInteractable(this, _isInteracting);
+        player.SetActiveCanvas(this, _isInteracting);
     }
+
+    // Find the local player's sheep model using network ownership.
     private void FindLocalPlayerModel()
     {
         SheepMovement[] players =
@@ -91,6 +94,7 @@ public class CentralOutfitPreviewInteraction : MonoBehaviour, IInteractable
         Debug.LogError("Local player's sheep was not found!", this);
     }
 
+    // Show or hide the local player's sheep model.
     private void SetPlayerVisualsVisible(bool visible)
     {
         if (_playerModel == null)
