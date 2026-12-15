@@ -8,6 +8,9 @@ public class GameManager : NetworkBehaviour
     [Header("Session Settings")]
     [SerializeField] private SessionSettings _sessionSettings = new();
 
+    [Header("Managers")]
+    [SerializeField] private VotingManager _votingManager;
+    
     public SessionSettings Settings => _sessionSettings;
 
     public static GameManager Instance { get; private set; }
@@ -69,7 +72,6 @@ public class GameManager : NetworkBehaviour
     
     private Dictionary<string, PlayerStatistics> _playerStatistics = new();
     private Dictionary<GameObject, CluePickupData> _cluePickupData = new();
-    private Dictionary<string, string> _playerVotes = new();
     private Dictionary<PathConnection, PathData> _pathData = new();
 
     // Game state and solution
@@ -270,34 +272,43 @@ public class GameManager : NetworkBehaviour
     }
 
     // Voting
-    [ServerRpc(requireOwnership: false)]
-    public void RequestVote(string votedSheepId, RPCInfo info = default)
+    public void StartVoting()
     {
-        if (!info.asServer)
+        if (!isServer || CurrentGameState != GameState.Playing)
             return;
 
-        string playerId = info.sender.ToString();
+        int playerCount = networkManager.players.Count;
 
-        RegisterVoteOnServer(playerId, votedSheepId);
+        if (playerCount <= 0)
+        {
+            Debug.LogWarning("Cannot start voting: no players found!");
+            return;
+        }
+
+        SetGameState(GameState.Voting);
+        _votingManager.VoteHasStarted(playerCount);
+
+        Debug.Log($"Voting phase has started! Players: {playerCount}");
     }
 
-    private void RegisterVoteOnServer(string playerId, string votedSheepId)
+    public void EndVoting()
     {
-        if (string.IsNullOrWhiteSpace(playerId) ||
-            string.IsNullOrWhiteSpace(votedSheepId))
+        if (!isServer || CurrentGameState != GameState.Voting)
             return;
 
-        _playerVotes[playerId] = votedSheepId;
+        _votingManager.VoteHasEnded();
+
+        Debug.Log("Voting phase has ended!");
     }
 
-    public string GetPlayerVote(string playerId)
+    public void FinishGame()
     {
-        if (string.IsNullOrWhiteSpace(playerId))
-            return null;
+        if (!isServer)
+            return;
 
-        return _playerVotes.TryGetValue(playerId, out string votedSheepId)
-            ? votedSheepId
-            : null;
+        SetGameState(GameState.Finished);
+
+        Debug.Log("Game has finished!");
     }
 
     // Paths
@@ -469,5 +480,15 @@ public class GameManager : NetworkBehaviour
             _pathData[path] = new PathData();
 
         return _pathData[path];
+    }
+    
+    private void OnEnable()
+    {
+        _votingManager.OnAllVotesReceived += EndVoting;
+    }
+
+    private void OnDisable()
+    {
+        _votingManager.OnAllVotesReceived -= EndVoting;
     }
 }

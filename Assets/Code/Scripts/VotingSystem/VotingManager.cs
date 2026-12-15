@@ -1,38 +1,44 @@
+
 using System;
 using System.Collections.Generic;
+using Code.Scripts.GameManager;
 using PurrNet;
 using UnityEngine;
 
 public class VotingManager : NetworkBehaviour
 {
-    private Dictionary<PlayerID, Solution> _votes = new Dictionary<PlayerID, Solution>();
+    // Events
+    public event Action<int, int> OnVoteReceived;
+    public event Action OnAllVotesReceived;
+
+    // Private variables
+    private readonly Dictionary<PlayerID, Solution> _votes = new();
 
     private bool _hasVotedStarted;
     private bool _hasVotedEnded;
 
-    public event Action<int, int> OnVoteReceived;
-    public event Action OnAllVotesReceived;
+    private int _requiredVoteCount;
 
-    public void VoteHasStarted()
+    // Public methods
+    public void VoteHasStarted(int playerCount)
     {
-        if (_hasVotedStarted)
+        if (!isServer || _hasVotedStarted || playerCount <= 0)
             return;
 
         _votes.Clear();
-        
-        // TODO: Tell GameManager that the voting has started.
+
+        _requiredVoteCount = playerCount;
         _hasVotedStarted = true;
         _hasVotedEnded = false;
 
-        Debug.Log("Voting has started!");
+        Debug.Log($"Voting has started! Required votes: {playerCount}");
     }
 
     public void VoteHasEnded()
     {
-        if (!_hasVotedStarted || _hasVotedEnded)
+        if (!isServer || !_hasVotedStarted || _hasVotedEnded)
             return;
 
-        // TODO: Tell GameManager that the voting has ended.
         _hasVotedEnded = true;
 
         Debug.Log("Voting has ended!");
@@ -40,9 +46,6 @@ public class VotingManager : NetworkBehaviour
 
     public void SubmitVote(Solution solution)
     {
-        if (!_hasVotedStarted || _hasVotedEnded)
-            return;
-
         if (solution == null)
             return;
 
@@ -53,6 +56,23 @@ public class VotingManager : NetworkBehaviour
         );
     }
 
+    public bool HasPlayerVoted(PlayerID playerID)
+    {
+        return _votes.ContainsKey(playerID);
+    }
+
+    public bool HaveAllPlayersVoted()
+    {
+        return _requiredVoteCount > 0 &&
+               _votes.Count >= _requiredVoteCount;
+    }
+
+    public int GetVoteCount()
+    {
+        return _votes.Count;
+    }
+
+    // Server RPCs
     [ServerRpc(requireOwnership: false)]
     private void SubmitVoteServerRpc(
         int sheepColor,
@@ -60,6 +80,15 @@ public class VotingManager : NetworkBehaviour
         int location,
         RPCInfo info = default)
     {
+        if (!info.asServer)
+            return;
+
+        if (!IsValidVote(sheepColor, weapon, location))
+        {
+            Debug.LogWarning($"Player {info.sender} submitted an invalid vote!");
+            return;
+        }
+
         PlayerID playerID = info.sender;
 
         Solution solution = new Solution(
@@ -71,9 +100,13 @@ public class VotingManager : NetworkBehaviour
         ReceiveVote(playerID, solution);
     }
 
+    // Private methods
     private void ReceiveVote(PlayerID playerID, Solution solution)
     {
         if (!_hasVotedStarted || _hasVotedEnded)
+            return;
+
+        if (HaveAllPlayersVoted())
             return;
 
         if (HasPlayerVoted(playerID))
@@ -86,7 +119,7 @@ public class VotingManager : NetworkBehaviour
 
         Debug.Log($"Player {playerID} has voted!");
 
-        OnVoteReceived?.Invoke(_votes.Count, PlayerID.All.Count);
+        OnVoteReceived?.Invoke(_votes.Count, _requiredVoteCount);
 
         if (HaveAllPlayersVoted())
         {
@@ -96,18 +129,10 @@ public class VotingManager : NetworkBehaviour
         }
     }
 
-    public bool HasPlayerVoted(PlayerID playerID)
+    private bool IsValidVote(int sheepColor, int weapon, int location)
     {
-        return _votes.ContainsKey(playerID);
-    }
-
-    public bool HaveAllPlayersVoted()
-    {
-        return _votes.Count >= PlayerID.All.Count;
-    }
-
-    public int GetVoteCount()
-    {
-        return _votes.Count;
+        return Enum.IsDefined(typeof(SheepColor), sheepColor) &&
+               Enum.IsDefined(typeof(Weapon), weapon) &&
+               Enum.IsDefined(typeof(MurderLocation), location);
     }
 }
