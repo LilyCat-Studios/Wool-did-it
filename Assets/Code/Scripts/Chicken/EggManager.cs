@@ -55,7 +55,7 @@ public class EggManager : MonoBehaviour
     {
         if (_activeEggCount > 0)
             _activeEggCount--;
-        Destroy(egg.gameObject);
+        egg.DespawnServer();
         Debug.Log($"Active eggs: {_activeEggCount}");
     }
 }
