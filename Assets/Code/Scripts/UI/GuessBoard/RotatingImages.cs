@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -58,12 +59,12 @@ public class RotatingImages : MonoBehaviour
         }
     }
 
-    [SerializeField] private Panel[] panels;
-    [SerializeField] private GuessingTestManager _guessingTestManager;
+    [SerializeField] private Panel[] _panels;
+    [SerializeField] private VotingManager _votingManager;
 
     private void Start()
     {
-        foreach (Panel panel in panels)
+        foreach (Panel panel in _panels)
         {
             panel.Initialize();
         }
@@ -71,18 +72,20 @@ public class RotatingImages : MonoBehaviour
 
     public void Confirm()
     {
-        foreach (Panel panel in panels)
-        {
-            panel.Save();
-        }
-        _guessingTestManager.CheckGuess(this);
+        Solution solution = new Solution(
+            (SheepColor)GetSelection(0),
+            (Weapon)GetSelection(1),
+            (MurderLocation)GetSelection(2)
+        );
+
+        _votingManager.SubmitVote(solution);
     }
 
     public int GetSelection(int panelIndex)
     {
-        if (panelIndex < 0 || panelIndex >= panels.Length)
+        if (panelIndex < 0 || panelIndex >= _panels.Length)
             return -1;
 
-        return panels[panelIndex].Index;
+        return _panels[panelIndex].Index;
     }
 }
