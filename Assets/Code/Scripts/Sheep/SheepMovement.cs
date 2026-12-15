@@ -110,7 +110,6 @@ public class SheepMovement : NetworkBehaviour
         // Only the owning client simulates physics and reads local input devices.
         _lastPosition = transform.position;
         _active = true;
-
         if (!isOwner || _ownerInitialised) return;
         _ownerInitialised = true;
 
