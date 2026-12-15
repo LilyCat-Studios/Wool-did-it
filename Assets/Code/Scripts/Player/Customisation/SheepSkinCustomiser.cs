@@ -20,6 +20,8 @@ public class SheepSkinCustomiser : NetworkBehaviour
             ? _skins[_currentSkinIndex].SkinId
             : null;
 
+    public int CurrentSkinIndex => _remoteSkinIndex.value;
+
     private int _currentSkinIndex;
     internal SyncVar<int> _remoteSkinIndex = new(0, ownerAuth: true);
 

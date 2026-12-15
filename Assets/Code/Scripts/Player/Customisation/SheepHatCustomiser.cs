@@ -17,7 +17,9 @@ public class SheepHatCustomiser : NetworkBehaviour
         _hats[_currentHatIndex] != null
             ? _hats[_currentHatIndex].HatId
             : null;
-    
+
+    public int CurrentHatIndex => _remoteHatIndex.value;
+
     private int _currentHatIndex = 0;
     internal SyncVar<int> _remoteHatIndex = new(0, ownerAuth:true);
     private GameObject _currentHat;
