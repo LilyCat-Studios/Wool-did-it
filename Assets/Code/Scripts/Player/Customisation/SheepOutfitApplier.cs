@@ -17,7 +17,6 @@ public class SheepOutfitApplier : MonoBehaviour
     [SerializeField] private SheepNeckAccessoryData[] _neckAccessories;
     [SerializeField] private SheepWoolAdornmentData[] _adornments;
 
-    // Subscribe to outfit updates and apply the current outfit.
     private void Start()
     {
         if (_outfitNetwork == null)
@@ -41,14 +40,12 @@ public class SheepOutfitApplier : MonoBehaviour
         );
     }
 
-    // Unsubscribe when the object is destroyed.
     private void OnDestroy()
     {
         if (_outfitNetwork != null)
             _outfitNetwork.OnOutfitReceived -= ApplyOutfit;
     }
 
-    // Apply all received outfit items to the sheep.
     private void ApplyOutfit(
         string hatId,
         string skinId,
@@ -61,7 +58,6 @@ public class SheepOutfitApplier : MonoBehaviour
         ApplyWoolAdornment(adornmentId);
     }
 
-    // Find and equip the hat matching the received ID.
     private void ApplyHat(string id)
     {
         if (string.IsNullOrEmpty(id) || _hatCustomiser == null)
@@ -79,7 +75,6 @@ public class SheepOutfitApplier : MonoBehaviour
         Debug.LogWarning("Hat ID not found: " + id, this);
     }
 
-    // Find and apply the skin and its wool material.
     private void ApplySkin(string id)
     {
         if (string.IsNullOrEmpty(id) || _skinCustomiser == null)
@@ -98,7 +93,6 @@ public class SheepOutfitApplier : MonoBehaviour
         Debug.LogWarning("Skin ID not found: " + id, this);
     }
 
-    // Find and equip the neck accessory matching the received ID.
     private void ApplyNeckAccessory(string id)
     {
         if (string.IsNullOrEmpty(id) || _neckCustomiser == null)
@@ -119,7 +113,6 @@ public class SheepOutfitApplier : MonoBehaviour
         Debug.LogWarning("Neck accessory ID not found: " + id, this);
     }
 
-    // Find and equip the wool adornment matching the received ID.
     private void ApplyWoolAdornment(string id)
     {
         if (string.IsNullOrEmpty(id) || _adornmentCustomiser == null)

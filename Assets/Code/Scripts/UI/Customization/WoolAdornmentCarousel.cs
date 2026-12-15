@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class WoolAdornmentCarousel : MonoBehaviour
@@ -34,7 +35,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
     [Header("Shop")]
     [SerializeField] private HatShopInteraction _shopInteraction;
-
+    
     [Header("Central Outfit Preview")]
     [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
@@ -49,14 +50,12 @@ public class WoolAdornmentCarousel : MonoBehaviour
     {
         Debug.Log("WoolAdornmentCarousel initialized");
 
-        // Check if wool adornments are assigned.
         if (_adornments == null || _adornments.Length == 0)
         {
             Debug.LogError("No wool adornments assigned!", this);
             return;
         }
 
-        // Make sure the selected index is valid.
         _selectedIndex = Mathf.Clamp(
             _selectedIndex, 0, _adornments.Length - 1
         );
@@ -67,7 +66,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         UpdateCentralAdornment();
     }
 
-    // Select the next wool adornment.
     public void NextAdornment()
     {
         if (_adornments == null || _adornments.Length == 0)
@@ -84,7 +82,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         Debug.Log($"Next Adornment: {_selectedIndex}");
     }
 
-    // Select the previous wool adornment.
     public void PreviousAdornment()
     {
         if (_adornments == null || _adornments.Length == 0)
@@ -101,8 +98,7 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         Debug.Log($"Previous Adornment: {_selectedIndex}");
     }
-
-    // Update the selected adornment on the central outfit preview.
+    
     private void UpdateCentralAdornment()
     {
         if (_centralOutfitPreview == null)
@@ -115,7 +111,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
             _selectedIndex);
     }
 
-    // Refresh all three carousel display positions.
     private void RefreshCarousel()
     {
         ClearDisplayedAdornments();
@@ -137,7 +132,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         DisplayAdornment(rightIndex, _rightPosition, _rightBox, 2);
     }
 
-    // Create and position an adornment in one carousel slot.
     private void DisplayAdornment(
         int index,
         Transform position,
@@ -171,7 +165,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         _displayedAdornments[slot] = adornment;
     }
 
-    // Scale and center the adornment inside its display box.
     private void FitAdornmentInBox(GameObject adornment, BoxCollider box)
     {
         if (adornment == null || box == null)
@@ -209,7 +202,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
             box.bounds.center - bounds.center;
     }
 
-    // Calculate the combined bounds of all child renderers.
     private Bounds GetCombinedBounds(GameObject target)
     {
         Renderer[] renderers =
@@ -223,7 +215,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         return bounds;
     }
 
-    // Remove the currently displayed adornments.
     private void ClearDisplayedAdornments()
     {
         for (int i = 0; i < _displayedAdornments.Length; i++)
@@ -236,7 +227,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         }
     }
 
-    // Create the preview sheep and connect its customiser.
     private void CreateSheepPreview()
     {
         if (_sheepPrefab == null || _previewPosition == null)
@@ -266,7 +256,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
 
         _previewCustomiser.SetAdornments(_adornments);
 
-        // Connect the preview customiser to the customization manager.
         if (_customisationManager != null)
         {
             _customisationManager.SetPreviewWoolAdornmentCustomiser(
@@ -274,7 +263,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
             );
         }
 
-        // Register the preview sheep with the shop.
         if (_shopInteraction != null)
             _shopInteraction.SetSheepPreview(_previewSheep);
 
@@ -285,7 +273,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         Debug.Log("Wool Adornment sheep preview created!");
     }
 
-    // Apply the selected adornment to the preview sheep.
     private void UpdatePreviewAdornment()
     {
         if (_previewCustomiser == null)
@@ -294,7 +281,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
         _previewCustomiser.SelectAdornment(_selectedIndex);
     }
 
-    // Scale and center the preview sheep inside its preview box.
     private void FitSheepInPreviewBox(GameObject sheep, BoxCollider box)
     {
         if (sheep == null || box == null)
@@ -332,7 +318,6 @@ public class WoolAdornmentCarousel : MonoBehaviour
             box.bounds.center - bounds.center;
     }
 
-    // Update the name, ID and cost of the selected adornment.
     private void UpdateAdornmentInformation()
     {
         if (_infoUI == null)
@@ -359,13 +344,11 @@ public class WoolAdornmentCarousel : MonoBehaviour
         );
     }
 
-    // Refresh the information for the currently selected item.
     public void RefreshSelectedItemInfo()
     {
         UpdateAdornmentInformation();
     }
 
-    // Clean up the preview sheep and displayed adornments.
     private void OnDestroy()
     {
         if (_previewSheep != null)

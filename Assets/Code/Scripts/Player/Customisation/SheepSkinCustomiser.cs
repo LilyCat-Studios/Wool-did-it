@@ -4,16 +4,16 @@ using UnityEngine;
 public class SheepSkinCustomiser : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Renderer _bodyRenderer; 
-    [SerializeField] private Renderer[] _woolRenderer; 
+    [SerializeField] private Renderer _bodyRenderer;
+    [SerializeField] private Renderer[] _woolRenderer;
 
     [Header("Available Skins")]
-    [SerializeField] private SheepSkinData[] _skins; // Available skins.
+    [SerializeField] private SheepSkinData[] _skins;
 
     private int _currentSkinIndex = 0;
+
     private Material _selectedWoolMaterial;
 
-    // Returns the ID of the selected skin.
     public string CurrentSkinId =>
         _skins != null &&
         _currentSkinIndex >= 0 &&
@@ -27,7 +27,6 @@ public class SheepSkinCustomiser : MonoBehaviour
         UpdateSkin();
     }
 
-    // Selects the next skin.
     public void NextSkin()
     {
         if (_skins == null || _skins.Length == 0)
@@ -39,7 +38,6 @@ public class SheepSkinCustomiser : MonoBehaviour
         UpdateSkin();
     }
 
-    // Selects the previous skin.
     public void PreviousSkin()
     {
         if (_skins == null || _skins.Length == 0)
@@ -51,7 +49,6 @@ public class SheepSkinCustomiser : MonoBehaviour
         UpdateSkin();
     }
 
-    // Selects a skin by index.
     public void SelectSkin(int index)
     {
         if (_skins == null || index < 0 || index >= _skins.Length)
@@ -64,7 +61,6 @@ public class SheepSkinCustomiser : MonoBehaviour
         UpdateSkin();
     }
 
-    // Sets a custom wool material.
     public void SetWoolMaterial(Material material)
     {
         if (material == null)
@@ -74,10 +70,10 @@ public class SheepSkinCustomiser : MonoBehaviour
         }
 
         _selectedWoolMaterial = material;
+
         ApplyWoolMaterial(material);
     }
 
-    // Applies the selected skin and wool material.
     private void UpdateSkin()
     {
         if (_skins == null ||
@@ -95,7 +91,8 @@ public class SheepSkinCustomiser : MonoBehaviour
         if (_bodyRenderer != null)
             _bodyRenderer.material = skin.BodyMaterial;
 
-        // Uses the selected color or the default skin material.
+        // Use the selected color if one was chosen.
+        // Otherwise use the default skin wool material.
         Material woolMaterial = _selectedWoolMaterial != null
             ? _selectedWoolMaterial
             : skin.WoolMaterial;
@@ -103,7 +100,6 @@ public class SheepSkinCustomiser : MonoBehaviour
         ApplyWoolMaterial(woolMaterial);
     }
 
-    // Applies the material to all wool renderers.
     private void ApplyWoolMaterial(Material material)
     {
         if (material == null || _woolRenderer == null)

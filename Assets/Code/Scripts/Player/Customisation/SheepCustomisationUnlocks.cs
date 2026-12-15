@@ -1,4 +1,3 @@
-
 using System;
 using System.IO;
 using System.Text;
@@ -18,7 +17,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
     private string _playerId;
     private bool _isInitialized;
 
-    // Creates a unique save path for each player.
     private string SavePath
     {
         get
@@ -42,7 +40,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         public string[] ItemIds;
     }
 
-    // Initializes the player's unlock data.
     public void Initialize(string playerId)
     {
         if (string.IsNullOrWhiteSpace(playerId))
@@ -61,7 +58,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
         LoadUnlockedItems();
         UnlockFreeItems();
-
         Debug.Log(
             "INITIALIZED UNLOCKS INSTANCE: " + GetInstanceID() +
             " | No Hat unlocked: " + IsUnlocked("hat_none")
@@ -75,13 +71,12 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         );
     }
 
-    // Checks whether an item is unlocked.
     public bool IsUnlocked(string itemId)
     {
+
         return _unlockedItemIds.Contains(itemId);
     }
 
-    // Requests to unlock a specific item.
     public void RequestUnlockSkin(string skinId)
     {
         TryUnlockItem(skinId);
@@ -101,106 +96,107 @@ public class SheepCustomisationUnlocks : MonoBehaviour
     {
         TryUnlockItem(adornmentId);
     }
-
-    // Purchases all selected outfit items in one transaction.
-    public bool TryPurchaseOutfit(
-        string hatId,
-        string skinId,
-        string neckAccessoryId,
-        string woolAdornmentId)
+    
+public bool TryPurchaseOutfit(
+    string hatId,
+    string skinId,
+    string neckAccessoryId,
+    string woolAdornmentId)
+{
+    if (!_isInitialized)
     {
-        if (!_isInitialized)
+        Debug.LogError("Unlocks are not initialized!", this);
+        return false;
+    }
+
+    string[] itemIds =
+    {
+        hatId,
+        skinId,
+        neckAccessoryId,
+        woolAdornmentId
+    };
+    
+    foreach (string itemId in itemIds)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+            continue;
+    }
+    
+    int totalCost = 0;
+    List<string> itemsToUnlock = new List<string>();
+
+    foreach (string itemId in itemIds)
+    {
+        if (string.IsNullOrWhiteSpace(itemId))
+            continue;
+
+        if (itemsToUnlock.Contains(itemId))
+            continue;
+
+        if (IsUnlocked(itemId))
+            continue;
+
+        int cost = GetItemCost(itemId);
+
+        if (cost < 0)
         {
-            Debug.LogError("Unlocks are not initialized!", this);
+            Debug.LogError("Unknown or duplicate item ID: " + itemId, this);
             return false;
         }
 
-        string[] itemIds =
-        {
-            hatId,
-            skinId,
-            neckAccessoryId,
-            woolAdornmentId
-        };
+        totalCost += cost;
+        itemsToUnlock.Add(itemId);
+    }
 
-        int totalCost = 0;
-        List<string> itemsToUnlock = new List<string>();
-
-        foreach (string itemId in itemIds)
-        {
-            if (string.IsNullOrWhiteSpace(itemId))
-                continue;
-
-            if (itemsToUnlock.Contains(itemId))
-                continue;
-
-            if (IsUnlocked(itemId))
-                continue;
-
-            int cost = GetItemCost(itemId);
-
-            if (cost < 0)
-            {
-                Debug.LogError("Unknown or duplicate item ID: " + itemId, this);
-                return false;
-            }
-
-            totalCost += cost;
-            itemsToUnlock.Add(itemId);
-        }
-
-        // No purchase is needed if everything is already unlocked.
-        if (itemsToUnlock.Count == 0)
-        {
-            Debug.Log("The complete outfit is already unlocked!");
-            return true;
-        }
-
-        PlayerPoints playerPoints = GetComponent<PlayerPoints>();
-
-        if (playerPoints == null || !playerPoints.IsInitialized)
-        {
-            Debug.LogError("PlayerPoints is not initialized!", this);
-            return false;
-        }
-
-        // Checks whether the player can afford the complete outfit.
-        if (totalCost > 0 &&
-            !playerPoints.TrySpendPoints(totalCost))
-        {
-            Debug.Log("Not enough points for the complete outfit!");
-            return false;
-        }
-
-        foreach (string itemId in itemsToUnlock)
-        {
-            _unlockedItemIds.Add(itemId);
-        }
-
-        // Reverts the purchase if saving fails.
-        if (!SaveUnlockedItems())
-        {
-            foreach (string itemId in itemsToUnlock)
-            {
-                _unlockedItemIds.Remove(itemId);
-            }
-
-            if (totalCost > 0)
-                playerPoints.TryAddPoints(totalCost);
-
-            Debug.LogError("Outfit purchase failed. Changes were reverted!", this);
-            return false;
-        }
-
-        Debug.Log(
-            $"Complete outfit purchased! Items: {itemsToUnlock.Count}, " +
-            $"Total cost: {totalCost}"
-        );
-
+    if (itemsToUnlock.Count == 0)
+    {
+        Debug.Log("The complete outfit is already unlocked!");
         return true;
     }
 
-    // Handles the purchase of a single item.
+    PlayerPoints playerPoints = GetComponent<PlayerPoints>();
+
+    if (playerPoints == null || !playerPoints.IsInitialized)
+    {
+        Debug.LogError("PlayerPoints is not initialized!", this);
+        return false;
+    }
+    
+    if (totalCost > 0 &&
+        !playerPoints.TrySpendPoints(totalCost))
+    {
+        Debug.Log("Not enough points for the complete outfit!");
+        return false;
+    }
+    
+    foreach (string itemId in itemsToUnlock)
+    {
+        _unlockedItemIds.Add(itemId);
+    }
+    
+    if (!SaveUnlockedItems())
+    {
+        foreach (string itemId in itemsToUnlock)
+        {
+            _unlockedItemIds.Remove(itemId);
+        }
+
+        if (totalCost > 0)
+            playerPoints.TryAddPoints(totalCost);
+
+        Debug.LogError("Outfit purchase failed. Changes were reverted!", this);
+        return false;
+    }
+
+    Debug.Log(
+        $"Complete outfit purchased! Items: {itemsToUnlock.Count}, " +
+        $"Total cost: {totalCost}"
+    );
+
+    return true;
+}
+
     private void TryUnlockItem(string itemId)
     {
         if (!_isInitialized)
@@ -243,7 +239,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
 
         _unlockedItemIds.Add(itemId);
 
-        // Refunds the points if saving fails.
         if (!SaveUnlockedItems())
         {
             _unlockedItemIds.Remove(itemId);
@@ -258,7 +253,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         Debug.Log($"Successfully unlocked: {itemId}");
     }
 
-    // Automatically unlocks all items with a cost of zero.
     private void UnlockFreeItems()
     {
         foreach (SheepHatData item in _availableHats)
@@ -284,8 +278,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
             if (item != null && item.UnlockCost == 0)
                 AddUnlockedItem(item.AdornmentId);
         }
-
-        // Logs the available hats for debugging.
         foreach (SheepHatData item in _availableHats)
         {
             if (item == null)
@@ -300,12 +292,12 @@ public class SheepCustomisationUnlocks : MonoBehaviour
             if (item.UnlockCost == 0)
             {
                 AddUnlockedItem(item.HatId);
+
                 Debug.Log("FREE HAT UNLOCKED: " + item.HatId);
             }
         }
     }
 
-    // Adds an item without creating duplicate entries.
     private void AddUnlockedItem(string itemId)
     {
         if (string.IsNullOrEmpty(itemId))
@@ -315,7 +307,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
             _unlockedItemIds.Add(itemId);
     }
 
-    // Finds the price of an item using its ID.
     private int GetItemCost(string itemId)
     {
         if (string.IsNullOrWhiteSpace(itemId))
@@ -359,7 +350,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
                 itemCost = accessory.UnlockCost;
             }
         }
-
         if (_availableWoolAdornments != null)
         {
             foreach (SheepWoolAdornmentData adornment in _availableWoolAdornments)
@@ -372,23 +362,23 @@ public class SheepCustomisationUnlocks : MonoBehaviour
             }
         }
 
-        // Each item ID must belong to exactly one item.
         if (matchingItems != 1 || itemCost < 0)
         {
-            Debug.LogWarning($"Invalid or duplicate item ID: {itemId}", this);
+            Debug.LogWarning(
+                $"Invalid or duplicate item ID: {itemId}",
+                this
+            );
+
             return -1;
         }
 
         return itemCost;
     }
-
-    // Returns the unlock cost of an item.
     public int GetUnlockCost(string itemId)
     {
         return GetItemCost(itemId);
     }
-
-    // Gets an item's name and price using its ID.
+    
     public bool TryGetItemInfo(
         string itemId,
         out string itemName,
@@ -440,7 +430,8 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         return false;
     }
 
-    // Loads previously unlocked items from the save file.
+    
+
     private void LoadUnlockedItems()
     {
         if (!File.Exists(SavePath))
@@ -469,7 +460,6 @@ public class SheepCustomisationUnlocks : MonoBehaviour
         }
     }
 
-    // Saves all unlocked item IDs to the player's save file.
     private bool SaveUnlockedItems()
     {
         try

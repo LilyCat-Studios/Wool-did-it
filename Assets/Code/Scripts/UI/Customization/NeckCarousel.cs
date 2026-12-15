@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class NeckCarousel : MonoBehaviour
@@ -36,7 +37,7 @@ public class NeckCarousel : MonoBehaviour
 
     [Header("Item Information")]
     [SerializeField] private CustomizationItemInfoUI _infoUI;
-
+    
     [Header("Central Outfit Preview")]
     [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
@@ -49,14 +50,12 @@ public class NeckCarousel : MonoBehaviour
     {
         Debug.Log("NeckCarousel initialized");
 
-        // Check if neck accessories are assigned.
         if (_neckAccessories == null || _neckAccessories.Length == 0)
         {
             Debug.LogError("No neck accessories assigned!", this);
             return;
         }
 
-        // Make sure the selected index is valid.
         _selectedIndex = Mathf.Clamp(
             _selectedIndex, 0, _neckAccessories.Length - 1
         );
@@ -67,7 +66,6 @@ public class NeckCarousel : MonoBehaviour
         UpdateCentralNeck();
     }
 
-    // Select the next neck accessory.
     public void NextNeck()
     {
         if (_neckAccessories == null || _neckAccessories.Length == 0)
@@ -83,7 +81,6 @@ public class NeckCarousel : MonoBehaviour
         Debug.Log($"Next Neck: {_selectedIndex}");
     }
 
-    // Select the previous neck accessory.
     public void PreviousNeck()
     {
         if (_neckAccessories == null || _neckAccessories.Length == 0)
@@ -101,13 +98,11 @@ public class NeckCarousel : MonoBehaviour
         Debug.Log($"Previous Neck: {_selectedIndex}");
     }
 
-    // Refresh the information for the currently selected item.
     public void RefreshSelectedItemInfo()
     {
         UpdateNeckInformation();
     }
-
-    // Update the neck accessory on the central outfit preview.
+    
     private void UpdateCentralNeck()
     {
         if (_centralOutfitPreview == null)
@@ -122,7 +117,6 @@ public class NeckCarousel : MonoBehaviour
         );
     }
 
-    // Refresh all three carousel display positions.
     private void RefreshCarousel()
     {
         ClearDisplayedNeck();
@@ -144,7 +138,6 @@ public class NeckCarousel : MonoBehaviour
         DisplayNeck(rightIndex, _rightPosition, _rightBox, 2);
     }
 
-    // Create and position a neck accessory in one carousel slot.
     private void DisplayNeck(
         int index,
         Transform position,
@@ -178,7 +171,6 @@ public class NeckCarousel : MonoBehaviour
         _displayedNecks[slot] = neck;
     }
 
-    // Scale and center the accessory inside its display box.
     private void FitNeckInBox(GameObject neck, BoxCollider box)
     {
         Renderer[] renderers =
@@ -210,7 +202,6 @@ public class NeckCarousel : MonoBehaviour
         neck.transform.position += box.bounds.center - bounds.center;
     }
 
-    // Calculate the combined bounds of all child renderers.
     private Bounds GetCombinedBounds(GameObject target)
     {
         Renderer[] renderers =
@@ -224,7 +215,6 @@ public class NeckCarousel : MonoBehaviour
         return bounds;
     }
 
-    // Remove the currently displayed accessories.
     private void ClearDisplayedNeck()
     {
         for (int i = 0; i < _displayedNecks.Length; i++)
@@ -237,13 +227,11 @@ public class NeckCarousel : MonoBehaviour
         }
     }
 
-    // Return the index of the selected neck accessory.
     public int GetSelectedNeck()
     {
         return _selectedIndex;
     }
 
-    // Create the preview sheep and connect its customiser.
     private void CreateSheepPreview()
     {
         if (_sheepPrefab == null || _previewPosition == null)
@@ -275,7 +263,6 @@ public class NeckCarousel : MonoBehaviour
 
         _previewCustomiser.SetAccessories(_neckAccessories);
 
-        // Connect the preview customiser to the customization manager.
         if (_customisationManager != null)
         {
             _customisationManager.SetPreviewNeckAccessoryCustomiser(
@@ -290,7 +277,6 @@ public class NeckCarousel : MonoBehaviour
         Debug.Log("Neck sheep preview successfully created!");
     }
 
-    // Apply the selected accessory to the preview sheep.
     private void UpdatePreviewNeck()
     {
         if (_previewCustomiser == null)
@@ -299,7 +285,6 @@ public class NeckCarousel : MonoBehaviour
         _previewCustomiser.SelectAccessory(_selectedIndex);
     }
 
-    // Scale and center the preview sheep inside its preview box.
     private void FitSheepInPreviewBox(GameObject sheep, BoxCollider box)
     {
         if (sheep == null || box == null)
@@ -334,7 +319,6 @@ public class NeckCarousel : MonoBehaviour
         sheep.transform.position += box.bounds.center - bounds.center;
     }
 
-    // Update the name, ID and cost of the selected accessory.
     private void UpdateNeckInformation()
     {
         if (_infoUI == null)
@@ -361,7 +345,6 @@ public class NeckCarousel : MonoBehaviour
         );
     }
 
-    // Clean up the preview sheep and displayed accessories.
     private void OnDestroy()
     {
         if (_previewSheep != null)

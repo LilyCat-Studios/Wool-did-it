@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -14,14 +15,13 @@ public class OutfitPurchaseUI : MonoBehaviour
     [SerializeField] private TMP_Text _totalPriceText;
     [SerializeField] private TMP_Text _feedbackText;
     [SerializeField] private TMP_Text _currentPoints;
-
+    
     [Header("Wear Outfit")]
     [SerializeField] private SheepOutfitNetwork _outfitNetwork;
     [SerializeField] private TMP_Text _wearFeedbackText;
 
     private readonly List<GameObject> _createdRows = new();
 
-    // Subscribe to outfit changes and refresh the UI when enabled.
     private void OnEnable()
     {
         if (_centralPreview != null)
@@ -31,14 +31,12 @@ public class OutfitPurchaseUI : MonoBehaviour
         ClearFeedback();
     }
 
-    // Unsubscribe from outfit changes when disabled.
     private void OnDisable()
     {
         if (_centralPreview != null)
             _centralPreview.OnOutfitChanged -= RefreshItems;
     }
-
-    // Connect the unlock system and refresh the displayed items.
+    
     public void SetUnlockSystem(SheepCustomisationUnlocks unlocks)
     {
         if (unlocks == null)
@@ -54,7 +52,6 @@ public class OutfitPurchaseUI : MonoBehaviour
         RefreshItems();
     }
 
-    // Display all selected outfit items that have not been unlocked yet.
     public void RefreshItems()
     {
         if (_centralPreview == null || _unlockSystem == null)
@@ -102,11 +99,10 @@ public class OutfitPurchaseUI : MonoBehaviour
 
         if (_totalPriceText != null)
             _totalPriceText.text = totalPrice + " Points";
-
+       
         RefreshCurrentPoints();
     }
 
-    // Purchase all currently selected outfit items.
     public void PurchaseOutfit()
     {
         if (_centralPreview == null || _unlockSystem == null)
@@ -138,11 +134,9 @@ public class OutfitPurchaseUI : MonoBehaviour
         {
             ShowFeedback("Purchase failed! Not enough points or an error occurred.");
         }
-
+        
         RefreshCurrentPoints();
     }
-
-    // Check whether all selected items are unlocked and equip the outfit.
     public void WearOutfit()
     {
         if (_centralPreview == null || _unlockSystem == null)
@@ -191,8 +185,7 @@ public class OutfitPurchaseUI : MonoBehaviour
         else
             ShowWearFeedback("Could not equip outfit!");
     }
-
-    // Connect the local player's outfit network.
+    
     public void SetOutfitNetwork(SheepOutfitNetwork outfitNetwork)
     {
         if (outfitNetwork == null)
@@ -212,28 +205,24 @@ public class OutfitPurchaseUI : MonoBehaviour
         Debug.Log("Local player's Outfit Network connected!", this);
     }
 
-    // Display feedback related to equipping an outfit.
     private void ShowWearFeedback(string message)
     {
         if (_wearFeedbackText != null)
             _wearFeedbackText.text = message;
     }
 
-    // Display feedback related to purchasing an outfit.
     private void ShowFeedback(string message)
     {
         if (_feedbackText != null)
             _feedbackText.text = message;
     }
 
-    // Clear the purchase feedback text.
     private void ClearFeedback()
     {
         if (_feedbackText != null)
             _feedbackText.text = "";
     }
 
-    // Remove all previously created item rows.
     private void ClearItems()
     {
         foreach (GameObject row in _createdRows)
@@ -243,8 +232,6 @@ public class OutfitPurchaseUI : MonoBehaviour
 
         _createdRows.Clear();
     }
-
-    // Update the UI with the player's current points.
     private void RefreshCurrentPoints()
     {
         if (_currentPoints == null || _unlockSystem == null)

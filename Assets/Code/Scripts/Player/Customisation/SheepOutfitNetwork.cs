@@ -5,7 +5,6 @@ using UnityEngine;
 public class SheepOutfitNetwork : NetworkBehaviour
 {
     [Header("Synchronized Outfit IDs")]
-    // Sync outfit IDs across the network. Only the owner can change them.
     private readonly SyncVar<string> _hatId =
         new(string.Empty, ownerAuth: true);
 
@@ -19,16 +18,14 @@ public class SheepOutfitNetwork : NetworkBehaviour
         new(string.Empty, ownerAuth: true);
 
     public event Action<string, string, string, string> OnOutfitReceived;
-
+    
     public bool IsOwner => isOwner;
 
-    // Public access to the synchronized outfit IDs.
     public string HatId => _hatId.value;
     public string SkinId => _skinId.value;
     public string NeckId => _neckId.value;
     public string AdornmentId => _adornmentId.value;
 
-    // Subscribe to changes and notify listeners when the object spawns.
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
@@ -41,7 +38,21 @@ public class SheepOutfitNetwork : NetworkBehaviour
         NotifyOutfitChanged();
     }
 
-    // Set the outfit IDs if this client owns the sheep.
+    private void OnAnyOutfitValueChanged(string value)
+    {
+        NotifyOutfitChanged();
+    }
+
+    private void NotifyOutfitChanged()
+    {
+        OnOutfitReceived?.Invoke(
+            _hatId.value,
+            _skinId.value,
+            _neckId.value,
+            _adornmentId.value
+        );
+    }
+
     public bool SetOutfit(
         string hatId,
         string skinId,
@@ -63,22 +74,5 @@ public class SheepOutfitNetwork : NetworkBehaviour
         _adornmentId.value = adornmentId ?? string.Empty;
 
         return true;
-    }
-
-    // Notify listeners when any synchronized outfit ID changes.
-    private void OnAnyOutfitValueChanged(string value)
-    {
-        NotifyOutfitChanged();
-    }
-
-    // Send all current outfit IDs to subscribed components.
-    private void NotifyOutfitChanged()
-    {
-        OnOutfitReceived?.Invoke(
-            _hatId.value,
-            _skinId.value,
-            _neckId.value,
-            _adornmentId.value
-        );
     }
 }

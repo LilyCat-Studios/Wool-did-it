@@ -4,13 +4,12 @@ using UnityEngine;
 public class SheepHatCustomiser : MonoBehaviour
 {
     [Header("Hat Settings")]
-    [SerializeField] private Transform _hatHolder; 
-    [SerializeField] private SheepHatData[] _hats; // Available hats.
+    [SerializeField] private Transform _hatHolder;
+    [SerializeField] private SheepHatData[] _hats;
 
-    private int _currentHatIndex = 0; 
-    private GameObject _currentHat; 
+    private int _currentHatIndex = 0;
+    private GameObject _currentHat;
 
-    // Returns the ID of the selected hat.
     public string CurrentHatId =>
         _hats != null &&
         _currentHatIndex >= 0 &&
@@ -19,28 +18,24 @@ public class SheepHatCustomiser : MonoBehaviour
             ? _hats[_currentHatIndex].HatId
             : null;
 
-    // Selects a hat by index.
     public void SelectHat(int index)
     {
         if (_hats == null || _hats.Length == 0)
             return;
-
         if (index < 0 || index >= _hats.Length)
             return;
-
         _currentHatIndex = index;
         UpdateHat();
     }
-
     private void Start()
     {
         if (_hatHolder == null)
+        {
             return;
-
+        }
         UpdateHat();
     }
 
-    // Selects the next hat.
     public void NextHat()
     {
         if (_hats == null || _hats.Length == 0)
@@ -54,7 +49,6 @@ public class SheepHatCustomiser : MonoBehaviour
         UpdateHat();
     }
 
-    // Selects the previous hat.
     public void PreviousHat()
     {
         if (_hats == null || _hats.Length == 0)
@@ -68,7 +62,6 @@ public class SheepHatCustomiser : MonoBehaviour
         UpdateHat();
     }
 
-    // Sets the transform where the hat should be placed.
     public void SetHeadHolder(Transform holder)
     {
         if (holder == null)
@@ -76,12 +69,11 @@ public class SheepHatCustomiser : MonoBehaviour
             Debug.LogWarning("Hat Holder is NULL!");
             return;
         }
-
         _hatHolder = holder;
         UpdateHat();
     }
 
-    // Replaces the current hat with the selected one.
+    
     private void UpdateHat()
     {
         Debug.Log("Updating hat on: " + gameObject.name);
@@ -94,6 +86,8 @@ public class SheepHatCustomiser : MonoBehaviour
 
         Debug.Log("Hat holder: " + _hatHolder.name);
         Debug.Log("Hat holder scene: " + _hatHolder.gameObject.scene.name);
+        Debug.Log("Is prefab asset: " +
+                  UnityEditor.PrefabUtility.IsPartOfPrefabAsset(_hatHolder));
 
         if (_hats == null || _hats.Length == 0)
         {
@@ -101,7 +95,6 @@ public class SheepHatCustomiser : MonoBehaviour
             return;
         }
 
-        // Removes the previous hat.
         if (_currentHat != null)
         {
             Destroy(_currentHat);
@@ -115,11 +108,12 @@ public class SheepHatCustomiser : MonoBehaviour
             return;
         }
 
-        // Creates and positions the selected hat.
         _currentHat = Instantiate(_hats[_currentHatIndex].HatPrefab);
+
         _currentHat.transform.SetParent(_hatHolder, false);
         _currentHat.transform.localPosition = Vector3.zero;
         _currentHat.transform.localRotation = Quaternion.identity;
         _currentHat.transform.localScale = Vector3.one;
     }
+
 }
