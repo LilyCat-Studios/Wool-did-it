@@ -1,30 +1,37 @@
 using System;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.UI;
 
 public class EndCinematicController : MonoBehaviour
 {
-    [SerializeField] TextMeshProUGUI _statsText;         // left side UI
+    [SerializeField] StatsPanel _statsPanel;         // left side UI
     // [SerializeField] NotebookView _notebook;            // motive page + map page
-    // [SerializeField] PuppetSheep _puppet;               // local visual only
     [SerializeField] Image _skipFill;                   // radial fill for hold-E
     [SerializeField] float _skipHoldTime = 1.5f;
+
+    // [Header("Puppets")]
+    // [SerializeField] private PuppetSheep _puppetPrefab;
+    // [SerializeField] private Transform[] _circleSlots;
+    // [SerializeField] private PuppetSheep _killerSheepPuppet;
+
+    // private readonly List<PuppetSheep> _spawnedPuppets = new();
 
     private PlayableDirector _director;
     private bool _running;
     private float _held;
-    private static bool _skipPressed;                     // set by PlayerInteractor, read by Update()
+    private static bool _skipPressed;
     private Camera _mainCamera;
     private int _sheepLayerMask;
 
-    public static void SetSkipPressed(bool pressed) => _skipPressed = pressed;                               // set by PlayerInteractor, read by Update()
+    public static void SetSkipPressed(bool pressed) => _skipPressed = pressed;
 
     public event Action Finished;                      // fires once, on natural end OR skip
 
     // public void Play(EndGameResult result)
-    public void Play(string result)
+    public void Play(EndGameResult result)
     {
         if (_running) return;
         _running = true;
@@ -35,10 +42,11 @@ public class EndCinematicController : MonoBehaviour
         if (_mainCamera != null)
             _mainCamera.cullingMask &= ~_sheepLayerMask;       // hide sheep during cinematic
 
-        // _statsPanel.Show(result.stats);
-        _statsText.text = result;
+        if (_statsPanel != null)
+            _statsPanel.Show(result.StatRows, result.TotalPoints);
+
         // _notebook.Setup(result.motive, result.paths);
-        // _puppet.Setup(result.votedOutAppearance);       // appearance ID
+        // SpawnCirclePuppets(result.Players, _killerSheepPuppet != null ? _killerSheepPuppet.transform : null);
 
         _director.stopped += OnDirectorStopped;
         _director.time = 0;
@@ -76,21 +84,68 @@ public class EndCinematicController : MonoBehaviour
         if (_mainCamera != null)
             _mainCamera.cullingMask |= _sheepLayerMask;
 
-
         _director.stopped -= OnDirectorStopped;
         _director.Stop();
-        // _puppet.Cleanup();
-        // _statsPanel.Hide();
+
+        // CleanupPuppets();
+
+        if (_statsPanel != null)
+            _statsPanel.Hide();
+
         gameObject.SetActive(false);
 
         Finished?.Invoke();
     }
+
+    // private void SpawnCirclePuppets(List<PlayerPuppetData> players, Transform lookTarget)
+    // {
+    //     CleanupPuppets();
+    //     if (players == null) return;
+
+    //     int slotIndex = 0;
+    //     foreach (var player in players)
+    //     {
+    //         if (player.IsKiller)
+    //         {
+    //             if (_killerSheepPuppet != null)
+    //                 _killerSheepPuppet.Setup(player.AppearanceId, player.PlayerName);
+    //             continue;
+    //         }
+
+    //         if (_puppetPrefab == null || slotIndex >= _circleSlots.Length)
+    //             continue;
+
+    //         Transform slot = _circleSlots[slotIndex++];
+    //         PuppetSheep puppet = Instantiate(_puppetPrefab, slot.position, slot.rotation, slot);
+    //         puppet.Setup(player.AppearanceId, player.PlayerName);
+
+    //         if (lookTarget != null)
+    //         {
+    //             Vector3 dir = lookTarget.position - puppet.transform.position;
+    //             dir.y = 0f;
+    //             if (dir.sqrMagnitude > 0.001f)
+    //                 puppet.transform.rotation = Quaternion.LookRotation(dir);
+    //         }
+
+    //         _spawnedPuppets.Add(puppet);
+    //     }
+    // }
+
+    // private void CleanupPuppets()
+    // {
+    //     foreach (var puppet in _spawnedPuppets)
+    //     {
+    //         if (puppet != null)
+    //             Destroy(puppet.gameObject);
+    //     }
+    //     _spawnedPuppets.Clear();
+    // }
+
 
     private void Awake()
     {
         _director = GetComponent<PlayableDirector>();
         _mainCamera = Camera.main;
         _sheepLayerMask = LayerMask.GetMask("Sheep");
-        Debug.Log("main camera: " + _mainCamera + ", sheep layer mask: " + _sheepLayerMask);
     }
 }

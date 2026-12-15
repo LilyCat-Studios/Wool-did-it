@@ -14,12 +14,9 @@ public class EndSequenceManager : NetworkBehaviour
     private float _timer;
     private bool _waiting;
 
-    private string result = "blaaaaaaaaaaaaaaaaaaaaaaaaaaaaah";
-
     // ---------- server ----------
 
-    // public void BeginEndSequence(EndGameResult result)   // call on the server when the vote ends
-    public void BeginEndSequence(string result)
+    public void BeginEndSequence()
     {
         if (!isServer) return;
 
@@ -29,6 +26,9 @@ public class EndSequenceManager : NetworkBehaviour
 
         _timer = _timeout;
         _waiting = true;
+
+        EndGameResult result = EndGameResultBuilder.BuildFrom(GameManager.Instance);
+        
         Rpc_StartCinematic(result);
     }
 
@@ -43,7 +43,7 @@ public class EndSequenceManager : NetworkBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame)
         {
-            BeginEndSequence(result);
+            BeginEndSequence();
         }
 
 
@@ -72,8 +72,7 @@ public class EndSequenceManager : NetworkBehaviour
     // ---------- clients ----------
 
     [ObserversRpc(runLocally: true)]
-    // void Rpc_StartCinematic(EndGameResult result)
-    private void Rpc_StartCinematic(string result)
+    private void Rpc_StartCinematic(EndGameResult result)
     {
         SheepController.Instance.GetComponent<PlayerInteractor>().SetCinematic(true);
 
