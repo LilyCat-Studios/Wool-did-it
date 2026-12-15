@@ -1,6 +1,9 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "New Sheep Skin", menuName = "Sheep/Skin")]
+[CreateAssetMenu(
+    fileName = "New Sheep Skin", 
+    menuName = "Sheep/Skin"
+    )]
 public class SheepSkinData : ScriptableObject
 {
     [Header("Skin Settings")]

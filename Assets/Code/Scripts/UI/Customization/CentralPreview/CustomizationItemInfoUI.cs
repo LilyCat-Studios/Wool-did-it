@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 
@@ -16,6 +15,7 @@ public class CustomizationItemInfoUI : MonoBehaviour
     private int _currentItemCost;
     private bool _hasItem;
 
+    // Connect the unlock system to the UI.
     public void SetUnlockSystem(SheepCustomisationUnlocks unlocks)
     {
         _customisationUnlocks = unlocks;
@@ -27,13 +27,15 @@ public class CustomizationItemInfoUI : MonoBehaviour
                 : "NULL"),
             this
         );
-        
+
+        // Refresh the item if one is already selected.
         if (_hasItem)
         {
             RefreshItem();
         }
     }
 
+    // Store the selected item's information.
     public void UpdateItem(string itemName, string itemId, int itemCost)
     {
         _currentItemName = itemName;
@@ -44,6 +46,7 @@ public class CustomizationItemInfoUI : MonoBehaviour
         RefreshItem();
     }
 
+    // Update the UI with the current item information and unlock status.
     private void RefreshItem()
     {
         if (!_hasItem)
@@ -54,7 +57,7 @@ public class CustomizationItemInfoUI : MonoBehaviour
 
         if (_itemCostText != null)
             _itemCostText.text = _currentItemCost + " points";
-        
+
         if (_customisationUnlocks == null)
             return;
 
@@ -74,6 +77,7 @@ public class CustomizationItemInfoUI : MonoBehaviour
         );
     }
 
+    // Clear the item information from the UI.
     public void ClearItem()
     {
         _hasItem = false;

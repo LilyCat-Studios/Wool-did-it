@@ -1,4 +1,3 @@
-
 using System;
 using UnityEngine;
 
@@ -14,8 +13,10 @@ public class CentralOutfitPreview : MonoBehaviour
     private string _selectedNeckId;
     private string _selectedAdornmentId;
 
+    // Notify listeners when the selected outfit changes.
     public event Action OnOutfitChanged;
 
+    // Get the currently selected item IDs.
     public string SelectedHatId =>
         _hatCustomiser != null ? _hatCustomiser.CurrentHatId : null;
 
@@ -25,6 +26,7 @@ public class CentralOutfitPreview : MonoBehaviour
 
     public string SelectedAdornmentId => _selectedAdornmentId;
 
+    // Apply the selected hat to the central preview sheep.
     public void SetHat(int selectedIndex)
     {
         if (_hatCustomiser == null)
@@ -34,6 +36,7 @@ public class CentralOutfitPreview : MonoBehaviour
         OnOutfitChanged?.Invoke();
     }
 
+    // Apply a wool material to the central preview sheep.
     public void SetWoolColor(Material woolMaterial)
     {
         if (_skinCustomiser == null || woolMaterial == null)
@@ -43,6 +46,7 @@ public class CentralOutfitPreview : MonoBehaviour
         OnOutfitChanged?.Invoke();
     }
 
+    // Store the selected skin ID and apply its wool material.
     public void SetWoolColor(string skinId, Material woolMaterial)
     {
         if (_skinCustomiser == null || woolMaterial == null)
@@ -54,6 +58,7 @@ public class CentralOutfitPreview : MonoBehaviour
         OnOutfitChanged?.Invoke();
     }
 
+    // Apply the selected neck accessory and store its ID.
     public void SetNeckAccessory(
         SheepNeckAccessoryData[] accessories,
         int selectedIndex)
@@ -64,6 +69,7 @@ public class CentralOutfitPreview : MonoBehaviour
             return;
         }
 
+        // Check if the selected accessory is valid.
         if (accessories == null ||
             selectedIndex < 0 ||
             selectedIndex >= accessories.Length ||
@@ -81,6 +87,7 @@ public class CentralOutfitPreview : MonoBehaviour
         OnOutfitChanged?.Invoke();
     }
 
+    // Apply the selected wool adornment and store its ID.
     public void SetWoolAdornment(
         SheepWoolAdornmentData[] adornments,
         int selectedIndex)
@@ -91,6 +98,7 @@ public class CentralOutfitPreview : MonoBehaviour
             return;
         }
 
+        // Check if the selected adornment is valid.
         if (adornments == null ||
             selectedIndex < 0 ||
             selectedIndex >= adornments.Length ||

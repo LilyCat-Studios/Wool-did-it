@@ -14,7 +14,7 @@ public class SheepCustomisationManager : MonoBehaviour
     [SerializeField] private SheepSkinCustomiser _previewSkinCustomiser;
     [SerializeField] private SheepNeckAccessoryCustomiser _previewNeckAccessoryCustomiser;
     [SerializeField] private SheepWoolAdornmentCustomiser _previewWoolAdornmentCustomiser;
-    
+
     [Header("Central Outfit Preview")]
     [SerializeField] private SheepHatCustomiser _centralHatCustomiser;
     [SerializeField] private SheepSkinCustomiser _centralSkinCustomiser;
@@ -22,8 +22,8 @@ public class SheepCustomisationManager : MonoBehaviour
     [SerializeField] private SheepWoolAdornmentCustomiser _centralAdornmentCustomiser;
 
     private Material _selectedWoolMaterial;
-    
 
+    // Moves to the next hat.
     public void NextHat()
     {
         if (_previewHatCustomiser == null)
@@ -35,6 +35,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewHatCustomiser.NextHat();
     }
 
+    // Moves to the previous hat.
     public void PreviousHat()
     {
         if (_previewHatCustomiser == null)
@@ -46,6 +47,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewHatCustomiser.PreviousHat();
     }
 
+    // Requests to unlock the selected hat.
     public void BuySelectedHat()
     {
         if (_previewHatCustomiser == null || _customisationUnlocks == null)
@@ -59,6 +61,7 @@ public class SheepCustomisationManager : MonoBehaviour
         );
     }
 
+    // Connects the preview hat customiser.
     public void SetPreviewHatCustomiser(SheepHatCustomiser customiser)
     {
         if (customiser == null)
@@ -68,24 +71,24 @@ public class SheepCustomisationManager : MonoBehaviour
         }
 
         _previewHatCustomiser = customiser;
-
         Debug.Log("Preview Hat Customiser connected!");
     }
 
-    // ---------------- SKINS ----------------
-
+    // Moves to the next skin.
     public void NextSkin()
     {
         if (_skinCustomiser != null)
             _skinCustomiser.NextSkin();
     }
 
+    // Moves to the previous skin.
     public void PreviousSkin()
     {
         if (_skinCustomiser != null)
             _skinCustomiser.PreviousSkin();
     }
 
+    // Requests to unlock the selected skin.
     public void BuySelectedSkin()
     {
         if (_skinCustomiser == null || _customisationUnlocks == null)
@@ -96,6 +99,7 @@ public class SheepCustomisationManager : MonoBehaviour
         );
     }
 
+    // Connects the preview skin customiser.
     public void SetPreviewSkinCustomiser(SheepSkinCustomiser customiser)
     {
         _previewSkinCustomiser = customiser;
@@ -109,6 +113,7 @@ public class SheepCustomisationManager : MonoBehaviour
         }
     }
 
+    // Applies the selected wool material to the preview.
     public void SelectWoolMaterial(Material material)
     {
         if (material == null)
@@ -125,8 +130,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewSkinCustomiser.SetWoolMaterial(material);
     }
 
-    // ---------------- NECK ACCESSORIES ----------------
-
+    // Moves to the next neck accessory.
     public void NextNeckAccessory()
     {
         if (_previewNeckAccessoryCustomiser == null)
@@ -138,6 +142,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewNeckAccessoryCustomiser.NextAccessory();
     }
 
+    // Moves to the previous neck accessory.
     public void PreviousNeckAccessory()
     {
         if (_previewNeckAccessoryCustomiser == null)
@@ -149,6 +154,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewNeckAccessoryCustomiser.PreviousAccessory();
     }
 
+    // Requests to unlock the selected neck accessory.
     public void BuySelectedNeckAccessory()
     {
         if (_previewNeckAccessoryCustomiser == null ||
@@ -163,6 +169,7 @@ public class SheepCustomisationManager : MonoBehaviour
         );
     }
 
+    // Connects the preview neck accessory customiser.
     public void SetPreviewNeckAccessoryCustomiser(
         SheepNeckAccessoryCustomiser customiser)
     {
@@ -173,10 +180,10 @@ public class SheepCustomisationManager : MonoBehaviour
         }
 
         _previewNeckAccessoryCustomiser = customiser;
-
         Debug.Log("Preview Neck Accessory Customiser connected!");
     }
 
+    // Moves to the next wool adornment.
     public void NextWoolAdornment()
     {
         if (_previewWoolAdornmentCustomiser == null)
@@ -188,6 +195,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewWoolAdornmentCustomiser.NextAdornment();
     }
 
+    // Moves to the previous wool adornment.
     public void PreviousWoolAdornment()
     {
         if (_previewWoolAdornmentCustomiser == null)
@@ -199,6 +207,7 @@ public class SheepCustomisationManager : MonoBehaviour
         _previewWoolAdornmentCustomiser.PreviousAdornment();
     }
 
+    // Requests to unlock the selected wool adornment.
     public void BuySelectedWoolAdornment()
     {
         if (_previewWoolAdornmentCustomiser == null ||
@@ -213,6 +222,7 @@ public class SheepCustomisationManager : MonoBehaviour
         );
     }
 
+    // Connects the preview wool adornment customiser.
     public void SetPreviewWoolAdornmentCustomiser(
         SheepWoolAdornmentCustomiser customiser)
     {
@@ -223,7 +233,6 @@ public class SheepCustomisationManager : MonoBehaviour
         }
 
         _previewWoolAdornmentCustomiser = customiser;
-
         Debug.Log("Preview Wool Adornment Customiser connected!");
     }
 }

@@ -1,6 +1,9 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "New Sheep Hat", menuName = "Sheep/Hat")]
+[CreateAssetMenu(
+    fileName = "New Sheep Hat",
+    menuName = "Sheep/Hat"
+    )]
 public class SheepHatData : ScriptableObject
 {
     [Header("Hat Settings")]

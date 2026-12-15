@@ -26,18 +26,18 @@ public class HatCarousel : MonoBehaviour
     [Header("Selection")]
     [SerializeField] private int selectedIndex = 0;
 
-    [Header("Sheep Preview")] 
+    [Header("Sheep Preview")]
     [SerializeField] private GameObject _sheepPrefab;
     [SerializeField] private SheepCustomisationManager _customisationManager;
     [SerializeField] private HatShopInteraction _hatShopInteraction;
-    
+
     [Header("Sheep Preview Scale")]
     [SerializeField, Range(0.1f, 1f)] private float sheepFillPercentage = 0.85f;
-    
+
     [Header("Item Information")]
     [SerializeField] private SheepHatData[] _hatData;
     [SerializeField] private CustomizationItemInfoUI _infoUI;
-    
+
     [Header("Central Outfit Preview")]
     [SerializeField] private CentralOutfitPreview _centralOutfitPreview;
 
@@ -45,6 +45,7 @@ public class HatCarousel : MonoBehaviour
     private GameObject _previewSheep;
     private SheepHatCustomiser _previewCustomiser;
 
+    // Initialize the carousel and create the sheep preview.
     private void Start()
     {
         Debug.Log("HatCarousel initialized");
@@ -55,6 +56,7 @@ public class HatCarousel : MonoBehaviour
         UpdateCentralHat();
     }
 
+    // Select the next hat in the carousel.
     public void NextHat()
     {
         if (hatPrefabs == null || hatPrefabs.Length == 0)
@@ -70,6 +72,7 @@ public class HatCarousel : MonoBehaviour
         Debug.Log($"Next hat: {selectedIndex}");
     }
 
+    // Select the previous hat in the carousel.
     public void PreviousHat()
     {
         if (hatPrefabs == null || hatPrefabs.Length == 0)
@@ -87,11 +90,14 @@ public class HatCarousel : MonoBehaviour
 
         Debug.Log($"Previous hat: {selectedIndex}");
     }
+
+    // Refresh the information for the selected hat.
     public void RefreshSelectedItemInfo()
     {
         UpdateHatInformation();
     }
 
+    // Update the three displayed hats around the selection.
     private void RefreshCarousel()
     {
         ClearDisplayedHats();
@@ -112,6 +118,7 @@ public class HatCarousel : MonoBehaviour
         DisplayHat(rightIndex, rightPosition, rightBox, 2);
     }
 
+    // Instantiate and position a hat in one of the carousel slots.
     private void DisplayHat(
         int index,
         Transform position,
@@ -143,7 +150,7 @@ public class HatCarousel : MonoBehaviour
         displayedHats[slot] = hat;
     }
 
-    
+    // Scale and center a hat inside its display box.
     private void FitHatInBox(GameObject hat, BoxCollider box)
     {
         Renderer[] renderers = hat.GetComponentsInChildren<Renderer>();
@@ -151,7 +158,7 @@ public class HatCarousel : MonoBehaviour
         if (renderers.Length == 0 || box == null)
             return;
 
-        // Get combined bounds before scaling
+        // Get combined bounds before scaling.
         Bounds bounds = renderers[0].bounds;
 
         foreach (Renderer renderer in renderers)
@@ -159,16 +166,16 @@ public class HatCarousel : MonoBehaviour
             bounds.Encapsulate(renderer.bounds);
         }
 
-        // Get the available box dimensions
+        // Get the available box dimensions.
         Vector3 boxSize = box.bounds.size;
 
-        // Get the original dimensions of the hat
+        // Get the original dimensions of the hat.
         Vector3 hatSize = bounds.size;
 
         if (hatSize.x <= 0 || hatSize.y <= 0 || hatSize.z <= 0)
             return;
 
-        // Calculate scale while preserving proportions
+        // Calculate scale while preserving proportions.
         float scaleFactor = Mathf.Min(
             boxSize.x / hatSize.x,
             boxSize.y / hatSize.y,
@@ -176,19 +183,19 @@ public class HatCarousel : MonoBehaviour
 
         scaleFactor *= boxFillPercentage;
 
-        // Apply uniform scaling
+        // Apply uniform scaling.
         hat.transform.localScale = hat.transform.localScale * scaleFactor;
 
-        // Recalculate bounds
+        // Recalculate bounds.
         bounds = GetCombinedBounds(hat);
 
-        // Center hat inside box
+        // Center hat inside box.
         Vector3 offset = box.bounds.center - bounds.center;
 
         hat.transform.position += offset;
     }
 
-
+    // Calculate the combined bounds of all renderers.
     private Bounds GetCombinedBounds(GameObject hat)
     {
         Renderer[] renderers = hat.GetComponentsInChildren<Renderer>();
@@ -203,6 +210,7 @@ public class HatCarousel : MonoBehaviour
         return bounds;
     }
 
+    // Remove the currently displayed hats.
     private void ClearDisplayedHats()
     {
         for (int i = 0; i < displayedHats.Length; i++)
@@ -215,11 +223,13 @@ public class HatCarousel : MonoBehaviour
         }
     }
 
+    // Return the index of the currently selected hat.
     public int GetSelectedHat()
     {
         return selectedIndex;
     }
-    
+
+    // Create and configure the independent sheep preview.
     private void CreateSheepPreview()
     {
         // Check whether the required references are assigned.
@@ -256,7 +266,7 @@ public class HatCarousel : MonoBehaviour
 
         _previewSheep.transform.localPosition = Vector3.zero;
         _previewSheep.transform.localRotation = Quaternion.identity;
-        
+
         if (_hatShopInteraction != null)
         {
             _hatShopInteraction.SetSheepPreview(_previewSheep);
@@ -265,7 +275,7 @@ public class HatCarousel : MonoBehaviour
         {
             Debug.LogError("HatShopInteraction is not assigned in HatCarousel!");
         }
-        
+
         FitSheepInPreviewBox(_previewSheep, previewBox);
 
         // Find the hat customiser on the preview sheep.
@@ -279,6 +289,7 @@ public class HatCarousel : MonoBehaviour
             );
             return;
         }
+
         Transform hatAnchor = previewCustomiser.transform.transform.Find("sheep/HatHolder");
 
         if (hatAnchor == null)
@@ -286,7 +297,9 @@ public class HatCarousel : MonoBehaviour
             Debug.Log("Hatanchor was not found on preview sheep!");
             return;
         }
+
         previewCustomiser.SetHeadHolder(hatAnchor);
+
         // Connect the preview customiser to the manager.
         _previewCustomiser = previewCustomiser;
 
@@ -296,6 +309,8 @@ public class HatCarousel : MonoBehaviour
 
         Debug.Log("Sheep preview successfully created!");
     }
+
+    // Apply the selected hat to the preview sheep.
     private void UpdatePreviewHat()
     {
         if (_previewCustomiser == null)
@@ -306,7 +321,8 @@ public class HatCarousel : MonoBehaviour
 
         _previewCustomiser.SelectHat(selectedIndex);
     }
-    
+
+    // Update the selected hat in the central outfit preview.
     private void UpdateCentralHat()
     {
         if (_centralOutfitPreview == null)
@@ -320,7 +336,8 @@ public class HatCarousel : MonoBehaviour
 
         _centralOutfitPreview.SetHat(selectedIndex);
     }
-    
+
+    // Scale and center the preview sheep inside its box.
     private void FitSheepInPreviewBox(GameObject sheep, BoxCollider box)
     {
         if (sheep == null || box == null)
@@ -368,6 +385,8 @@ public class HatCarousel : MonoBehaviour
 
         sheep.transform.position += offset;
     }
+
+    // Update the displayed name, ID and cost of the selected hat.
     private void UpdateHatInformation()
     {
         if (_infoUI == null)

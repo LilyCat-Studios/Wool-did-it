@@ -1,17 +1,19 @@
+
 using UnityEngine;
 
 public class SheepWoolAdornmentCustomiser : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform _adornmentHolder;
+    [SerializeField] private Transform _adornmentHolder; 
 
     [Header("Available Adornments")]
-    [SerializeField] private SheepWoolAdornmentData[] _adornments;
+    [SerializeField] private SheepWoolAdornmentData[] _adornments; // Available adornments.
 
     private int _currentIndex;
     private GameObject _currentAdornment;
     private bool _isConfigured;
 
+    // Returns the ID of the selected adornment.
     public string CurrentAdornmentId =>
         _adornments != null &&
         _currentIndex >= 0 &&
@@ -26,6 +28,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
             UpdateAdornment();
     }
 
+    // Receives adornments from the carousel.
     public void SetAdornments(SheepWoolAdornmentData[] adornments)
     {
         _adornments = adornments;
@@ -35,6 +38,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
         UpdateAdornment();
     }
 
+    // Selects the next adornment.
     public void NextAdornment()
     {
         if (_adornments == null || _adornments.Length == 0)
@@ -44,6 +48,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
         UpdateAdornment();
     }
 
+    // Selects the previous adornment.
     public void PreviousAdornment()
     {
         if (_adornments == null || _adornments.Length == 0)
@@ -56,6 +61,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
         UpdateAdornment();
     }
 
+    // Selects an adornment by index.
     public void SelectAdornment(int index)
     {
         if (_adornments == null ||
@@ -67,6 +73,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
         UpdateAdornment();
     }
 
+    // Replaces the current adornment with the selected one.
     private void UpdateAdornment()
     {
         if (_adornmentHolder == null)
@@ -75,6 +82,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
             return;
         }
 
+        // Removes the previous adornment.
         if (_currentAdornment != null)
         {
             Destroy(_currentAdornment);
@@ -94,6 +102,7 @@ public class SheepWoolAdornmentCustomiser : MonoBehaviour
             return;
         }
 
+        // Creates and positions the selected adornment.
         _currentAdornment = Instantiate(
             data.AdornmentPrefab,
             _adornmentHolder
