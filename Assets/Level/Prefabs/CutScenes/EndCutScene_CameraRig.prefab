@@ -1562,7 +1562,7 @@ Transform:
   m_GameObject: {fileID: 6943991728544597890}
   serializedVersion: 2
   m_LocalRotation: {x: 0.6094102, y: 0, z: 0, w: 0.79285514}
-  m_LocalPosition: {x: 0, y: 1.75, z: -2}
+  m_LocalPosition: {x: -1.9340668, y: 1.7497003, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1860,6 +1860,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b19a3ed32322faa44a6570799de98bdf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::EndCinematicController
+  _statsText: {fileID: 2083066789526825577}
   _skipFill: {fileID: 7042287680987030836}
   _skipHoldTime: 1.5
 --- !u!1 &7757932733535296272
@@ -1999,40 +2000,40 @@ MonoBehaviour:
     m_Knots:
     - Position:
         x: -2
-        y: 1.75
+        y: 1
         z: -2
       TangentIn:
         x: -0
         y: -0
-        z: -0.22000228
+        z: -0.19461757
       TangentOut:
         x: 0
         y: 0
-        z: 0.22000228
+        z: 0.19461757
       Rotation:
         value:
-          x: 0.0033752783
-          y: 0.7070987
-          z: 0.0001611949
-          w: 0.70710677
+          x: -0.13523097
+          y: 0.69405514
+          z: 0.13882875
+          w: 0.6933445
     - Position:
-        x: 0.2
+        x: -0.2
         y: 1.74
         z: -2
       TangentIn:
         x: -0
         y: -0
-        z: -0.22000228
+        z: -0.19461757
       TangentOut:
         x: 0
         y: 0
-        z: 0.22000228
+        z: 0.19461757
       Rotation:
         value:
-          x: 0.50103307
-          y: 0.49896482
-          z: 0.4987599
-          w: 0.50123703
+          x: 0.393511
+          y: 0.5874939
+          z: 0.5873393
+          w: 0.39374185
     m_MetaData:
     - Mode: 0
       Tension: 0.5

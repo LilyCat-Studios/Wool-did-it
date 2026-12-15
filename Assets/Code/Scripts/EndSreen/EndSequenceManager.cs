@@ -53,13 +53,12 @@ public class EndSequenceManager : NetworkBehaviour
         if (_timer <= 0f) { _stillWatching.Clear(); CheckAllInBarn(); }
     }
 
-    // hook this to PurrNet's player-left event
-    private void OnPlayerLeft(PlayerID id)
-    {
-        if (!isServer) return;
-        _stillWatching.Remove(id);
-        CheckAllInBarn();
-    }
+    // private void OnPlayerLeft(PlayerID id)
+    // {
+    //     if (!isServer) return;
+    //     _stillWatching.Remove(id);
+    //     CheckAllInBarn();
+    // }
 
     private void CheckAllInBarn()
     {

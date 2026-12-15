@@ -1,11 +1,12 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.UI;
 
 public class EndCinematicController : MonoBehaviour
 {
-    // [SerializeField] EndStatsPanel _statsPanel;         // left side UI
+    [SerializeField] TextMeshProUGUI _statsText;         // left side UI
     // [SerializeField] NotebookView _notebook;            // motive page + map page
     // [SerializeField] PuppetSheep _puppet;               // local visual only
     [SerializeField] Image _skipFill;                   // radial fill for hold-E
@@ -15,6 +16,8 @@ public class EndCinematicController : MonoBehaviour
     private bool _running;
     private float _held;
     private static bool _skipPressed;                     // set by PlayerInteractor, read by Update()
+    private Camera _mainCamera;
+    private int _sheepLayerMask;
 
     public static void SetSkipPressed(bool pressed) => _skipPressed = pressed;                               // set by PlayerInteractor, read by Update()
 
@@ -29,7 +32,11 @@ public class EndCinematicController : MonoBehaviour
 
         gameObject.SetActive(true);
 
+        if (_mainCamera != null)
+            _mainCamera.cullingMask &= ~_sheepLayerMask;       // hide sheep during cinematic
+
         // _statsPanel.Show(result.stats);
+        _statsText.text = result;
         // _notebook.Setup(result.motive, result.paths);
         // _puppet.Setup(result.votedOutAppearance);       // appearance ID
 
@@ -65,6 +72,11 @@ public class EndCinematicController : MonoBehaviour
         _running = false;
         _skipPressed = false;
 
+        // Show the "Sheep" layer again when the cinematic ends
+        if (_mainCamera != null)
+            _mainCamera.cullingMask |= _sheepLayerMask;
+
+
         _director.stopped -= OnDirectorStopped;
         _director.Stop();
         // _puppet.Cleanup();
@@ -77,5 +89,8 @@ public class EndCinematicController : MonoBehaviour
     private void Awake()
     {
         _director = GetComponent<PlayableDirector>();
+        _mainCamera = Camera.main;
+        _sheepLayerMask = LayerMask.GetMask("Sheep");
+        Debug.Log("main camera: " + _mainCamera + ", sheep layer mask: " + _sheepLayerMask);
     }
 }
