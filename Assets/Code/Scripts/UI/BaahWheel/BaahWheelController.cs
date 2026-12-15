@@ -56,6 +56,7 @@ public class BaahWheelController : MonoBehaviour
         _sentence.Clear();
         _state.ShowCategories();
         _pointer = Vector2.zero;
+        _hasMoved = false;
 
         RefreshView();
         _view.Show();
