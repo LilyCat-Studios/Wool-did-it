@@ -10,6 +10,7 @@ public static class NetworkTestCleanup
         {
             networkManager.StopClient();
             networkManager.StopServer();
+            Object.Destroy(networkManager.gameObject);
         }
 
         // Process a few frames to ensure PurrNet shutdown fully
