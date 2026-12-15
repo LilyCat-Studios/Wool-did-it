@@ -20,8 +20,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: WhiteQuad3
-  m_Shader: {fileID: -6465566751694194690, guid: 9e90dead66bfdcded9a8537e5f9cce78, type: 3}
+  m_Name: WhiteQuad
+  m_Shader: {fileID: -6465566751694194690, guid: 51cd05c11af7b404fa9cf74fa433b9d5, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -90,11 +90,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TerrainColor1:
-        m_Texture: {fileID: 8400000, guid: ab970f40c27a1091fa1345980a8bca2f, type: 2}
+        m_Texture: {fileID: 8400000, guid: 477288fe1c8037645ae0b2c3e5309170, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
-    - _TerrainColor3:
-        m_Texture: {fileID: 8400000, guid: ab970f40c27a1091fa1345980a8bca2f, type: 2}
+    - _TerrainColor2:
+        m_Texture: {fileID: 8400000, guid: ace7072ed1acfb375b14730fe6368e58, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _WindTexture:

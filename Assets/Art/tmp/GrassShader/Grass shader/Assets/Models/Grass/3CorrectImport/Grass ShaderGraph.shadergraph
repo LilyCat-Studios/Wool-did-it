@@ -59,6 +59,9 @@
         },
         {
             "m_Id": "d45256cb645d488cb09c250934f527e8"
+        },
+        {
+            "m_Id": "973309d97fec442fa6ccd66d0a470839"
         }
     ],
     "m_Keywords": [],
@@ -326,6 +329,9 @@
         },
         {
             "m_Id": "f226d1c3077f42079d5e2016f27d478d"
+        },
+        {
+            "m_Id": "7f2d2f8ec7e04717a97a9c37de737184"
         }
     ],
     "m_GroupDatas": [
@@ -969,6 +975,48 @@
         {
             "m_OutputSlot": {
                 "m_Node": {
+                    "m_Id": "7f2d2f8ec7e04717a97a9c37de737184"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "546184622f9742bd8894aa54b9d80bd1"
+                },
+                "m_SlotId": 0
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "7f2d2f8ec7e04717a97a9c37de737184"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "6078f462a1b848d38cca6c0366ca7e5c"
+                },
+                "m_SlotId": 1
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "7f2d2f8ec7e04717a97a9c37de737184"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "6ce261f5862a4390aaa466b5b2a8b7b8"
+                },
+                "m_SlotId": 1
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
                     "m_Id": "84de5bade7634b6099144a140c3802b5"
                 },
                 "m_SlotId": 0
@@ -1412,48 +1460,6 @@
                     "m_Id": "58f49485c03f469b98d02c2de68ceb5a"
                 },
                 "m_SlotId": 2
-            }
-        },
-        {
-            "m_OutputSlot": {
-                "m_Node": {
-                    "m_Id": "f23e77458dde4c2da1bf143acd307f21"
-                },
-                "m_SlotId": 0
-            },
-            "m_InputSlot": {
-                "m_Node": {
-                    "m_Id": "546184622f9742bd8894aa54b9d80bd1"
-                },
-                "m_SlotId": 0
-            }
-        },
-        {
-            "m_OutputSlot": {
-                "m_Node": {
-                    "m_Id": "f23e77458dde4c2da1bf143acd307f21"
-                },
-                "m_SlotId": 0
-            },
-            "m_InputSlot": {
-                "m_Node": {
-                    "m_Id": "6078f462a1b848d38cca6c0366ca7e5c"
-                },
-                "m_SlotId": 1
-            }
-        },
-        {
-            "m_OutputSlot": {
-                "m_Node": {
-                    "m_Id": "f23e77458dde4c2da1bf143acd307f21"
-                },
-                "m_SlotId": 0
-            },
-            "m_InputSlot": {
-                "m_Node": {
-                    "m_Id": "6ce261f5862a4390aaa466b5b2a8b7b8"
-                },
-                "m_SlotId": 1
             }
         },
         {
@@ -1982,8 +1988,8 @@
     "m_ObjectId": "0e689a67adf64534963df62ccc82d4c7",
     "m_Title": "TerrainColor",
     "m_Position": {
-        "x": -2612.0,
-        "y": 10.0
+        "x": -3133.0,
+        "y": 16.0
     }
 }
 
@@ -2089,10 +2095,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2209.599853515625,
-            "y": 68.79999542236328,
-            "width": 127.199951171875,
-            "height": 100.79999542236328
+            "x": -2730.999755859375,
+            "y": 77.99998474121094,
+            "width": 128.0,
+            "height": 101.0
         }
     },
     "m_Slots": [
@@ -2696,10 +2702,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2029.5999755859375,
-            "y": 434.4000244140625,
+            "x": -2550.999755859375,
+            "y": 442.9999694824219,
             "width": 140.0,
-            "height": 33.599945068359378
+            "height": 34.0
         }
     },
     "m_Slots": [
@@ -2815,10 +2821,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2354.39990234375,
-            "y": 72.80001068115235,
-            "width": 119.2001953125,
-            "height": 148.7999267578125
+            "x": -2874.999755859375,
+            "y": 81.99996948242188,
+            "width": 120.0,
+            "height": 149.00003051757813
         }
     },
     "m_Slots": [
@@ -3153,10 +3159,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -1823.9998779296875,
-            "y": 122.39997100830078,
+            "x": -2344.999755859375,
+            "y": 130.99996948242188,
             "width": 208.0,
-            "height": 301.5999450683594
+            "height": 302.0
         }
     },
     "m_Slots": [
@@ -3372,7 +3378,7 @@
     "m_Type": "UnityEditor.ShaderGraph.Texture2DMaterialSlot",
     "m_ObjectId": "3756d96e9aa3468aa38c544760d99f6f",
     "m_Id": 0,
-    "m_DisplayName": "TerrainColor1",
+    "m_DisplayName": "TerrainColor",
     "m_SlotType": 1,
     "m_Hidden": false,
     "m_ShaderOutputName": "Out",
@@ -3528,6 +3534,31 @@
         "w": 0.0
     },
     "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
+    "m_ObjectId": "3a72f9b835204125af49fbb13f09a3c3",
+    "m_Id": 0,
+    "m_DisplayName": "TerrainMonoColor",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_Value": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "m_DefaultValue": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "m_Labels": []
 }
 
 {
@@ -4221,10 +4252,10 @@
     "promotedFromAssetID": "",
     "promotedFromCategoryName": "",
     "promotedOrdering": -1,
-    "m_Name": "TerrainColor1",
+    "m_Name": "TerrainColor",
     "m_DefaultRefNameVersion": 1,
-    "m_RefNameGeneratedByDisplayName": "TerrainColor1",
-    "m_DefaultReferenceName": "_TerrainColor1",
+    "m_RefNameGeneratedByDisplayName": "TerrainColor",
+    "m_DefaultReferenceName": "_TerrainColor",
     "m_OverrideReferenceName": "",
     "m_GeneratePropertyBlock": true,
     "m_UseCustomSlotLabel": false,
@@ -4562,10 +4593,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2215.19970703125,
-            "y": 192.79998779296876,
-            "width": 133.599853515625,
-            "height": 33.599945068359378
+            "x": -2735.999755859375,
+            "y": 201.99996948242188,
+            "width": 133.0,
+            "height": 34.00001525878906
         }
     },
     "m_Slots": [
@@ -5152,10 +5183,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2053.599853515625,
-            "y": 123.99999237060547,
-            "width": 207.9998779296875,
-            "height": 301.6000061035156
+            "x": -2574.999755859375,
+            "y": 132.99998474121095,
+            "width": 208.0,
+            "height": 301.99993896484377
         }
     },
     "m_Slots": [
@@ -6302,10 +6333,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -1763.199951171875,
-            "y": 87.19999694824219,
+            "x": -2283.999755859375,
+            "y": 95.99999237060547,
             "width": 148.0,
-            "height": 33.60002136230469
+            "height": 33.999977111816409
         }
     },
     "m_Slots": [
@@ -6323,6 +6354,42 @@
     },
     "m_Property": {
         "m_Id": "484ac641e964477cbb477a6921c8aa6f"
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "7f2d2f8ec7e04717a97a9c37de737184",
+    "m_Group": {
+        "m_Id": "0e689a67adf64534963df62ccc82d4c7"
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -2098.0,
+            "y": 75.0,
+            "width": 171.0,
+            "height": 34.0
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "3a72f9b835204125af49fbb13f09a3c3"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": true,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "973309d97fec442fa6ccd66d0a470839"
     }
 }
 
@@ -7296,7 +7363,7 @@
     "m_Title": "GrassSway",
     "m_Position": {
         "x": -3141.0,
-        "y": -1928.0001220703125
+        "y": -1928.0
     }
 }
 
@@ -7372,6 +7439,41 @@
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 3,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.ColorShaderProperty",
+    "m_ObjectId": "973309d97fec442fa6ccd66d0a470839",
+    "m_Guid": {
+        "m_GuidSerialized": "24b2e508-4ad4-493d-ba00-d8424c695b5a"
+    },
+    "promotedFromAssetID": "",
+    "promotedFromCategoryName": "",
+    "promotedOrdering": -1,
+    "m_Name": "TerrainMonoColor",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "TerrainMonoColor",
+    "m_DefaultReferenceName": "_TerrainMonoColor",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "m_Hidden": false,
+    "m_PerRendererData": false,
+    "m_customAttributes": [],
+    "m_Value": {
+        "r": 0.7450980544090271,
+        "g": 0.886274516582489,
+        "b": 0.5215686559677124,
+        "a": 1.0
+    },
+    "isMainColor": false,
+    "m_ColorMode": 0
 }
 
 {
@@ -8036,7 +8138,7 @@
     "m_Title": "Depth ( color )",
     "m_Position": {
         "x": -3043.0,
-        "y": -647.0001220703125
+        "y": -647.0
     }
 }
 
@@ -8414,6 +8516,9 @@
         },
         {
             "m_Id": "d45256cb645d488cb09c250934f527e8"
+        },
+        {
+            "m_Id": "973309d97fec442fa6ccd66d0a470839"
         }
     ]
 }
@@ -8697,10 +8802,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -2587.19970703125,
-            "y": 69.5999755859375,
+            "x": -3107.999755859375,
+            "y": 78.99999237060547,
             "width": 208.0,
-            "height": 311.9999694824219
+            "height": 313.99993896484377
         }
     },
     "m_Slots": [
@@ -9129,7 +9234,7 @@
     "m_Title": "Shadow or bottom color",
     "m_Position": {
         "x": -2443.0,
-        "y": 538.9998779296875
+        "y": 539.0
     }
 }
 
@@ -10870,10 +10975,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -1591.9998779296875,
-            "y": 100.79999542236328,
-            "width": 183.199951171875,
-            "height": 246.4000244140625
+            "x": -2112.999755859375,
+            "y": 109.99998474121094,
+            "width": 182.9998779296875,
+            "height": 248.9999542236328
         }
     },
     "m_Slots": [
