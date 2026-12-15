@@ -56,6 +56,21 @@ public class PlayerInteractor : NetworkBehaviour
         _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
     }
 
+    // Called by the end-sequence manager on the local player.
+    public void SetCinematic(bool active)
+    {
+        CancelHold();
+
+        // Standing in a world canvas when the match ends: leave it the same way pressing E does.
+        if (active && _activeCanvas != null)
+            _activeCanvas.Interact(this);
+
+        _movement.InputEnabled = !active;
+        if (_camInputController != null) _camInputController.enabled = !active;
+
+        _playerInput.SwitchCurrentActionMap(active ? "Cinematic" : "Player");
+    }
+
     internal void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
@@ -168,6 +183,12 @@ public class PlayerInteractor : NetworkBehaviour
         }
 
         HandleInteractPressed();
+    }
+
+    private void OnSkip(InputValue value)
+    {
+        if (!isOwner) return;
+        EndCinematicController.SetSkipPressed(value.isPressed);
     }
 
     internal void HandleInteractPressed()

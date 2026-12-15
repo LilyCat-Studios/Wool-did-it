@@ -181,11 +181,11 @@ public class SheepMovement : NetworkBehaviour
         bool canJump = _stack == null || !_stack.HasRider;
 
         _verticalVelocity = CalculateVerticalVelocity(
-            _verticalVelocity, 
-            _controller.isGrounded, 
+            _verticalVelocity,
+            _controller.isGrounded,
             jumpPressed && canJump,
             dt);
-        
+
         _controller.Move(new Vector3(_velocity.x, _verticalVelocity, _velocity.z) * dt);
 
         IsGrounded = _controller.isGrounded;
@@ -261,6 +261,29 @@ public class SheepMovement : NetworkBehaviour
             currentVertical = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
 
         return currentVertical + (_gravity * dt);
+    }
+
+    // Called by the end-sequence manager.
+    public void Teleport(Vector3 position, Quaternion rotation)
+    {
+        if (!isOwner || !_ownerInitialised) return;
+
+        // CharacterController overrides direct transform writes, so switch it off for the move.
+        _controller.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        _controller.enabled = !IsMounted;   // stays off while mounted.
+
+        // UpdateRotation slerps toward the camera yaw, so without this the sheep
+        // would turn back to the old camera direction right after the teleport.
+        if (_orbitalFollow != null)
+            _orbitalFollow.HorizontalAxis.Value = rotation.eulerAngles.y;
+
+        // Clear momentum so the sheep doesn't carry speed or a fall into the barn.
+        _velocity = Vector3.zero;
+        _verticalVelocity = 0f;
+        _jumpPressed = false;
+        _lastPosition = position;
+        UpdateAnimationValues(Vector3.zero, 0f);
     }
 
     // ---- Unit Test Helpers ----
