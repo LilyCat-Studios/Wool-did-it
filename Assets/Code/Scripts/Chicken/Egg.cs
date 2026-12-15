@@ -13,9 +13,6 @@ public class Egg : NetworkBehaviour, IInteractable
 
     private void OnTriggerEnter(Collider other)
     {
-        if (isSpawned && !isServer)
-            return;
-
         if (_hasBeenTriggered)
             return;
 
@@ -35,41 +32,15 @@ public class Egg : NetworkBehaviour, IInteractable
             other.transform
         );
 
-        DespawnServer();
+        Destroy(gameObject);
     }
 
     public int InteractionPriority { get; }
     public void Interact(PlayerInteractor player)
     {
-        if (player != null && player._activeHoldTarget is Basket && player.Sheep != null)
-            player.Sheep.RequestCollectEgg(this);
-    }
-
-    internal void DespawnServer()
-    {
-        if (isSpawned)
+        if (player._activeHoldTarget is Basket)
         {
-            if (!isServer)
-                return;
-
-            GetComponent<NetworkIdentity>().Despawn();
-            return;
+            _eggManager.HandleEggPickUp(this);
         }
-
-        Destroy(gameObject);
-    }
-
-    internal void HandlePickupServer()
-    {
-        if (isSpawned && !isServer)
-            return;
-
-        if (_eggManager == null)
-        {
-            Debug.LogError("EggManager reference is missing!");
-            return;
-        }
-
-        _eggManager.HandleEggPickUp(this);
     }
 }

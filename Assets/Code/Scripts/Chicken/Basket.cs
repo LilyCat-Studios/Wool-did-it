@@ -119,9 +119,6 @@ public class Basket : NetworkBehaviour, IInteractable
     
     public bool AddEggToBasket()
     {
-        if (!isServer)
-            return false;
-
         if (_eggCount.value < 5)
         {
             _eggCount.value++;
@@ -134,9 +131,6 @@ public class Basket : NetworkBehaviour, IInteractable
     
     public int DepositEggs()
     {
-        if (!isServer)
-            return 0;
-
         if (_eggCount.value > 0)
         {
             Debug.Log($"Deposited {_eggCount.value} eggs.");
@@ -147,6 +141,4 @@ public class Basket : NetworkBehaviour, IInteractable
         Debug.Log("No eggs to deposit.");
         return 0;
     }
-
-    public bool IsCarriedBy(SheepController sheep) => _carrier.value == sheep;
 }

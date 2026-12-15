@@ -1,8 +1,7 @@
-using PurrNet;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class ChickenAI : NetworkBehaviour
+public class ChickenAI : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private NavMeshAgent _agent;
@@ -63,9 +62,6 @@ public class ChickenAI : NetworkBehaviour
 
     private void Update()
     {
-        if (isSpawned && !isServer)
-            return;
-
         UpdatePlayers();
 
         CheckForPlayer();

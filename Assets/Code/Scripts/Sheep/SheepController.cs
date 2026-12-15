@@ -160,44 +160,6 @@ public class SheepController : NetworkBehaviour
             DropBasketServer(basket);
     }
 
-    public void RequestCollectEgg(Egg egg)
-    {
-        if (isOwner && egg != null)
-            CollectEggServer(egg);
-    }
-
-    [ServerRpc(requireOwnership: true)]
-    private void CollectEggServer(Egg egg)
-    {
-        if (egg == null || !owner.HasValue)
-            return;
-
-        PlayerInteractor player = GetComponent<PlayerInteractor>();
-        Basket basket = player != null ? player._activeHoldTarget as Basket : null;
-        if (basket == null || !basket.IsCarriedBy(this) || !basket.AddEggToBasket())
-            return;
-
-        egg.HandlePickupServer();
-    }
-
-    public void RequestDepositEggs(EggDeposit deposit)
-    {
-        if (isOwner && deposit != null)
-            DepositEggsServer(deposit);
-    }
-
-    [ServerRpc(requireOwnership: true)]
-    private void DepositEggsServer(EggDeposit deposit)
-    {
-        if (deposit == null || !owner.HasValue)
-            return;
-
-        PlayerInteractor player = GetComponent<PlayerInteractor>();
-        Basket basket = player != null ? player._activeHoldTarget as Basket : null;
-        if (basket != null && basket.IsCarriedBy(this))
-            deposit.DepositServer(basket);
-    }
-
     [ServerRpc(requireOwnership: true)]
     private void DropBasketServer(Basket basket)
     {

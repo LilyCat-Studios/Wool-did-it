@@ -200,7 +200,11 @@ public class PlayerInteractor : NetworkBehaviour
                 Debug.Log($"Closest interactable: {closest?.GetType()}");
                 if (closest?.GetType() == typeof(Egg))
                 {
-                    closest.Interact(this);
+                    if (basket.AddEggToBasket())
+                    {
+                        closest.Interact(this);
+                        return;
+                    }
                     return;
                 }
 

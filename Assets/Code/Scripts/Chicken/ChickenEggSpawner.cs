@@ -1,7 +1,6 @@
-using PurrNet;
 using UnityEngine;
 
-public class ChickenEggSpawner : NetworkBehaviour
+public class ChickenEggSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject _eggPrefab;
@@ -15,9 +14,6 @@ public class ChickenEggSpawner : NetworkBehaviour
 
     private void Update()
     {
-        if (isSpawned && !isServer)
-            return;
-
         if (_eggSpawnInterval <= 0f)
             return;
 
@@ -57,9 +53,6 @@ public class ChickenEggSpawner : NetworkBehaviour
         }
 
         egg.Initialize(_eggManager);
-        if (isSpawned)
-            NetworkIdentity.Spawn(eggObject, _eggPrefab);
-
         _eggManager.RegisterEgg();
     }
 }
