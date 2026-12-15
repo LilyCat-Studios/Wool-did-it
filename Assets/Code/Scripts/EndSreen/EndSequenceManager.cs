@@ -71,19 +71,6 @@ public class EndSequenceManager : NetworkBehaviour
         // UnloadAndReloadMap();                            // your scene logic, server side
     }
 
-    // Optional: for a "3/5 in barn" UI, expose stillWatching.Count through a SyncVar<int>.
-
-    // ---------- clients ----------
-
-    // [ObserversRpc(runLocally: true)]
-    // private void Rpc_StartCinematic(EndGameResult result)
-    // {
-    //     SheepController.Instance.GetComponent<PlayerInteractor>().SetCinematic(true);
-
-    //     _cinematic.Finished += OnLocalCinematicFinished;
-    //     _cinematic.Play(result);                          // disable local input here too
-    // }
-
     [TargetRpc]
     private void Target_StartCinematic(PlayerID target, PersonalEndGameStats myStats)
     {
