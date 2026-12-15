@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using PurrNet;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,16 +21,19 @@ public class EndSequenceManager : NetworkBehaviour
     {
         if (!isServer) return;
 
+        GameManager gm = GameManager.Instance;
         _stillWatching.Clear();
+
         foreach (PlayerID p in networkManager.players)
+        {
             _stillWatching.Add(p);
+
+            PersonalEndGameStats personalStats = gm.GetPersonalStatsForPlayer(p);
+            Target_StartCinematic(p, personalStats);
+        }
 
         _timer = _timeout;
         _waiting = true;
-
-        EndGameResult result = EndGameResultBuilder.BuildFrom(GameManager.Instance);
-        
-        Rpc_StartCinematic(result);
     }
 
     [ServerRpc(requireOwnership: false)]
@@ -71,13 +75,22 @@ public class EndSequenceManager : NetworkBehaviour
 
     // ---------- clients ----------
 
-    [ObserversRpc(runLocally: true)]
-    private void Rpc_StartCinematic(EndGameResult result)
+    // [ObserversRpc(runLocally: true)]
+    // private void Rpc_StartCinematic(EndGameResult result)
+    // {
+    //     SheepController.Instance.GetComponent<PlayerInteractor>().SetCinematic(true);
+
+    //     _cinematic.Finished += OnLocalCinematicFinished;
+    //     _cinematic.Play(result);                          // disable local input here too
+    // }
+
+    [TargetRpc]
+    private void Target_StartCinematic(PlayerID target, PersonalEndGameStats myStats)
     {
         SheepController.Instance.GetComponent<PlayerInteractor>().SetCinematic(true);
-
+        
         _cinematic.Finished += OnLocalCinematicFinished;
-        _cinematic.Play(result);                          // disable local input here too
+        _cinematic.Play(myStats);
     }
 
     private void OnLocalCinematicFinished()

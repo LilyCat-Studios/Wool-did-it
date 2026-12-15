@@ -1,6 +1,4 @@
 using System;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.UI;
@@ -31,7 +29,7 @@ public class EndCinematicController : MonoBehaviour
     public event Action Finished;                      // fires once, on natural end OR skip
 
     // public void Play(EndGameResult result)
-    public void Play(EndGameResult result)
+    public void Play(PersonalEndGameStats stats)
     {
         if (_running) return;
         _running = true;
@@ -43,7 +41,7 @@ public class EndCinematicController : MonoBehaviour
             _mainCamera.cullingMask &= ~_sheepLayerMask;       // hide sheep during cinematic
 
         if (_statsPanel != null)
-            _statsPanel.Show(result.StatRows, result.TotalPoints);
+            _statsPanel.Show(stats);
 
         // _notebook.Setup(result.motive, result.paths);
         // SpawnCirclePuppets(result.Players, _killerSheepPuppet != null ? _killerSheepPuppet.transform : null);

@@ -9,21 +9,21 @@ public class StatsPanel : MonoBehaviour
 
     private readonly List<StatRowView> _spawnedRows = new();
 
-    public void Show(List<StatRowData> rows, string totalPoints)
+    public void Show(PersonalEndGameStats stats)
     {
         Clear();
         gameObject.SetActive(true);
 
-        foreach (StatRowData row in rows)
+        foreach (StatEntry entry in stats.GetAllEntries())
         {
             StatRowView view = Instantiate(_rowPrefab, _rowsParent);
-            view.Set(row.Label, row.Amount, row.Points);
+            view.Set(entry.Label, entry.Count.ToString(), entry.Points.ToString());
             _spawnedRows.Add(view);
         }
 
         // Keep the Total row pinned at the bottom
         _totalRow.transform.SetAsLastSibling();
-        _totalRow.Set("Total", "", totalPoints);
+        _totalRow.Set("Total", "", stats.TotalPoints.ToString());
     }
 
     public void Hide()

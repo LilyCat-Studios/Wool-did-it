@@ -66,7 +66,7 @@ public class GameManager : NetworkBehaviour
 
     private SyncVar<GameState> _currentGameState = new(GameState.InLobby);
     private SyncVar<float> _chaosLevel = new(0f);
-    
+
     private Dictionary<string, PlayerStatistics> _playerStatistics = new();
     private Dictionary<GameObject, CluePickupData> _cluePickupData = new();
     private Dictionary<string, string> _playerVotes = new();
@@ -401,6 +401,46 @@ public class GameManager : NetworkBehaviour
         DecreaseChaosOnServer(amount);
     }
 
+    public PersonalEndGameStats GetPersonalStatsForPlayer(PlayerID playerId)
+    {
+        string idKey = playerId.ToString();
+
+        int totalTasks = 0;
+        int eggsDestroyed = 0;
+        int timesDragged = 0;
+
+        if (_playerStatistics.TryGetValue(idKey, out PlayerStatistics stats))
+        {
+            eggsDestroyed = stats.EggsDestroyed;
+            timesDragged = stats.TimesDraggedByDog;
+
+            foreach (int count in stats.TasksCompleted.Values)
+            {
+                totalTasks += count;
+            }
+        }
+
+        int cluesPickedUp = 0;
+        foreach (CluePickupData clueData in _cluePickupData.Values)
+        {
+            foreach (CluePickupEvent pickup in clueData.PickupHistory)
+            {
+                if (pickup.PlayerId == idKey)
+                {
+                    cluesPickedUp++;
+                }
+            }
+        }
+
+        return new PersonalEndGameStats
+        {
+            TasksCompleted = new StatEntry("Tasks Completed", totalTasks, 5),
+            EggsDestroyed = new StatEntry("Eggs Destroyed", eggsDestroyed, 5),
+            TimesDraggedByDog = new StatEntry("Dragged by Dog", timesDragged, 5),
+            CluesPickedUp = new StatEntry("Clues Picked Up", cluesPickedUp, 5)
+        };
+    }
+
     private void IncreaseChaosOnServer(float amount)
     {
         if (amount <= 0f)
@@ -434,8 +474,10 @@ public class GameManager : NetworkBehaviour
         Instance = this;
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
+
         if (Instance == this)
             Instance = null;
     }
