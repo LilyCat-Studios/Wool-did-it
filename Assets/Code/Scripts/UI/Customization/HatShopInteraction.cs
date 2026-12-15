@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using Unity.Cinemachine;
+using PurrNet;
 
 public class HatShopInteraction : MonoBehaviour, IInteractable
 {
@@ -25,12 +26,9 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
     [SerializeField] private NeckCarousel _neckCarousel;
     [SerializeField] private WoolAdornmentCarousel _woolAdornmentCarousel;
 
-    [Header("Player Visibility")]
-    [SerializeField] private Camera _mainCamera;
-    [SerializeField] private LayerMask _normalCullingMask;
-    [SerializeField] private LayerMask _shopCullingMask;
+    private string _modelObjectName = "sheep";
 
-    private Renderer[] _playerRenderers;
+    private GameObject _playerModel;
     private bool _isInteracting = false;
 
     public int InteractionPriority => _activePriority;
@@ -45,17 +43,20 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
 
         if (_infoCanvas != null)
             _infoCanvas.SetActive(false);
-        
+
         if (_outfitPurchaseCanvas != null)
             _outfitPurchaseCanvas.SetActive(false);
-        
     }
 
     public void Interact(PlayerInteractor player)
     {
         _isInteracting = !_isInteracting;
 
-  
+        if (_isInteracting)
+            FindLocalPlayerModel();
+
+        SetPlayerModelVisible(!_isInteracting);
+
         if (_shopCamera != null)
         {
             _shopCamera.gameObject.SetActive(_isInteracting);
@@ -64,36 +65,57 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
                 : _inactivePriority;
         }
 
-     
         if (_sheepPreview != null)
             _sheepPreview.SetActive(_isInteracting);
 
-      
         if (_infoCanvas != null)
             _infoCanvas.SetActive(_isInteracting);
-        
+
         if (_outfitPurchaseCanvas != null)
             _outfitPurchaseCanvas.SetActive(_isInteracting);
 
-      
         if (_isInteracting)
             RefreshSelectedItemInfo();
 
-        
-
-       
         if (_interactionCollider != null)
             _interactionCollider.enabled = !_isInteracting;
 
-     
-        if (_mainCamera != null)
+        player.SetActiveInteractable(this, _isInteracting);
+    }
+
+    private void FindLocalPlayerModel()
+    {
+        SheepMovement[] players =
+            FindObjectsByType<SheepMovement>(FindObjectsSortMode.None);
+
+        foreach (SheepMovement sheep in players)
         {
-            _mainCamera.cullingMask = _isInteracting
-                ? _shopCullingMask
-                : _normalCullingMask;
+            if (sheep == null || !sheep.isOwner)
+                continue;
+
+            Transform model = sheep.transform.Find(_modelObjectName);
+
+            if (model == null)
+            {
+                Debug.LogError(
+                    "Player model not found: " + _modelObjectName,
+                    sheep
+                );
+                return;
+            }
+
+            _playerModel = model.gameObject;
+            Debug.Log("Local player model found!", _playerModel);
+            return;
         }
 
-        player.SetActiveInteractable(this, _isInteracting);
+        Debug.LogError("Local player's sheep was not found!", this);
+    }
+
+    private void SetPlayerModelVisible(bool visible)
+    {
+        if (_playerModel != null)
+            _playerModel.SetActive(visible);
     }
 
     private void RefreshSelectedItemInfo()
@@ -117,17 +139,5 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
 
         if (_sheepPreview != null)
             _sheepPreview.SetActive(_isInteracting);
-    }
-
-    private void SetPlayerVisualsVisible(bool visible)
-    {
-        if (_playerRenderers == null)
-            return;
-
-        foreach (Renderer playerRenderer in _playerRenderers)
-        {
-            if (playerRenderer != null)
-                playerRenderer.enabled = visible;
-        }
     }
 }

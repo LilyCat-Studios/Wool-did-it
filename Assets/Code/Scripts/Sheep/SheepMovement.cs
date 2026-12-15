@@ -107,7 +107,7 @@ public class SheepMovement : NetworkBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
-
+    
     protected override void OnDespawned(bool asServer)
     {
         _active = false;

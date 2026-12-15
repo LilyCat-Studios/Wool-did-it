@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8499767458246678519}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Camera Target
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -40,7 +40,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4100940571959591691}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: NeckHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -71,7 +71,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5150359687661036727}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: AdornmentHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -119,7 +119,9 @@ GameObject:
   - component: {fileID: 5683453409024300523}
   - component: {fileID: 3019249653645967470}
   - component: {fileID: 5000366333278773078}
-  m_Layer: 7
+  - component: {fileID: -8832994706892706794}
+  - component: {fileID: 5068614762919400479}
+  m_Layer: 0
   m_Name: Sheep
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -549,6 +551,62 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::TestGivePoints
   _playerPoints: {fileID: 1973783860356393344}
   _pointsToAdd: 1000
+--- !u!114 &-8832994706892706794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 903418d8acde42939a9d8facba06bc61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepOutfitNetwork
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+--- !u!114 &5068614762919400479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e718dc1821b4b6093b404e36b8cbb8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepOutfitApplier
+  _outfitNetwork: {fileID: -8832994706892706794}
+  _hatCustomiser: {fileID: -6256201825467749437}
+  _skinCustomiser: {fileID: 8939232926835501635}
+  _neckCustomiser: {fileID: 5683453409024300523}
+  _adornmentCustomiser: {fileID: 3019249653645967470}
+  _hats:
+  - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
+  - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
+  - {fileID: 11400000, guid: 061a1ba71b27cd84f9375c33a04300c3, type: 2}
+  _skins:
+  - {fileID: 11400000, guid: ff49babf6b6a73245835d5f5f941fbb6, type: 2}
+  - {fileID: 11400000, guid: 5e0bc88bd33ffd94a94efc97ab48e1e2, type: 2}
+  - {fileID: 11400000, guid: 94aa884ad314ea34ebf6c649a65952fb, type: 2}
+  _neckAccessories:
+  - {fileID: 11400000, guid: ae1dfe363a290c248b670fd9b3a47dd0, type: 2}
+  - {fileID: 11400000, guid: 4be10b30903fb4d418229dadebbc8847, type: 2}
+  - {fileID: 11400000, guid: e812a5944d8be75479b10625445f1cc2, type: 2}
+  _adornments:
+  - {fileID: 11400000, guid: 3545264bc51cd9e4cba889a885d1d579, type: 2}
+  - {fileID: 11400000, guid: 8cf5c447813c1284eab65174db00fee7, type: 2}
+  - {fileID: 11400000, guid: 4fd3fbd328aed6549b6e795832cd4f76, type: 2}
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
@@ -558,7 +616,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7982327993774467299}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: HatHolder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -630,7 +688,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -5775671800275385857, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -3363103715562712605, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -642,7 +700,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 52a3c6aa9879e904c8a86a040f80bda5, type: 2}
     - target: {fileID: 653814967221883388, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: m_Name
@@ -650,7 +708,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -695,7 +753,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1910586776500151035, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2065149770886813959, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Name
@@ -703,7 +761,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2065149770886813959, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4154909013320769294, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Pivot.x
@@ -787,7 +845,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4203471011486269494, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_Layer
-      value: 7
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4584609067139668821, guid: ffefd314f33f6a7418d2a4cce1732d5a, type: 3}
       propertyPath: m_AnchorMax.y

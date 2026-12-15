@@ -15,6 +15,10 @@ public class OutfitPurchaseUI : MonoBehaviour
     [SerializeField] private TMP_Text _totalPriceText;
     [SerializeField] private TMP_Text _feedbackText;
     [SerializeField] private TMP_Text _currentPoints;
+    
+    [Header("Wear Outfit")]
+    [SerializeField] private SheepOutfitNetwork _outfitNetwork;
+    [SerializeField] private TMP_Text _wearFeedbackText;
 
     private readonly List<GameObject> _createdRows = new();
 
@@ -132,6 +136,79 @@ public class OutfitPurchaseUI : MonoBehaviour
         }
         
         RefreshCurrentPoints();
+    }
+    public void WearOutfit()
+    {
+        if (_centralPreview == null || _unlockSystem == null)
+        {
+            ShowWearFeedback("Outfit system unavailable!");
+            return;
+        }
+
+        string hatId = _centralPreview.SelectedHatId;
+        string skinId = _centralPreview.SelectedSkinId;
+        string neckId = _centralPreview.SelectedNeckId;
+        string adornmentId = _centralPreview.SelectedAdornmentId;
+
+        string[] selectedIds =
+        {
+            hatId,
+            skinId,
+            neckId,
+            adornmentId
+        };
+
+        foreach (string id in selectedIds)
+        {
+            if (!string.IsNullOrEmpty(id) && !_unlockSystem.IsUnlocked(id))
+            {
+                ShowWearFeedback("You haven't unlocked all outfit items!");
+                return;
+            }
+        }
+
+        if (_outfitNetwork == null)
+        {
+            ShowWearFeedback("Player outfit network not found!");
+            return;
+        }
+
+        bool success = _outfitNetwork.SetOutfit(
+            hatId,
+            skinId,
+            neckId,
+            adornmentId
+        );
+
+        if (success)
+            ShowWearFeedback("Outfit equipped!");
+        else
+            ShowWearFeedback("Could not equip outfit!");
+    }
+    
+    public void SetOutfitNetwork(SheepOutfitNetwork outfitNetwork)
+    {
+        if (outfitNetwork == null)
+        {
+            Debug.LogError("Outfit Network is null!", this);
+            return;
+        }
+
+        if (!outfitNetwork.IsOwner)
+        {
+            Debug.LogWarning("This is not the local player's outfit network!", this);
+            return;
+        }
+
+        _outfitNetwork = outfitNetwork;
+
+        Debug.Log("Local player's Outfit Network connected!", this);
+    }
+
+    private void ShowWearFeedback(string message)
+    {
+        if (_wearFeedbackText != null)
+            _wearFeedbackText.text = message;
     }
 
     private void ShowFeedback(string message)

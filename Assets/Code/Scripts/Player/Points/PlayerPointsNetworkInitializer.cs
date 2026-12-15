@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿
+using UnityEngine;
 using PurrNet;
 
 public class PlayerPointsNetworkInitializer : NetworkBehaviour
@@ -12,6 +13,8 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
 
     protected override void OnSpawned(bool asServer)
     {
+        base.OnSpawned(asServer);
+
         if (!isOwner)
             return;
 
@@ -61,6 +64,8 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
         }
 
         _customisationUnlocks.Initialize(playerId);
+
+        // Initialize shop UI
         _shopUIInitializer = FindFirstObjectByType<ShopUIInitializer>();
 
         if (_shopUIInitializer != null)
@@ -71,7 +76,33 @@ public class PlayerPointsNetworkInitializer : NetworkBehaviour
         {
             Debug.LogError("ShopUIInitializer was not found in the scene!");
         }
-        
+
+        // Connect the local player's outfit network to the UI
+        SheepOutfitNetwork outfitNetwork =
+            GetComponent<SheepOutfitNetwork>();
+
+        if (outfitNetwork == null)
+        {
+            Debug.LogError(
+                "SheepOutfitNetwork was not found on the Player Sheep!",
+                this
+            );
+        }
+        else
+        {
+            OutfitPurchaseUI outfitUI =
+                FindFirstObjectByType<OutfitPurchaseUI>();
+
+            if (outfitUI != null)
+            {
+                outfitUI.SetOutfitNetwork(outfitNetwork);
+                Debug.Log("Local Outfit Network connected to UI!", this);
+            }
+            else
+            {
+                Debug.LogError("OutfitPurchaseUI was not found in the scene!");
+            }
+        }
 
         _hasInitializedLocalPlayer = true;
 
