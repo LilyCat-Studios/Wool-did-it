@@ -484,11 +484,13 @@ public class GameManager : NetworkBehaviour
     
     private void OnEnable()
     {
-        _votingManager.OnAllVotesReceived += EndVoting;
+        if (_votingManager != null)
+            _votingManager.OnAllVotesReceived += EndVoting;
     }
 
     private void OnDisable()
     {
-        _votingManager.OnAllVotesReceived -= EndVoting;
+        if (_votingManager != null)
+            _votingManager.OnAllVotesReceived -= EndVoting;
     }
 }

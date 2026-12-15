@@ -137,6 +137,61 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &370151065643034954
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8234201244169464239}
+  - component: {fileID: 1724838262716380031}
+  m_Layer: 0
+  m_Name: VotingManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8234201244169464239
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 370151065643034954}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -1010.4713, y: 1.47, z: 690.8661}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1003626215829444442}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1724838262716380031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 370151065643034954}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4a6ae4559777c49970aff9c6615fc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::VotingManager
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
 --- !u!1 &492816884004503210
 GameObject:
   m_ObjectHideFlags: 0
@@ -1051,6 +1106,7 @@ Transform:
   - {fileID: 4596344035479719188}
   - {fileID: 2546561795159422894}
   - {fileID: 6199506402746111852}
+  - {fileID: 8234201244169464239}
   - {fileID: 654363294833723181}
   - {fileID: 6362197819182715616}
   m_Father: {fileID: 0}
@@ -3492,29 +3548,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30a17ec2d279406dbf23f64b3021c49d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::RotatingImagesWho
-  panels:
-  - _saveKey: WhoPanel
-    _image: {fileID: 8739848415124320292}
-    _sprites:
-    - {fileID: 6032170974666196668, guid: 6504898ad77030c41bf2d694c6f54bd8, type: 3}
-    - {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
-    - {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
-    _previousButton: {fileID: 2389565858972604704}
-    _nextButton: {fileID: 4895066011568990370}
-  - _saveKey: WhatPanel
-    _image: {fileID: 4443468784063825135}
-    _sprites:
-    - {fileID: 6032170974666196668, guid: 6504898ad77030c41bf2d694c6f54bd8, type: 3}
-    - {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
-    - {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
-    _previousButton: {fileID: 7073850765335618594}
-    _nextButton: {fileID: 6159198557247383500}
-  - _saveKey: WherePanel
-    _image: {fileID: 3716078897563711179}
-    _sprites:
-    - {fileID: 6032170974666196668, guid: 6504898ad77030c41bf2d694c6f54bd8, type: 3}
-    - {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
-    - {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
-    _previousButton: {fileID: 5032845872768076312}
-    _nextButton: {fileID: 2564921681596806468}
-  _guessingTestManager: {fileID: 7795512991720303346}
+  _panels: []
+  _whoOptions: 00000000010000000200000003000000040000000500000006000000070000000800000009000000
+  _whatOptions: 0000000001000000020000000300000004000000050000000600000007000000
+  _whereOptions: 0000000001000000
+  _votingManager: {fileID: 1724838262716380031}

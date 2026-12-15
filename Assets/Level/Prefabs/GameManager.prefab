@@ -100,3 +100,4 @@ MonoBehaviour:
     ClueCountPerSheepRoute: 10
     MinimumRouteLength: 5
     MaximumRouteLength: 10
+  _votingManager: {fileID: 0}
