@@ -17,6 +17,24 @@ public class EndSequenceManager : NetworkBehaviour
 
     // ---------- server ----------
 
+    protected override void OnSpawned(bool asServer)
+    {
+        base.OnSpawned(asServer);
+
+        if (!asServer) return;
+
+        networkManager.onPlayerLeft -= OnPlayerLeft;
+        networkManager.onPlayerLeft += OnPlayerLeft;
+    }
+
+    protected override void OnDespawned(bool asServer)
+    {
+        if (asServer && networkManager != null)
+            networkManager.onPlayerLeft -= OnPlayerLeft;
+
+        base.OnDespawned(asServer);
+    }
+
     public void BeginEndSequence()
     {
         if (!isServer) return;
@@ -57,12 +75,12 @@ public class EndSequenceManager : NetworkBehaviour
         if (_timer <= 0f) { _stillWatching.Clear(); CheckAllInBarn(); }
     }
 
-    // private void OnPlayerLeft(PlayerID id)
-    // {
-    //     if (!isServer) return;
-    //     _stillWatching.Remove(id);
-    //     CheckAllInBarn();
-    // }
+    private void OnPlayerLeft(PlayerID id, bool asServer)
+    {
+        if (!isServer || !asServer) return;
+        _stillWatching.Remove(id);
+        CheckAllInBarn();
+    }
 
     private void CheckAllInBarn()
     {
