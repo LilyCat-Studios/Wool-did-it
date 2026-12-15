@@ -1,3 +1,5 @@
+
+using System;
 using UnityEngine;
 
 public class CentralOutfitPreview : MonoBehaviour
@@ -8,57 +10,101 @@ public class CentralOutfitPreview : MonoBehaviour
     [SerializeField] private SheepNeckAccessoryCustomiser _neckAccessoryCustomiser;
     [SerializeField] private SheepWoolAdornmentCustomiser _woolAdornmentCustomiser;
 
+    private string _selectedSkinId;
+    private string _selectedNeckId;
+    private string _selectedAdornmentId;
+
+    public event Action OnOutfitChanged;
+
+    public string SelectedHatId =>
+        _hatCustomiser != null ? _hatCustomiser.CurrentHatId : null;
+
+    public string SelectedSkinId => _selectedSkinId;
+
+    public string SelectedNeckId => _selectedNeckId;
+
+    public string SelectedAdornmentId => _selectedAdornmentId;
+
     public void SetHat(int selectedIndex)
     {
         if (_hatCustomiser == null)
-        {
-            Debug.LogError("Central Hat Customiser is not assigned!", this);
             return;
-        }
 
         _hatCustomiser.SelectHat(selectedIndex);
-        Debug.Log("Central preview hat updated: " + selectedIndex);
+        OnOutfitChanged?.Invoke();
     }
 
     public void SetWoolColor(Material woolMaterial)
     {
-        if (_skinCustomiser == null)
-        {
-            Debug.LogError("Central Skin Customiser is not assigned!", this);
+        if (_skinCustomiser == null || woolMaterial == null)
             return;
-        }
-
-        if (woolMaterial == null)
-        {
-            Debug.LogWarning("Selected wool material is null!", this);
-            return;
-        }
 
         _skinCustomiser.SetWoolMaterial(woolMaterial);
-        Debug.Log("Central preview wool color updated!");
+        OnOutfitChanged?.Invoke();
     }
 
-    public void SetNeckAccessory(int selectedIndex)
+    public void SetWoolColor(string skinId, Material woolMaterial)
+    {
+        if (_skinCustomiser == null || woolMaterial == null)
+            return;
+
+        _selectedSkinId = skinId;
+        _skinCustomiser.SetWoolMaterial(woolMaterial);
+
+        OnOutfitChanged?.Invoke();
+    }
+
+    public void SetNeckAccessory(
+        SheepNeckAccessoryData[] accessories,
+        int selectedIndex)
     {
         if (_neckAccessoryCustomiser == null)
         {
-            Debug.LogError("Central Neck Accessory Customiser is not assigned!", this);
+            Debug.LogError("Central Neck Customiser is missing!", this);
             return;
         }
 
+        if (accessories == null ||
+            selectedIndex < 0 ||
+            selectedIndex >= accessories.Length ||
+            accessories[selectedIndex] == null)
+        {
+            Debug.LogWarning("Invalid central neck accessory selection!", this);
+            return;
+        }
+
+        _neckAccessoryCustomiser.SetAccessories(accessories);
         _neckAccessoryCustomiser.SelectAccessory(selectedIndex);
-        Debug.Log("Central preview neck accessory updated: " + selectedIndex);
+
+        _selectedNeckId = accessories[selectedIndex].AccessoryId;
+
+        OnOutfitChanged?.Invoke();
     }
 
-    public void SetWoolAdornment(int selectedIndex)
+    public void SetWoolAdornment(
+        SheepWoolAdornmentData[] adornments,
+        int selectedIndex)
     {
         if (_woolAdornmentCustomiser == null)
         {
-            Debug.LogError("Central Wool Adornment Customiser is not assigned!", this);
+            Debug.LogError("Central Wool Adornment Customiser is missing!", this);
             return;
         }
 
+        if (adornments == null ||
+            selectedIndex < 0 ||
+            selectedIndex >= adornments.Length ||
+            adornments[selectedIndex] == null)
+        {
+            Debug.LogWarning("Invalid central wool adornment selection!", this);
+            return;
+        }
+
+        _woolAdornmentCustomiser.SetAdornments(adornments);
         _woolAdornmentCustomiser.SelectAdornment(selectedIndex);
-        Debug.Log("Central preview wool adornment updated: " + selectedIndex);
+
+        _selectedAdornmentId = adornments[selectedIndex].AdornmentId;
+
+        OnOutfitChanged?.Invoke();
     }
 }

@@ -113,6 +113,14 @@ public class PlayerInteractor : NetworkBehaviour
             _interactRadius,
             _interactLayer
         );
+        Debug.Log("Aantal gevonden colliders: " + hits.Length);
+
+        foreach (Collider hit in hits)
+        {
+            Debug.Log("Gevonden object: " + hit.name +
+                      "| Parent: " + hit.transform.parent.name +
+                      " | Layer: " + LayerMask.LayerToName(hit.gameObject.layer));
+        }
 
         IInteractable closestInteractable = null;
         int highestPriority = int.MinValue;

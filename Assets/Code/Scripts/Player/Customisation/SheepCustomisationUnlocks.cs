@@ -120,10 +120,7 @@ public bool TryPurchaseOutfit(
     foreach (string itemId in itemIds)
     {
         if (string.IsNullOrWhiteSpace(itemId))
-        {
-            Debug.LogError("An outfit item has an empty ID!", this);
-            return false;
-        }
+            continue;
     }
     
     int totalCost = 0;
@@ -131,6 +128,9 @@ public bool TryPurchaseOutfit(
 
     foreach (string itemId in itemIds)
     {
+        if (string.IsNullOrWhiteSpace(itemId))
+            continue;
+
         if (itemsToUnlock.Contains(itemId))
             continue;
 
@@ -378,6 +378,58 @@ public bool TryPurchaseOutfit(
     {
         return GetItemCost(itemId);
     }
+    
+    public bool TryGetItemInfo(
+        string itemId,
+        out string itemName,
+        out int itemCost)
+    {
+        itemName = "";
+        itemCost = 0;
+
+        foreach (SheepHatData item in _availableHats)
+        {
+            if (item.HatId == itemId)
+            {
+                itemName = item.HatName;
+                itemCost = item.UnlockCost;
+                return true;
+            }
+        }
+
+        foreach (SheepSkinData item in _availableSkins)
+        {
+            if (item.SkinId == itemId)
+            {
+                itemName = item.SkinName;
+                itemCost = item.UnlockCost;
+                return true;
+            }
+        }
+
+        foreach (SheepNeckAccessoryData item in _availableNeckAccessories)
+        {
+            if (item.AccessoryId == itemId)
+            {
+                itemName = item.AccessoryName;
+                itemCost = item.UnlockCost;
+                return true;
+            }
+        }
+
+        foreach (SheepWoolAdornmentData item in _availableWoolAdornments)
+        {
+            if (item.AdornmentId == itemId)
+            {
+                itemName = item.AdornmentName;
+                itemCost = item.UnlockCost;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     
 
     private void LoadUnlockedItems()

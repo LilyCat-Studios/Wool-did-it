@@ -111,7 +111,10 @@ public class NeckCarousel : MonoBehaviour
             return;
         }
 
-        _centralOutfitPreview.SetNeckAccessory(_selectedIndex);
+        _centralOutfitPreview.SetNeckAccessory(
+            _neckAccessories,
+            _selectedIndex
+        );
     }
 
     private void RefreshCarousel()

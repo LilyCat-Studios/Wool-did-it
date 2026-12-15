@@ -17,6 +17,7 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
 
     [Header("Shop UI")]
     [SerializeField] private GameObject _infoCanvas;
+    [SerializeField] private GameObject _outfitPurchaseCanvas;
 
     [Header("Shop Carousel")]
     [SerializeField] private HatCarousel _hatCarousel;
@@ -44,15 +45,17 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
 
         if (_infoCanvas != null)
             _infoCanvas.SetActive(false);
-
-        SetPlayerVisualsVisible(true);
+        
+        if (_outfitPurchaseCanvas != null)
+            _outfitPurchaseCanvas.SetActive(false);
+        
     }
 
     public void Interact(PlayerInteractor player)
     {
         _isInteracting = !_isInteracting;
 
-        // Shopcamera aan/uit.
+  
         if (_shopCamera != null)
         {
             _shopCamera.gameObject.SetActive(_isInteracting);
@@ -61,26 +64,28 @@ public class HatShopInteraction : MonoBehaviour, IInteractable
                 : _inactivePriority;
         }
 
-        // Preview-schaap aan/uit.
+     
         if (_sheepPreview != null)
             _sheepPreview.SetActive(_isInteracting);
 
-        // Informatie-Canvas aan/uit.
+      
         if (_infoCanvas != null)
             _infoCanvas.SetActive(_isInteracting);
+        
+        if (_outfitPurchaseCanvas != null)
+            _outfitPurchaseCanvas.SetActive(_isInteracting);
 
-        // Informatie van het geselecteerde item verversen.
+      
         if (_isInteracting)
             RefreshSelectedItemInfo();
 
-        // Spelermodel verbergen of tonen.
-        SetPlayerVisualsVisible(!_isInteracting);
+        
 
-        // Interactiecollider aan/uit.
+       
         if (_interactionCollider != null)
             _interactionCollider.enabled = !_isInteracting;
 
-        // Cameralagen aanpassen.
+     
         if (_mainCamera != null)
         {
             _mainCamera.cullingMask = _isInteracting

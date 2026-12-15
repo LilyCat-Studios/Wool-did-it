@@ -152,7 +152,10 @@ public class ColorCarousel : MonoBehaviour
 
         SheepSkinData selectedSkin = _skinData[_selectedIndex];
 
-        _centralOutfitPreview.SetWoolColor(selectedSkin.WoolMaterial);
+        _centralOutfitPreview.SetWoolColor(
+            selectedSkin.SkinId,
+            selectedSkin.WoolMaterial
+        );
     }
 
     private void UpdateColorInformation()

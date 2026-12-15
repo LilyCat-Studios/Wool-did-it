@@ -1,0 +1,153 @@
+
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+public class OutfitPurchaseUI : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private CentralOutfitPreview _centralPreview;
+    [SerializeField] private SheepCustomisationUnlocks _unlockSystem;
+
+    [Header("UI")]
+    [SerializeField] private Transform _itemsContent;
+    [SerializeField] private OutfitItemRowUI _itemRowPrefab;
+    [SerializeField] private TMP_Text _totalPriceText;
+    [SerializeField] private TMP_Text _feedbackText;
+
+    private readonly List<GameObject> _createdRows = new();
+
+    private void OnEnable()
+    {
+        if (_centralPreview != null)
+            _centralPreview.OnOutfitChanged += RefreshItems;
+
+        RefreshItems();
+        ClearFeedback();
+    }
+
+    private void OnDisable()
+    {
+        if (_centralPreview != null)
+            _centralPreview.OnOutfitChanged -= RefreshItems;
+    }
+    
+    public void SetUnlockSystem(SheepCustomisationUnlocks unlocks)
+    {
+        if (unlocks == null)
+        {
+            Debug.LogError("Cannot set Unlock System: reference is null!", this);
+            return;
+        }
+
+        _unlockSystem = unlocks;
+
+        Debug.Log("OutfitPurchaseUI received initialized Unlock System!", this);
+
+        RefreshItems();
+    }
+
+    public void RefreshItems()
+    {
+        if (_centralPreview == null || _unlockSystem == null)
+            return;
+
+        ClearItems();
+
+        int totalPrice = 0;
+
+        string[] selectedIds =
+        {
+            _centralPreview.SelectedHatId,
+            _centralPreview.SelectedSkinId,
+            _centralPreview.SelectedNeckId,
+            _centralPreview.SelectedAdornmentId
+        };
+
+        HashSet<string> addedIds = new HashSet<string>();
+
+        foreach (string itemId in selectedIds)
+        {
+            if (string.IsNullOrEmpty(itemId))
+                continue;
+
+            if (!addedIds.Add(itemId))
+                continue;
+
+            if (_unlockSystem.IsUnlocked(itemId))
+                continue;
+
+            if (!_unlockSystem.TryGetItemInfo(
+                itemId, out string itemName, out int itemCost))
+                continue;
+
+            OutfitItemRowUI row = Instantiate(
+                _itemRowPrefab,
+                _itemsContent
+            );
+
+            row.SetItem(itemName, itemCost);
+
+            _createdRows.Add(row.gameObject);
+            totalPrice += itemCost;
+        }
+
+        if (_totalPriceText != null)
+            _totalPriceText.text = totalPrice + " Points";
+    }
+
+    public void PurchaseOutfit()
+    {
+        if (_centralPreview == null || _unlockSystem == null)
+        {
+            ShowFeedback("Purchase system unavailable!");
+            return;
+        }
+
+        if (_createdRows.Count == 0)
+        {
+            ShowFeedback("No items to purchase!");
+            return;
+        }
+
+        bool success = _unlockSystem.TryPurchaseOutfit(
+            _centralPreview.SelectedHatId,
+            _centralPreview.SelectedSkinId,
+            _centralPreview.SelectedNeckId,
+            _centralPreview.SelectedAdornmentId
+        );
+
+        if (success)
+        {
+            ShowFeedback("Outfit purchased successfully!");
+
+            RefreshItems();
+        }
+        else
+        {
+            ShowFeedback("Purchase failed! Not enough points or an error occurred.");
+        }
+    }
+
+    private void ShowFeedback(string message)
+    {
+        if (_feedbackText != null)
+            _feedbackText.text = message;
+    }
+
+    private void ClearFeedback()
+    {
+        if (_feedbackText != null)
+            _feedbackText.text = "";
+    }
+
+    private void ClearItems()
+    {
+        foreach (GameObject row in _createdRows)
+        {
+            Destroy(row);
+        }
+
+        _createdRows.Clear();
+    }
+}

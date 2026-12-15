@@ -118,6 +118,7 @@ GameObject:
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 5683453409024300523}
   - component: {fileID: 3019249653645967470}
+  - component: {fileID: 5000366333278773078}
   m_Layer: 7
   m_Name: Sheep
   m_TagString: Player
@@ -395,6 +396,10 @@ MonoBehaviour:
   _previewSkinCustomiser: {fileID: 8939232926835501635, guid: 4802659a3230cee44b5a36ce977e72c9, type: 3}
   _previewNeckAccessoryCustomiser: {fileID: 5683453409024300523, guid: 6b7a427eefba17e4783a0103cef795c1, type: 3}
   _previewWoolAdornmentCustomiser: {fileID: 3019249653645967470, guid: 0b9c5feb57e508f428bbed8f7e504c46, type: 3}
+  _centralHatCustomiser: {fileID: 0}
+  _centralSkinCustomiser: {fileID: 0}
+  _centralNeckCustomiser: {fileID: 0}
+  _centralAdornmentCustomiser: {fileID: 0}
 --- !u!114 &-6256201825467749437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -496,8 +501,6 @@ MonoBehaviour:
   _directChildren: []
   _playerPoints: {fileID: 1973783860356393344}
   _customisationUnlocks: {fileID: 4707657833661039127}
-  _shopInfoUIs:
-  - {fileID: 0}
 --- !u!114 &5683453409024300523
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -532,6 +535,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3545264bc51cd9e4cba889a885d1d579, type: 2}
   - {fileID: 11400000, guid: 8cf5c447813c1284eab65174db00fee7, type: 2}
   - {fileID: 11400000, guid: 4fd3fbd328aed6549b6e795832cd4f76, type: 2}
+--- !u!114 &5000366333278773078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f535d63c7924f68a4612990819f7ac5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TestGivePoints
+  _playerPoints: {fileID: 1973783860356393344}
+  _pointsToAdd: 1000
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0

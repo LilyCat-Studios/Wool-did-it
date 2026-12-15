@@ -107,7 +107,8 @@ public class WoolAdornmentCarousel : MonoBehaviour
             return;
         }
 
-        _centralOutfitPreview.SetWoolAdornment(_selectedIndex);
+        _centralOutfitPreview.SetWoolAdornment(_adornments,
+            _selectedIndex);
     }
 
     private void RefreshCarousel()
