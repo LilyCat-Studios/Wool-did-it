@@ -30,8 +30,6 @@ public class VotingManager : NetworkBehaviour
         _requiredVoteCount = playerCount;
         _hasVotedStarted = true;
         _hasVotedEnded = false;
-
-        Debug.Log($"Voting has started! Required votes: {playerCount}");
     }
 
     public void VoteHasEnded()
@@ -40,8 +38,6 @@ public class VotingManager : NetworkBehaviour
             return;
 
         _hasVotedEnded = true;
-
-        Debug.Log("Voting has ended!");
     }
 
     public void SubmitVote(Solution solution)
@@ -101,7 +97,7 @@ public class VotingManager : NetworkBehaviour
     }
 
     // Private methods
-    private void ReceiveVote(PlayerID playerID, Solution solution)
+    private void ReceiveVote(PlayerID playerId, Solution solution)
     {
         if (!_hasVotedStarted || _hasVotedEnded)
             return;
@@ -109,22 +105,30 @@ public class VotingManager : NetworkBehaviour
         if (HaveAllPlayersVoted())
             return;
 
-        if (HasPlayerVoted(playerID))
+        if (_votes.ContainsKey(playerId))
         {
-            Debug.LogWarning($"Player {playerID} has already voted!");
+            Debug.LogWarning($"Player {playerId} has already voted!");
             return;
         }
 
-        _votes.Add(playerID, solution);
+        _votes.Add(playerId, solution);
 
-        Debug.Log($"Player {playerID} has voted!");
+        Debug.Log(
+            $"Player {playerId} voted! " +
+            $"Who: {solution.SheepColor}, " +
+            $"What: {solution.Weapon}, " +
+            $"Where: {solution.Location}"
+        );
+
+        Debug.Log(
+            $"Votes received: {_votes.Count}/{_requiredVoteCount}"
+        );
 
         OnVoteReceived?.Invoke(_votes.Count, _requiredVoteCount);
-
+        
         if (HaveAllPlayersVoted())
         {
             Debug.Log("All players have voted!");
-
             OnAllVotesReceived?.Invoke();
         }
     }

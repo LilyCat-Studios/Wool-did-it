@@ -67,7 +67,8 @@ public class GameManager : NetworkBehaviour
         public List<ClueLocation> Clues = new();
     }
 
-    private SyncVar<GameState> _currentGameState = new(GameState.InLobby);
+    // NEEDS TO BE INLOBBY AT THE START, THIS WAS FOR TESTING
+    private SyncVar<GameState> _currentGameState = new(GameState.Playing);
     private SyncVar<float> _chaosLevel = new(0f);
     
     private Dictionary<string, PlayerStatistics> _playerStatistics = new();
@@ -274,10 +275,26 @@ public class GameManager : NetworkBehaviour
     // Voting
     public void StartVoting()
     {
-        if (!isServer || CurrentGameState != GameState.Playing)
+        Debug.Log("StartVoting() was called!");
+
+        Debug.Log($"Is Server: {isServer}");
+        Debug.Log($"Current Game State: {CurrentGameState}");
+
+        if (!isServer)
+        {
+            Debug.LogWarning("Cannot start voting: this player is not the server!");
             return;
+        }
+
+        if (CurrentGameState != GameState.Playing)
+        {
+            Debug.LogWarning($"Cannot start voting: game state is {CurrentGameState}!");
+            return;
+        }
 
         int playerCount = networkManager.players.Count;
+
+        Debug.Log($"Players connected: {playerCount}");
 
         if (playerCount <= 0)
         {

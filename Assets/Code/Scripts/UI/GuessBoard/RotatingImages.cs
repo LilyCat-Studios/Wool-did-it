@@ -30,22 +30,22 @@ public class RotatingImages : MonoBehaviour
             // if (_sprites == null || _sprites.Length == 0)
             if(_options == null || _options.Length == 0)
                 return;
-
+        
             _index = PlayerPrefs.GetInt(_saveKey, 0);
             // _index = ((_index % _sprites.Length) + _sprites.Length) % _sprites.Length;
             _index = ((_index % _options.Length) + _options.Length) % _options.Length;
-
+        
             
             if (_previousButton != null)
                 _previousButton.onClick.AddListener(() => Step(-1));
-
+        
             if (_nextButton != null)
                 _nextButton.onClick.AddListener(() => Step(1));
-
+        
             UpdateImage();
             Save();
         }
-
+        
         private void Step(int direction)
         {
             // if (_sprites == null || _sprites.Length == 0)
