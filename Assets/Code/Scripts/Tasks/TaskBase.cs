@@ -6,7 +6,7 @@ public abstract class TaskBase : NetworkBehaviour
 {
     [SerializeField] private TaskData _definition;
 
-    // Fired on the server AND every client, so each player's audio emitter can plays the voiceline locally.
+    // Fired on the server AND every client, so each player's audio emitter can play the voiceline locally.
     public event Action<TaskBase> OnBecameChaotic;
 
     private readonly SyncVar<bool> _isChaotic = new();
@@ -51,7 +51,7 @@ public abstract class TaskBase : NetworkBehaviour
         _isChaotic.onChanged -= OnChaoticChanged;
     }
 
-    // Server only. A double comparison per frame and the component disables itself once its chaotic.
+    // Server only. A double comparison per frame and the component disables itself once it's chaotic.
     private void Update()
     {
         if (Time.timeAsDouble < _dueTime) return;

@@ -3,25 +3,24 @@ using UnityEngine.AI;
 
 public class ChickenAI : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private NavMeshAgent _agent;
+    [Header("References")] [SerializeField]
+    private NavMeshAgent _agent;
+
     [SerializeField] private Transform _roamingCenter;
     [SerializeField] private Renderer _renderer;
 
-    [Header("Movement")]
-    [SerializeField] private float _detectionRange = 5f;
+    [Header("Movement")] [SerializeField] private float _detectionRange = 5f;
     [SerializeField] [Range(1, 15)] private float _fleeDistance = 8f;
     [SerializeField] [Range(1, 15)] private float _fleeExitRange = 7f;
 
-    [Header("Roaming")]
-    [SerializeField] private float _roamingRadius = 8f;
+    [Header("Coop")] [SerializeField] private float _coopRadius = 15f;
+
+    [Header("Roaming")] [SerializeField] private float _roamingRadius = 8f;
     [SerializeField] private float _sampleRadius = 2f;
 
-    [Header("Attack")]
-    [SerializeField] private ChickenAttack _chickenAttack;
+    [Header("Attack")] [SerializeField] private ChickenAttack _chickenAttack;
 
-    [Header("Timers")]
-    [SerializeField] private float _roamingStartDelay = 5f;
+    [Header("Timers")] [SerializeField] private float _roamingStartDelay = 5f;
     [SerializeField] private float _playerRefreshInterval = 1f;
 
     public ChickenState CurrentState => _currentState;
@@ -31,11 +30,13 @@ public class ChickenAI : MonoBehaviour
     private float _playerRefreshTimer;
 
     private ChickenState _currentState = ChickenState.Idle;
+    private bool _herded;
 
     public enum ChickenState
     {
         Idle,
         Roaming,
+        InCoop,
         Fleeing,
         Angry
     }
@@ -55,9 +56,25 @@ public class ChickenAI : MonoBehaviour
         _chickenAttack.StartAttack(target);
     }
 
+    public bool IsInCoop()
+    {
+        return Vector3.Distance(gameObject.transform.position, _roamingCenter.transform.position) < _coopRadius;
+    }
+
     private void Start()
     {
         RefreshPlayers();
+    }
+
+    public void ChangeState(ChickenState newState)
+    {
+        if (_currentState == newState)
+            return;
+
+        _currentState = newState;
+
+        if (_agent && _agent.isOnNavMesh)
+            _agent.ResetPath();
     }
 
     private void Update()
@@ -83,18 +100,11 @@ public class ChickenAI : MonoBehaviour
             case ChickenState.Angry:
                 HandleAngry();
                 break;
+
+            case ChickenState.InCoop:
+                HandleInCoop();
+                break;
         }
-    }
-
-    private void ChangeState(ChickenState newState)
-    {
-        if (_currentState == newState)
-            return;
-
-        _currentState = newState;
-
-        if (_agent && _agent.isOnNavMesh)
-            _agent.ResetPath();
     }
 
     private void HandleIdle()
@@ -107,6 +117,12 @@ public class ChickenAI : MonoBehaviour
 
     private void HandleRoaming()
     {
+        if (_herded)
+        {
+            ChangeState(ChickenState.InCoop);
+            return;
+        }
+
         if (_agent.pathPending)
             return;
 
@@ -114,7 +130,19 @@ public class ChickenAI : MonoBehaviour
             _agent.remainingDistance > _agent.stoppingDistance)
             return;
 
-        SetRandomDestination();
+        SetRandomDestination(_roamingRadius);
+    }
+
+    private void HandleInCoop()
+    {
+        if (_agent.pathPending)
+            return;
+
+        if (_agent.hasPath &&
+            _agent.remainingDistance > _agent.stoppingDistance)
+            return;
+
+        SetRandomDestination(_coopRadius);
     }
 
     private void HandleFleeing()
@@ -135,9 +163,9 @@ public class ChickenAI : MonoBehaviour
         }
     }
 
-    private void SetRandomDestination()
+    private void SetRandomDestination(float radius)
     {
-        Vector2 randomPosition = Random.insideUnitCircle * _roamingRadius;
+        Vector2 randomPosition = Random.insideUnitCircle * radius;
 
         Vector3 targetPosition = _roamingCenter.position +
                                  new Vector3(randomPosition.x, 0f, randomPosition.y);
