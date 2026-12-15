@@ -4,20 +4,12 @@ public static class RadialSelection
 {
     public const float SlotAngle = 360f / BaahWheelState.SlotCount;
 
-    private const float InitialDeadzone = 0.01f;
+    // private const float InitialDeadzone = 0.01f;
 
     public static BaahWheelTarget GetTarget(Vector2 pointer, float centerRadius)
     {
-        float distanceSqr = pointer.sqrMagnitude;
-
-        // Pointer is too close to the center, consider it as no selection
-        if (distanceSqr < InitialDeadzone)
-        {
-            return BaahWheelTarget.None();
-        }
-
         // Pointer is within the center radius, decide between undo and cancel based on horizontal direction
-        if (distanceSqr <= centerRadius * centerRadius)
+        if (pointer.sqrMagnitude <= centerRadius * centerRadius)
         {
             return BaahWheelTarget.Center();
         }

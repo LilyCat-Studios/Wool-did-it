@@ -12,12 +12,13 @@ public class BaahWheelController : MonoBehaviour
     private BaahWheelState _state;
     private Predicate<BaahWheelSlot> _canSelectSlot;
     private Vector2 _pointer;
+    private bool _hasMoved;
 
     public bool IsOpen { get; private set; }
     public string SentenceText => _sentence.Text;
     public Vector2 Pointer => _pointer;
-    public BaahWheelTarget CurrentTarget => RadialSelection.GetTarget(_pointer, _view.CenterRadius);
-
+    // Nothing is targeted until the pointer has moved, so a click right after opening can't cancel the wheel
+    public BaahWheelTarget CurrentTarget => _hasMoved ? RadialSelection.GetTarget(_pointer, _view.CenterRadius) : BaahWheelTarget.None();
     internal BaahWheelState State => _state;
     internal BaahSentence Sentence => _sentence;
 
@@ -71,6 +72,12 @@ public class BaahWheelController : MonoBehaviour
 
         // Keep the cursor inside the wheel radius
         _pointer = Vector2.ClampMagnitude(_pointer + delta, _view.PointerRadius);
+
+        if (delta != Vector2.zero)
+        {
+            _hasMoved = true;
+        }
+
         _view.SetCurrentTarget(CurrentTarget);
     }
 

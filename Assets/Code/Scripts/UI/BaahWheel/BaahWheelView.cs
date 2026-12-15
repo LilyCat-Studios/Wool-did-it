@@ -217,7 +217,7 @@ public class BaahWheelView : MonoBehaviour
             return;
         }
 
-        bool showPointer = _currentTarget.Kind == BaahWheelTargetKind.Slot && _selectable[_currentTarget.SlotIndex];
+        bool showPointer = _currentTarget.Kind == BaahWheelTargetKind.Slot;
         _pointer.gameObject.SetActive(showPointer);
 
         if (!showPointer)

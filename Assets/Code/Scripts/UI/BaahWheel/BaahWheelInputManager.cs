@@ -112,7 +112,7 @@ public class BaahWheelInputManager : NetworkBehaviour
         }
 
         // Only move the pointer if the wheel is open
-        _controller.MovePointer(_pointerAction.ReadValue<Vector2>());
+        _controller.MovePointer(_pointerAction.ReadValue<Vector2>() * MouseSensitivitySettings.MouseSensitivity);
     }
 
     private void OnOpenStarted(InputAction.CallbackContext context)
