@@ -234,6 +234,7 @@ public class PlayerMessage : NetworkBehaviour
         }
 
         _currentAnimAlpha = 1f;
+        _canvasGroup.alpha = 1f;
         _currentAnimScale = _originalScale;
 
         messageTransform.localPosition = _originalLocalPos;
