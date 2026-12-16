@@ -146,7 +146,8 @@ public class TransportSwitcher : MonoBehaviour
             if (_wasConnected)
             {
                 _wasConnected = false;
-                OnDisconnected?.Invoke();
+                if (!_isSwitching)
+                    OnDisconnected?.Invoke();
             }
             else if (!_isSwitching)
             {

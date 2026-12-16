@@ -56,6 +56,16 @@ public class TransportSwitcherTests
         yield return null;
 
         switcher.OnDisconnected += switcher.StartOffline;
+        bool disconnectedRaised = false;
+        switcher.OnDisconnected += () => disconnectedRaised = true;
+
+        InvokeClientStateHandler(switcher, ConnectionState.Connected);
+        SetPrivateField(switcher, "_isSwitching", true);
+        InvokeClientStateHandler(switcher, ConnectionState.Disconnected);
+        Assert.IsFalse(disconnectedRaised,
+            "An intentional transport shutdown was reported as a remote disconnect.");
+
+        SetPrivateField(switcher, "_isSwitching", false);
         InvokeClientStateHandler(switcher, ConnectionState.Connected);
         InvokeClientStateHandler(switcher, ConnectionState.Disconnected);
 
