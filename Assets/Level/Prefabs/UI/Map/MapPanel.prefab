@@ -640,14 +640,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6707885703609287175}
     m_Modifications:
-    - target: {fileID: 2336479975296768918, guid: 9c869aa628475424286499482217556a, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2336479975296768918, guid: 9c869aa628475424286499482217556a, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5642611073209291080, guid: 9c869aa628475424286499482217556a, type: 3}
       propertyPath: m_Name
       value: BrushSize
@@ -730,18 +722,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8493362699603059978, guid: 9c869aa628475424286499482217556a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8662785096745399521, guid: 9c869aa628475424286499482217556a, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8662785096745399521, guid: 9c869aa628475424286499482217556a, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8662785096745399521, guid: 9c869aa628475424286499482217556a, type: 3}
-      propertyPath: m_AnchorMin.x
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
