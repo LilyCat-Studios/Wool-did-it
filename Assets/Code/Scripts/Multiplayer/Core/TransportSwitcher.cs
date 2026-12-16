@@ -107,17 +107,18 @@ public class TransportSwitcher : MonoBehaviour
 
     private IEnumerator ShutdownAndWait()
     {
-        bool clientActive = _networkManager.clientState != ConnectionState.Disconnected;
-        bool serverActive = _networkManager.serverState != ConnectionState.Disconnected;
-
-        if (!clientActive && !serverActive)
-            yield break;
+        bool clientActive = _networkManager.clientState is ConnectionState.Connecting or ConnectionState.Connected;
+        bool serverActive = _networkManager.serverState is ConnectionState.Connecting or ConnectionState.Connected;
 
         if (clientActive)
             _networkManager.StopClient();
 
         if (serverActive)
             _networkManager.StopServer();
+
+        // PurrNet raises Disconnected before marking its modules for cleanup.
+        // Let that callback finish before treating the manager as fully stopped.
+        yield return null;
 
         float elapsed = 0f;
         while (_networkManager.clientState != ConnectionState.Disconnected ||
