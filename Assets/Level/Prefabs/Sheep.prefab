@@ -470,6 +470,7 @@ MonoBehaviour:
   _invertedPathToNearestParent: 
   _directChildren: []
   _hatHolder: {fileID: 7982327993774467299}
+  _defaultHatIndex: 0
   _hats:
   - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
   - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
@@ -487,8 +488,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ddabb6775964a14d95e25d7ad2b87cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepSkinCustomiser
-  _bodyRenderer: {fileID: 9203950126807738828}
-  _woolRenderer: {fileID: 4919831360736570552}
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _bodyRenderer: {fileID: 0}
+  _woolRenderer: {fileID: 0}
+  _defaultSkinIndex: 0
   _skins:
   - {fileID: 11400000, guid: 2e67ae8bc78b34c4eaf73baaf675d049, type: 2}
   - {fileID: 11400000, guid: 67e6557d252e37746b10f4317699b17d, type: 2}
@@ -744,16 +757,6 @@ PrefabInstance:
 --- !u!4 &1341970495145007792 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
-  m_PrefabInstance: {fileID: 1519149532016885083}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &4919831360736570552 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -3363103715562712605, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
-  m_PrefabInstance: {fileID: 1519149532016885083}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &9203950126807738828 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -1535756526401596265, guid: 107eb2aa04c0b744f9b5dd2e3a337ced, type: 3}
   m_PrefabInstance: {fileID: 1519149532016885083}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5228944292901113146
