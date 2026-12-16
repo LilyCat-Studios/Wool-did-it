@@ -2,14 +2,19 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using PurrNet;
+using TMPro;
 
 // Lets a sheep stand on top of another sheep (max stack height 2).
 // Mount on landing, dismount on move input.
 // The bottom sheep is slowed while it carries a rider.
 [DefaultExecutionOrder(100)] // run after movement and network transform interpolation
 [RequireComponent(typeof(SheepMovement))]
-public class SheepStack : NetworkBehaviour
-{
+public class SheepStack : NetworkBehaviour {
+    private TextMeshProUGUI test;
+
+    void func() {
+        // test.color;
+    }
     [Header("References")]
     [Tooltip("Point on this sheep's back where a rider stands.")]
     [SerializeField] private Transform _stackPoint;
