@@ -260,6 +260,24 @@ public class EggManagerTests
         Assert.That(_eggManager.TotalEggCount, Is.EqualTo(2));
     }
 
+    [Test]
+    public void HandleEggPickUp_DecreasesActiveEggCount()
+    {
+        _eggManager.RegisterEgg();
+
+        _eggManager.HandleEggPickUp();
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void HandleEggPickUp_DoesNotDecreaseActiveEggCountBelowZero()
+    {
+        _eggManager.HandleEggPickUp();
+
+        Assert.That(_eggManager.ActiveEggCount, Is.EqualTo(0));
+    }
+
 
     private void SetChickenAttack(ChickenAI chickenAI, ChickenAttack chickenAttack)
     {

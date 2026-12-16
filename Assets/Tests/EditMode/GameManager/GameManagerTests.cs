@@ -137,6 +137,77 @@ public class GameManagerTests
         Assert.AreEqual(0, _gameManager.GetEggsDestroyed(""));
     }
 
+    // Player statistics - Egg collecting
+    [Test]
+    public void RegisterEggPickUp_IncreasesPlayerEggCount()
+    {
+        InvokePrivateMethod("RegisterEggPickUpOnServer", "Player1");
+        InvokePrivateMethod("RegisterEggPickUpOnServer", "Player1");
+
+        Assert.AreEqual(2, _gameManager.GetEggsPickedUp("Player1"));
+    }
+
+    [Test]
+    public void RegisterEggPickUp_TracksPlayersSeparately()
+    {
+        InvokePrivateMethod("RegisterEggPickUpOnServer", "Player1");
+        InvokePrivateMethod("RegisterEggPickUpOnServer", "Player2");
+
+        Assert.AreEqual(1, _gameManager.GetEggsPickedUp("Player1"));
+        Assert.AreEqual(1, _gameManager.GetEggsPickedUp("Player2"));
+    }
+
+    [Test]
+    public void RegisterEggPickUp_IgnoresEmptyPlayerId()
+    {
+        InvokePrivateMethod("RegisterEggPickUpOnServer", "");
+
+        Assert.AreEqual(0, _gameManager.GetEggsPickedUp(""));
+    }
+
+    [Test]
+    public void RegisterEggDeposit_AddsDepositedEggCount()
+    {
+        InvokePrivateMethod("RegisterEggDepositOnServer", "Player1", 3);
+        InvokePrivateMethod("RegisterEggDepositOnServer", "Player1", 2);
+
+        Assert.AreEqual(5, _gameManager.GetEggsDeposited("Player1"));
+    }
+
+    [Test]
+    public void RegisterEggDeposit_TracksPlayersSeparately()
+    {
+        InvokePrivateMethod("RegisterEggDepositOnServer", "Player1", 3);
+        InvokePrivateMethod("RegisterEggDepositOnServer", "Player2", 1);
+
+        Assert.AreEqual(3, _gameManager.GetEggsDeposited("Player1"));
+        Assert.AreEqual(1, _gameManager.GetEggsDeposited("Player2"));
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void RegisterEggDeposit_IgnoresNonPositiveCounts(int eggCount)
+    {
+        InvokePrivateMethod("RegisterEggDepositOnServer", "Player1", eggCount);
+
+        Assert.AreEqual(0, _gameManager.GetEggsDeposited("Player1"));
+    }
+
+    [Test]
+    public void RegisterEggDeposit_IgnoresEmptyPlayerId()
+    {
+        InvokePrivateMethod("RegisterEggDepositOnServer", "", 3);
+
+        Assert.AreEqual(0, _gameManager.GetEggsDeposited(""));
+    }
+
+    [Test]
+    public void GetEggStatistics_ReturnZeroForUnknownPlayer()
+    {
+        Assert.AreEqual(0, _gameManager.GetEggsPickedUp("UnknownPlayer"));
+        Assert.AreEqual(0, _gameManager.GetEggsDeposited("UnknownPlayer"));
+    }
+
     // Player statistics - Dog
     [Test]
     public void RegisterDogDrag_IncreasesDogDragCount()
