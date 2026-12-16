@@ -82,7 +82,9 @@ public class PlayerInteractor : NetworkBehaviour
     {
         base.OnSpawned(asServer);
 
-        _playerInput.SwitchCurrentActionMap("Player");
+        if(isOwner) {
+            _playerInput.SwitchCurrentActionMap("Player");
+        }
 
         if (Camera.main != null)
         {
