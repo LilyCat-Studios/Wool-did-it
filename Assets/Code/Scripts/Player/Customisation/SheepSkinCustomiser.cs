@@ -10,14 +10,15 @@ public class SheepSkinCustomiser : NetworkBehaviour
 
     [Header("Available Skins")]
     [SerializeField] private int _defaultSkinIndex = 0; 
-    [SerializeField] private SheepSkinData[] _skins;
+    [SerializeField] private SheepCustomizationDatabase _database;
 
     public string CurrentSkinId =>
-        _skins != null &&
+        _database != null &&
+        _database.Skins != null &&
         _currentSkinIndex >= 0 &&
-        _currentSkinIndex < _skins.Length &&
-        _skins[_currentSkinIndex] != null
-            ? _skins[_currentSkinIndex].SkinId
+        _currentSkinIndex < _database.Skins.Length &&
+        _database.Skins[_currentSkinIndex] != null
+            ? _database.Skins[_currentSkinIndex].SkinId
             : null;
 
     public int CurrentSkinIndex => _remoteSkinIndex.value;
@@ -51,7 +52,7 @@ public class SheepSkinCustomiser : NetworkBehaviour
     protected override void OnDeserialize(BitPacker packer) {
         base.OnDeserialize(packer);
         long readIndex = 0;
-        packer.ReadInteger(ref readIndex, 4);
+        packer.ReadInteger(ref readIndex, 32);
         _currentSkinIndex = (int)readIndex;
         _remoteSkinIndex.value = _currentSkinIndex;
     }
@@ -64,11 +65,11 @@ public class SheepSkinCustomiser : NetworkBehaviour
 
     public void NextSkin()
     {
-        if (_skins.Length == 0) return;
+        if (_database == null || _database.Skins == null || _database.Skins.Length == 0) return;
 
         _currentSkinIndex++;
 
-        if (_currentSkinIndex >= _skins.Length)
+        if (_currentSkinIndex >= _database.Skins.Length)
         {
             _currentSkinIndex = 0;
         }
@@ -77,13 +78,13 @@ public class SheepSkinCustomiser : NetworkBehaviour
 
     public void PreviousSkin()
     {
-        if (_skins.Length == 0) return;
+        if (_database == null || _database.Skins == null || _database.Skins.Length == 0) return;
 
         _currentSkinIndex--;
 
         if (_currentSkinIndex < 0)
         {
-            _currentSkinIndex = _skins.Length - 1;
+            _currentSkinIndex = _database.Skins.Length - 1;
         }
         UpdateSkin();
     }
@@ -93,17 +94,19 @@ public class SheepSkinCustomiser : NetworkBehaviour
     }
     
     internal void SetSkin(int index){
-        if (_skins == null ||
-        _skins.Length == 0 ||
+        if (_database == null ||
+            _database.Skins == null ||
+            index < 0 ||
+            index >= _database.Skins.Length ||
             _bodyRenderer == null ||
             _woolRenderer == null)
         {
             return;
         }
 
-        if(!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
-
-        SheepSkinData skin = _skins[index];
+        if(!_bodyRenderer || !_woolRenderer || _database.Skins.Length == 0) return;
+        
+        SheepSkinData skin = _database.Skins[index];
 
         if(!skin) return;
 

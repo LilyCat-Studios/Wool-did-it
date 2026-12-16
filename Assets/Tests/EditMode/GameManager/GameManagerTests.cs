@@ -5,6 +5,10 @@ using UnityEngine;
 
 public class GameManagerTests
 {
+    private static readonly PlayerID _playerOne = new(1, false);
+    private static readonly PlayerID _playerTwo = new(2, false);
+    private static readonly PlayerID _playerThree = new(3, false);
+
     private GameObject _gameManagerObject;
     private GameManager _gameManager;
 
@@ -41,19 +45,19 @@ public class GameManagerTests
     {
         InvokePrivateMethod(
             "RegisterTaskCompletedOnServer",
-            "Player1",
+            _playerOne,
             Task.CollectingEggs
         );
 
         InvokePrivateMethod(
             "RegisterTaskCompletedOnServer",
-            "Player1",
+            _playerOne,
             Task.CollectingEggs
         );
 
         Assert.AreEqual(
             2,
-            _gameManager.GetTasksCompleted("Player1", Task.CollectingEggs)
+            _gameManager.GetTasksCompleted(_playerOne, Task.CollectingEggs)
         );
     }
 
@@ -62,18 +66,18 @@ public class GameManagerTests
     {
         InvokePrivateMethod(
             "RegisterTaskCompletedOnServer",
-            "Player1",
+            _playerOne,
             Task.CollectingEggs
         );
 
         InvokePrivateMethod(
             "RegisterTaskCompletedOnServer",
-            "Player2",
+            _playerTwo,
             Task.CollectingEggs
         );
 
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player1", Task.CollectingEggs));
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player2", Task.CollectingEggs));
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerOne, Task.CollectingEggs));
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerTwo, Task.CollectingEggs));
     }
 
     [Test]
@@ -81,7 +85,7 @@ public class GameManagerTests
     {
         Assert.AreEqual(
             0,
-            _gameManager.GetTasksCompleted("UnknownPlayer", Task.CollectingEggs)
+            _gameManager.GetTasksCompleted(_playerThree, Task.CollectingEggs)
         );
     }
 
@@ -90,96 +94,93 @@ public class GameManagerTests
     {
         InvokePrivateMethod(
             "RegisterTaskCompletedOnServer",
-            "Player1",
+            _playerOne,
             Task.CollectingEggs
         );
 
         InvokePrivateMethod(
             "RegisterTaskCompletedOnServer",
-            "Player1",
+            _playerOne,
             Task.CleaningTheBarn
         );
 
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player1", Task.CollectingEggs));
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player1", Task.CleaningTheBarn));
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerOne, Task.CollectingEggs));
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerOne, Task.CleaningTheBarn));
     }
 
     // Player statistics - Eggs
     [Test]
     public void RegisterEggDestroyed_IncreasesEggCount()
     {
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player1");
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player1");
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
 
-        Assert.AreEqual(2, _gameManager.GetEggsDestroyed("Player1"));
+        Assert.AreEqual(2, _gameManager.GetEggsDestroyed(_playerOne));
     }
 
     [Test]
     public void RegisterEggDestroyed_TracksPlayersSeparately()
     {
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player1");
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player2");
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerTwo);
 
-        Assert.AreEqual(1, _gameManager.GetEggsDestroyed("Player1"));
-        Assert.AreEqual(1, _gameManager.GetEggsDestroyed("Player2"));
+        Assert.AreEqual(1, _gameManager.GetEggsDestroyed(_playerOne));
+        Assert.AreEqual(1, _gameManager.GetEggsDestroyed(_playerTwo));
     }
 
     [Test]
     public void GetEggsDestroyed_ReturnsZeroForUnknownPlayer()
     {
-        Assert.AreEqual(0, _gameManager.GetEggsDestroyed("UnknownPlayer"));
+        Assert.AreEqual(0, _gameManager.GetEggsDestroyed(_playerThree));
     }
 
     [Test]
-    public void RegisterEggDestroyed_IgnoresEmptyPlayerId()
+    public void RegisterEggDestroyed_IgnoresDefaultPlayerId()
     {
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "");
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", default(PlayerID));
 
-        Assert.AreEqual(0, _gameManager.GetEggsDestroyed(""));
+        Assert.AreEqual(0, _gameManager.GetEggsDestroyed(default));
     }
 
     // Player statistics - Dog
     [Test]
     public void RegisterDogDrag_IncreasesDogDragCount()
     {
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player1");
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player1");
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
 
-        Assert.AreEqual(2, _gameManager.GetDogDragCount("Player1"));
+        Assert.AreEqual(2, _gameManager.GetDogDragCount(_playerOne));
     }
 
     [Test]
     public void RegisterDogDrag_TracksPlayersSeparately()
     {
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player1");
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player2");
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerTwo);
 
-        Assert.AreEqual(1, _gameManager.GetDogDragCount("Player1"));
-        Assert.AreEqual(1, _gameManager.GetDogDragCount("Player2"));
+        Assert.AreEqual(1, _gameManager.GetDogDragCount(_playerOne));
+        Assert.AreEqual(1, _gameManager.GetDogDragCount(_playerTwo));
     }
 
     [Test]
     public void GetDogDragCount_ReturnsZeroForUnknownPlayer()
     {
-        Assert.AreEqual(0, _gameManager.GetDogDragCount("UnknownPlayer"));
+        Assert.AreEqual(0, _gameManager.GetDogDragCount(_playerThree));
     }
 
     [Test]
     public void GetPersonalStatsForPlayer_AggregatesPlayerStatisticsAndCluePickups()
     {
-        PlayerID playerId = default;
-        string id = playerId.ToString();
-
-        InvokePrivateMethod("RegisterTaskCompletedOnServer", id, Task.CollectingEggs);
-        InvokePrivateMethod("RegisterTaskCompletedOnServer", id, Task.CleaningTheBarn);
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", id);
-        InvokePrivateMethod("RegisterDogDragOnServer", id);
+        InvokePrivateMethod("RegisterTaskCompletedOnServer", _playerOne, Task.CollectingEggs);
+        InvokePrivateMethod("RegisterTaskCompletedOnServer", _playerOne, Task.CleaningTheBarn);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
 
         GameObject clue = new("Clue");
-        _gameManager.RegisterCluePickup(id, clue, null);
-        _gameManager.RegisterCluePickup(id, clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
 
-        PersonalEndGameStats stats = _gameManager.GetPersonalStatsForPlayer(playerId);
+        PersonalEndGameStats stats = _gameManager.GetPersonalStatsForPlayer(_playerOne);
 
         Assert.AreEqual(2, stats.TasksCompleted.Count);
         Assert.AreEqual(10, stats.TasksCompleted.Points);
@@ -197,12 +198,12 @@ public class GameManagerTests
     {
         GameObject clue = new GameObject("Clue");
 
-        _gameManager.RegisterCluePickup("Player1", clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
 
         var history = _gameManager.GetCluePickupHistory(clue);
 
         Assert.AreEqual(1, history.Count);
-        Assert.AreEqual("Player1", history[0].PlayerId);
+        Assert.AreEqual(_playerOne, history[0].PlayerId);
 
         Object.DestroyImmediate(clue);
     }
@@ -212,12 +213,12 @@ public class GameManagerTests
     {
         GameObject clue = new GameObject("Clue");
 
-        _gameManager.RegisterClueDrop("Player1", clue, null);
+        _gameManager.RegisterClueDrop(_playerOne, clue, null);
 
         var history = _gameManager.GetClueDropHistory(clue);
 
         Assert.AreEqual(1, history.Count);
-        Assert.AreEqual("Player1", history[0].PlayerId);
+        Assert.AreEqual(_playerOne, history[0].PlayerId);
 
         Object.DestroyImmediate(clue);
     }
@@ -227,14 +228,14 @@ public class GameManagerTests
     {
         GameObject clue = new GameObject("Clue");
 
-        _gameManager.RegisterCluePickup("Player1", clue, null);
-        _gameManager.RegisterCluePickup("Player2", clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+        _gameManager.RegisterCluePickup(_playerTwo, clue, null);
 
         var history = _gameManager.GetCluePickupHistory(clue);
 
         Assert.AreEqual(2, history.Count);
-        Assert.AreEqual("Player1", history[0].PlayerId);
-        Assert.AreEqual("Player2", history[1].PlayerId);
+        Assert.AreEqual(_playerOne, history[0].PlayerId);
+        Assert.AreEqual(_playerTwo, history[1].PlayerId);
 
         Object.DestroyImmediate(clue);
     }
@@ -244,11 +245,11 @@ public class GameManagerTests
     {
         GameObject clue = new GameObject("Clue");
 
-        _gameManager.RegisterClueDestroyed("Player1", clue);
+        _gameManager.RegisterClueDestroyed(_playerOne, clue);
 
         var destroyedBy = _gameManager.GetClueDestroyedBy(clue);
 
-        CollectionAssert.Contains(destroyedBy, "Player1");
+        CollectionAssert.Contains(destroyedBy, _playerOne);
 
         Object.DestroyImmediate(clue);
     }
@@ -258,8 +259,8 @@ public class GameManagerTests
     {
         GameObject clue = new GameObject("Clue");
 
-        _gameManager.RegisterClueDestroyed("Player1", clue);
-        _gameManager.RegisterClueDestroyed("Player1", clue);
+        _gameManager.RegisterClueDestroyed(_playerOne, clue);
+        _gameManager.RegisterClueDestroyed(_playerOne, clue);
 
         Assert.AreEqual(1, _gameManager.GetClueDestroyedBy(clue).Count);
 
@@ -282,11 +283,11 @@ public class GameManagerTests
     {
         InvokePrivateMethod(
             "RegisterVoteOnServer",
-            "Player1",
-            "Player2"
+            _playerOne,
+            _playerTwo
         );
 
-        Assert.AreEqual("Player2", _gameManager.GetPlayerVote("Player1"));
+        Assert.AreEqual(_playerTwo, _gameManager.GetPlayerVote(_playerOne));
     }
 
     [Test]
@@ -294,23 +295,23 @@ public class GameManagerTests
     {
         InvokePrivateMethod(
             "RegisterVoteOnServer",
-            "Player1",
-            "Player2"
+            _playerOne,
+            _playerTwo
         );
 
         InvokePrivateMethod(
             "RegisterVoteOnServer",
-            "Player1",
-            "Player3"
+            _playerOne,
+            _playerThree
         );
 
-        Assert.AreEqual("Player3", _gameManager.GetPlayerVote("Player1"));
+        Assert.AreEqual(_playerThree, _gameManager.GetPlayerVote(_playerOne));
     }
 
     [Test]
-    public void GetPlayerVote_ReturnsNullForUnknownPlayer()
+    public void GetPlayerVote_ReturnsDefaultForUnknownPlayer()
     {
-        Assert.IsNull(_gameManager.GetPlayerVote("UnknownPlayer"));
+        Assert.AreEqual(default(PlayerID), _gameManager.GetPlayerVote(_playerThree));
     }
 
     // Chaos
@@ -375,9 +376,9 @@ public class GameManagerTests
         GameObject pathObject = new GameObject("Path");
         PathConnection path = pathObject.AddComponent<PathConnection>();
 
-        _gameManager.SetPathOwner(path, "Player1");
+        _gameManager.SetPathOwner(path, _playerOne);
 
-        Assert.AreEqual("Player1", _gameManager.GetPathOwner(path));
+        Assert.AreEqual(_playerOne, _gameManager.GetPathOwner(path));
 
         Object.DestroyImmediate(pathObject);
     }

@@ -46,7 +46,9 @@ public class EndSequenceManager : NetworkBehaviour
             _stillWatching.Add(p);
 
             PersonalEndGameStats personalStats = gm.GetPersonalStatsForPlayer(p);
-            Target_StartCinematic(p, personalStats);
+            PlayerID votedOutSheepId = gm.GetVotedOutSheepId();
+
+            Target_StartCinematic(p, personalStats, votedOutSheepId);
         }
 
         _timer = _timeout;
@@ -89,12 +91,12 @@ public class EndSequenceManager : NetworkBehaviour
     }
 
     [TargetRpc]
-    private void Target_StartCinematic(PlayerID target, PersonalEndGameStats myStats)
+    private void Target_StartCinematic(PlayerID target, PersonalEndGameStats myStats, PlayerID votedOutSheepId)
     {
         SheepController.Instance.GetComponent<PlayerInteractor>().SetCinematic(true);
         
         _cinematic.Finished += OnLocalCinematicFinished;
-        _cinematic.Play(myStats);
+        _cinematic.Play(myStats, votedOutSheepId);
     }
 
     private void OnLocalCinematicFinished()

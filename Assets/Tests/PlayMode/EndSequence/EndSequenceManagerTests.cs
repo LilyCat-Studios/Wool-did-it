@@ -91,7 +91,7 @@ public class EndSequenceManagerTests
         int finishedCount = 0;
         cinematic.Finished += () => finishedCount++;
 
-        cinematic.Play(default);
+        cinematic.Play(default, default);
         cinematic.ForceStop();
 
         Assert.IsFalse(cinematic.gameObject.activeSelf);
@@ -104,7 +104,7 @@ public class EndSequenceManagerTests
         EndCinematicController cinematic = CreateCinematic();
         int finishedCount = 0;
         cinematic.Finished += () => finishedCount++;
-        cinematic.Play(default);
+        cinematic.Play(default, default);
 
         cinematic.GetComponent<PlayableDirector>().Stop();
 
