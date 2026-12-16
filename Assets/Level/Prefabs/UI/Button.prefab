@@ -106,10 +106,10 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
+    m_HighlightedSprite: {fileID: 5190512577366058442, guid: 42eace33cf1eb234694c376d7b246a94, type: 3}
+    m_PressedSprite: {fileID: 5190512577366058442, guid: 2c880861e6f89444a8a20eba10ed2aa6, type: 3}
+    m_SelectedSprite: {fileID: 5190512577366058442, guid: 2c880861e6f89444a8a20eba10ed2aa6, type: 3}
+    m_DisabledSprite: {fileID: -4803371626618953921, guid: 11dc0fcb973731a4da8eef09d1543246, type: 3}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
