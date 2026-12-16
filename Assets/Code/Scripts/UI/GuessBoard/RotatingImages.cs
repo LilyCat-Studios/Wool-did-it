@@ -46,6 +46,22 @@ public class RotatingImages : MonoBehaviour
             Save();
         }
         
+        public void SetOptions(string[] options)
+        {
+            _options = options;
+
+            if (_options == null || _options.Length == 0)
+            {
+                _index = 0;
+                return;
+            }
+
+            _index = ((_index % _options.Length) + _options.Length) % _options.Length;
+
+            UpdateImage();
+            Save();
+        }
+        
         private void Step(int direction)
         {
             // if (_sprites == null || _sprites.Length == 0)
@@ -91,6 +107,8 @@ public class RotatingImages : MonoBehaviour
     [Header("Voting")]
     [SerializeField] private VotingManager _votingManager;
 
+    private bool _initialized;
+    
     private void Start()
     {
         if (_panels == null || _panels.Length != 3)
@@ -99,12 +117,56 @@ public class RotatingImages : MonoBehaviour
             return;
         }
 
+        if (_votingManager == null)
+        {
+            Debug.LogError("VotingManager reference is missing!");
+            return;
+        }
+
         foreach (Panel panel in _panels)
             panel.Initialize();
+
+        _initialized = true;
+        
+        if (_votingManager.GetAvailableColors().Length > 0)
+            RefreshWhoOptions();
 
         ValidateOptions();
     }
 
+    
+    public void RefreshWhoOptions()
+    {
+        if (_votingManager == null || _panels == null || _panels.Length != 3)
+            return;
+
+        Debug.Log("Refreshing Who options...");
+
+        SheepColor[] availableColors = _votingManager.GetAvailableColors();
+
+        Debug.Log(
+            $"Colors received from VotingManager: " +
+            $"{(availableColors == null ? "NULL" : string.Join(", ", availableColors))}"
+        );
+
+        if (availableColors == null || availableColors.Length == 0)
+        {
+            Debug.LogWarning("No available sheep colors found yet!");
+            return;
+        }
+
+        _whoOptions = availableColors;
+
+        string[] whoLabels = Array.ConvertAll(
+            _whoOptions,
+            color => color.ToString()
+        );
+
+        _panels[0].SetOptions(whoLabels);
+
+        Debug.Log($"Who options updated: {string.Join(", ", whoLabels)}");
+    }
+    
     public void Confirm()
     {
         if (_votingManager == null)
@@ -160,11 +222,24 @@ public class RotatingImages : MonoBehaviour
 
     private void ValidateOptions()
     {
-        if (_panels[0].OptionCount != _whoOptions.Length ||
-            _panels[1].OptionCount != _whatOptions.Length ||
+        if (_panels[1].OptionCount != _whatOptions.Length ||
             _panels[2].OptionCount != _whereOptions.Length)
         {
-            Debug.LogError("The number of sprites must match the number of enum options!");
+            Debug.LogError(
+                "The number of What and Where options must match their enum options!"
+            );
         }
+    }
+    
+    private void OnEnable()
+    {
+        if (_votingManager != null)
+            _votingManager.OnAvailableColorsReceived += RefreshWhoOptions;
+    }
+
+    private void OnDisable()
+    {
+        if (_votingManager != null)
+            _votingManager.OnAvailableColorsReceived -= RefreshWhoOptions;
     }
 }

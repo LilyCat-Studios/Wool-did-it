@@ -6,6 +6,7 @@ public class SheepSkinData : ScriptableObject
     [Header("Skin Settings")]
     [SerializeField] private string _skinId;
     [SerializeField] private string _skinName;
+    [SerializeField] private SheepColor _skinColor;
     [SerializeField] private int _unlockCost;
 
     [Header("Materials")]
@@ -14,6 +15,7 @@ public class SheepSkinData : ScriptableObject
 
     public string SkinId => _skinId;
     public string SkinName => _skinName;
+    public SheepColor SkinColor => _skinColor;
     public int UnlockCost => _unlockCost;
     public Material BodyMaterial => _bodyMaterial;
     public Material WoolMaterial => _woolMaterial;

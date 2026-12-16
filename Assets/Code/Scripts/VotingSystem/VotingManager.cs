@@ -1,6 +1,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Code.Scripts.GameManager;
 using PurrNet;
 using UnityEngine;
@@ -10,9 +11,13 @@ public class VotingManager : NetworkBehaviour
     // Events
     public event Action<int, int> OnVoteReceived;
     public event Action OnAllVotesReceived;
+    public event Action OnAvailableColorsReceived;
 
     // Private variables
     private readonly Dictionary<PlayerID, Solution> _votes = new();
+    private readonly HashSet<SheepColor> _availableColors = new();
+
+    private SheepColor[] _receivedAvailableColors = Array.Empty<SheepColor>();
 
     private bool _hasVotedStarted;
     private bool _hasVotedEnded;
@@ -20,16 +25,40 @@ public class VotingManager : NetworkBehaviour
     private int _requiredVoteCount;
 
     // Public methods
-    public void VoteHasStarted(int playerCount)
+    public bool VoteHasStarted(int playerCount)
     {
         if (!isServer || _hasVotedStarted || playerCount <= 0)
-            return;
+            return false;
+
+        SheepColor[] availableColors = GetActivePlayerColors();
+
+        if (availableColors.Length == 0)
+        {
+            Debug.LogWarning("Voting could not start: no active sheep colors were found!");
+            return false;
+        }
 
         _votes.Clear();
+        _availableColors.Clear();
+
+        foreach (SheepColor color in availableColors)
+            _availableColors.Add(color);
 
         _requiredVoteCount = playerCount;
         _hasVotedStarted = true;
         _hasVotedEnded = false;
+
+        // Update the server's local copy.
+        ApplyAvailableColors(availableColors);
+
+        // Send the available colors to all connected clients.
+        SetAvailableColorsObserversRpc(availableColors);
+
+        Debug.Log(
+            $"Voting started. Available sheep colors: {string.Join(", ", availableColors)}"
+        );
+
+        return true;
     }
 
     public void VoteHasEnded()
@@ -68,6 +97,11 @@ public class VotingManager : NetworkBehaviour
         return _votes.Count;
     }
 
+    public SheepColor[] GetAvailableColors()
+    {
+        return _receivedAvailableColors.ToArray();
+    }
+
     // Server RPCs
     [ServerRpc(requireOwnership: false)]
     private void SubmitVoteServerRpc(
@@ -85,6 +119,14 @@ public class VotingManager : NetworkBehaviour
             return;
         }
 
+        if (!_availableColors.Contains((SheepColor)sheepColor))
+        {
+            Debug.LogWarning(
+                $"Player {info.sender} submitted a vote for an unavailable sheep color!"
+            );
+            return;
+        }
+
         PlayerID playerID = info.sender;
 
         Solution solution = new Solution(
@@ -96,7 +138,29 @@ public class VotingManager : NetworkBehaviour
         ReceiveVote(playerID, solution);
     }
 
+    // Observers RPCs
+    [ObserversRpc]
+    private void SetAvailableColorsObserversRpc(SheepColor[] colors)
+    {
+        // The server already updated its own copy.
+        if (isServer)
+            return;
+
+        ApplyAvailableColors(colors);
+    }
+
     // Private methods
+    private void ApplyAvailableColors(SheepColor[] colors)
+    {
+        _receivedAvailableColors = colors.ToArray();
+
+        Debug.Log(
+            $"Available sheep colors received: {string.Join(", ", _receivedAvailableColors)}"
+        );
+
+        OnAvailableColorsReceived?.Invoke();
+    }
+
     private void ReceiveVote(PlayerID playerId, Solution solution)
     {
         if (!_hasVotedStarted || _hasVotedEnded)
@@ -120,12 +184,10 @@ public class VotingManager : NetworkBehaviour
             $"Where: {solution.Location}"
         );
 
-        Debug.Log(
-            $"Votes received: {_votes.Count}/{_requiredVoteCount}"
-        );
+        Debug.Log($"Votes received: {_votes.Count}/{_requiredVoteCount}");
 
         OnVoteReceived?.Invoke(_votes.Count, _requiredVoteCount);
-        
+
         if (HaveAllPlayersVoted())
         {
             Debug.Log("All players have voted!");
@@ -138,5 +200,31 @@ public class VotingManager : NetworkBehaviour
         return Enum.IsDefined(typeof(SheepColor), sheepColor) &&
                Enum.IsDefined(typeof(Weapon), weapon) &&
                Enum.IsDefined(typeof(MurderLocation), location);
+    }
+
+    private SheepColor[] GetActivePlayerColors()
+    {
+        HashSet<SheepColor> colors = new();
+
+        SheepController[] sheepControllers =
+            FindObjectsByType<SheepController>(FindObjectsSortMode.None);
+
+        foreach (SheepController sheepController in sheepControllers)
+        {
+            SheepSkinCustomiser skinCustomiser =
+                sheepController.GetComponent<SheepSkinCustomiser>();
+
+            if (skinCustomiser == null)
+                continue;
+
+            SheepSkinData activeSkin = skinCustomiser.CurrentSkinData;
+
+            if (activeSkin == null)
+                continue;
+
+            colors.Add(activeSkin.SkinColor);
+        }
+
+        return colors.OrderBy(color => (int)color).ToArray();
     }
 }

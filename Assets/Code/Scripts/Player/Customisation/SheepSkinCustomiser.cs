@@ -51,7 +51,7 @@ public class SheepSkinCustomiser : NetworkBehaviour
     protected override void OnDeserialize(BitPacker packer) {
         base.OnDeserialize(packer);
         long readIndex = 0;
-        packer.ReadInteger(ref readIndex, 4);
+        packer.ReadInteger(ref readIndex, 32);
         _currentSkinIndex = (int)readIndex;
         _remoteSkinIndex.value = _currentSkinIndex;
     }
@@ -61,7 +61,24 @@ public class SheepSkinCustomiser : NetworkBehaviour
         _currentSkinIndex = _defaultSkinIndex;
         SetSkin(_currentSkinIndex);
     }
+    
+    public SheepSkinData CurrentSkinData
+    {
+        get
+        {
+            int skinIndex = _remoteSkinIndex.value;
 
+            if (_skins == null ||
+                skinIndex < 0 ||
+                skinIndex >= _skins.Length)
+            {
+                return null;
+            }
+
+            return _skins[skinIndex];
+        }
+    }
+    
     public void NextSkin()
     {
         if (_skins.Length == 0) return;
@@ -90,6 +107,7 @@ public class SheepSkinCustomiser : NetworkBehaviour
 
     private void UpdateSkin() {
         _remoteSkinIndex.value = _currentSkinIndex;
+        SheepSkinData activeSkin = CurrentSkinData;
     }
     
     internal void SetSkin(int index){

@@ -302,8 +302,13 @@ public class GameManager : NetworkBehaviour
             return;
         }
 
-        SetGameState(GameState.Voting);
-        _votingManager.VoteHasStarted(playerCount);
+        if (!_votingManager.VoteHasStarted(playerCount))
+        {
+            Debug.LogWarning("Voting could not start!");
+            return;
+        }
+
+        SetGameState(GameState.Voting); 
 
         Debug.Log($"Voting phase has started! Players: {playerCount}");
     }
