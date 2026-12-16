@@ -20,6 +20,6 @@ public class EggDeposit : NetworkBehaviour, IInteractable
             return;
 
         _eggCount.value += eggCount;
-        Debug.Log("Egg deposit " + _eggCount.value);
+        Debug.Log("There are now " + _eggCount.value + " eggs in the deposit.");
     }
 }

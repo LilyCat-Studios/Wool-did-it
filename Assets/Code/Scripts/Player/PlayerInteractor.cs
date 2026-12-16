@@ -191,7 +191,6 @@ public class PlayerInteractor : NetworkBehaviour
 
         // Find the closest interactable object around the player
         IInteractable closest = GetClosestInteractable();
-        Debug.Log($"Trying to interact with: {closest?.GetType()}");
 
         // If currently holding a clue or basket, pressing E interacts with it (drops it)
         if (_activeHoldTarget != null)
