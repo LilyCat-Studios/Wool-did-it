@@ -28,8 +28,6 @@ public class EggManager : MonoBehaviour
 
         _activeEggCount++;
         _totalEggCount++;
-
-        Debug.Log($"Active eggs: {_activeEggCount} | Total laid: {_totalEggCount}");
     }
 
     public void HandleEggStepped(Vector3 eggPosition, Transform player)

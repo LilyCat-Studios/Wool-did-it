@@ -24,6 +24,8 @@ public class Basket : NetworkBehaviour, IInteractable
     
     public void Interact(PlayerInteractor player)
     {
+        if (player == null || player.Sheep == null)
+            return;
 
         if (!IsHeld)
         {

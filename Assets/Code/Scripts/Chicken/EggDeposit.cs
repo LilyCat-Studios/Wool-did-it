@@ -10,6 +10,9 @@ public class EggDeposit : NetworkBehaviour, IInteractable
     public int InteractionPriority { get; }
     public void Interact(PlayerInteractor player)
     {
+        if (player == null || player.Sheep == null)
+            return;
+
         if (player._activeHoldTarget is Basket basket)
             player.Sheep.RequestDepositEggs(basket, this);
     }
