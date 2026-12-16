@@ -9,7 +9,8 @@ public class SetTextColor : MonoBehaviour {
     [SerializeField] private List<Color> _colors;
 
     public void SetColor(int newColorIndex) {
+        // float 
         _textComponent.color = _colors[newColorIndex];
-        _textComponent.SetAllDirty();
+        // _textComponent.alpha = 1f;
     }
 }

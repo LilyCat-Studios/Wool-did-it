@@ -331,5 +331,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   _textComponent: {fileID: 1575085446644488530}
   _colors:
-  - {r: 0.44705886, g: 0.3647059, b: 0.70980394, a: 0}
-  - {r: 1, g: 1, b: 1, a: 0}
+  - {r: 0.44705886, g: 0.3647059, b: 0.70980394, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
