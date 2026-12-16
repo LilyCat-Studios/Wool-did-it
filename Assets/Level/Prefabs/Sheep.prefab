@@ -146,6 +146,87 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &4095655022131108131
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 877862982571940553}
+  - component: {fileID: 5674273351170628955}
+  m_Layer: 3
+  m_Name: Footsteps
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &877862982571940553
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4095655022131108131}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2940209015763496357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5674273351170628955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4095655022131108131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bf1ddd70d6ff804daefca0fedeaec4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepFootsteps
+  _walkStep:
+    _clips:
+    - {fileID: 8300000, guid: 17315b10366e7ce40b85ffddacbe6081, type: 3}
+    - {fileID: 8300000, guid: 2a9c51b680539c74fb2a9cb8a615f685, type: 3}
+    - {fileID: 8300000, guid: 6cabc43f76d76a54a83659eabf08b174, type: 3}
+    _category: 0
+    _volume: 0.33
+    _randomizePitch: 1
+    _pitchMultiplier: 1
+    _pitchMin: 0.9
+    _pitchMax: 1.1
+    _loop: 0
+    _interval: 0
+    _is3D: 1
+    _minDistance: 6
+    _maxDistance: 10
+    _rolloffMode: 1
+  _sprintStep:
+    _clips:
+    - {fileID: 8300000, guid: 17315b10366e7ce40b85ffddacbe6081, type: 3}
+    - {fileID: 8300000, guid: 2a9c51b680539c74fb2a9cb8a615f685, type: 3}
+    - {fileID: 8300000, guid: 6cabc43f76d76a54a83659eabf08b174, type: 3}
+    _category: 0
+    _volume: 1
+    _randomizePitch: 1
+    _pitchMultiplier: 1
+    _pitchMin: 0.9
+    _pitchMax: 1.1
+    _loop: 0
+    _interval: 0
+    _is3D: 1
+    _minDistance: 6
+    _maxDistance: 30
+    _rolloffMode: 1
+  _useAnimationEvents: 0
+  _stepDistance: 0.8
+  _teleportDistance: 1
 --- !u!1 &6693415516059634508
 GameObject:
   m_ObjectHideFlags: 0
@@ -197,6 +278,7 @@ Transform:
   - {fileID: 548654620280765249}
   - {fileID: 6798672188171118762}
   - {fileID: 2042062888849376460}
+  - {fileID: 877862982571940553}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6851395265431172084
@@ -470,6 +552,7 @@ MonoBehaviour:
   _invertedPathToNearestParent: 
   _directChildren: []
   _hatHolder: {fileID: 7982327993774467299}
+  _defaultHatIndex: 0
   _hats:
   - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
   - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
@@ -487,8 +570,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ddabb6775964a14d95e25d7ad2b87cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepSkinCustomiser
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
   _bodyRenderer: {fileID: 9203950126807738828}
   _woolRenderer: {fileID: 4919831360736570552}
+  _defaultSkinIndex: 0
   _skins:
   - {fileID: 11400000, guid: 2e67ae8bc78b34c4eaf73baaf675d049, type: 2}
   - {fileID: 11400000, guid: 67e6557d252e37746b10f4317699b17d, type: 2}
