@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 
@@ -21,9 +22,7 @@ public class CentralOutfitPreview : MonoBehaviour
         _hatCustomiser != null ? _hatCustomiser.CurrentHatId : null;
 
     public string SelectedSkinId => _selectedSkinId;
-
     public string SelectedNeckId => _selectedNeckId;
-
     public string SelectedAdornmentId => _selectedAdornmentId;
 
     // Apply the selected hat to the central preview sheep.
@@ -33,6 +32,18 @@ public class CentralOutfitPreview : MonoBehaviour
             return;
 
         _hatCustomiser.SelectHat(selectedIndex);
+        OnOutfitChanged?.Invoke();
+    }
+
+    // Apply both body and wool materials from the selected skin.
+    public void SetSkin(SheepSkinData skin)
+    {
+        if (_skinCustomiser == null || skin == null)
+            return;
+
+        _selectedSkinId = skin.SkinId;
+        _skinCustomiser.SetSkin(skin);
+
         OnOutfitChanged?.Invoke();
     }
 
@@ -69,7 +80,6 @@ public class CentralOutfitPreview : MonoBehaviour
             return;
         }
 
-        // Check if the selected accessory is valid.
         if (accessories == null ||
             selectedIndex < 0 ||
             selectedIndex >= accessories.Length ||
@@ -98,7 +108,6 @@ public class CentralOutfitPreview : MonoBehaviour
             return;
         }
 
-        // Check if the selected adornment is valid.
         if (adornments == null ||
             selectedIndex < 0 ||
             selectedIndex >= adornments.Length ||

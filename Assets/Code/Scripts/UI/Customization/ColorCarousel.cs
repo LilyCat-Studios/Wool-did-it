@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class ColorCarousel : MonoBehaviour
@@ -95,7 +96,7 @@ public class ColorCarousel : MonoBehaviour
         SelectColor(_selectedIndex);
     }
 
-    // Apply the selected color to the previews and update the UI.
+    // Apply the selected skin to the previews and update the UI.
     public void SelectColor(int index)
     {
         if (_skinData == null ||
@@ -130,10 +131,10 @@ public class ColorCarousel : MonoBehaviour
             _colorSphere.sharedMaterial = selectedMaterial;
         }
 
-        // Update the independent preview sheep.
+        // Update both the body and wool of the independent preview sheep.
         if (_previewSkinCustomiser != null)
         {
-            _previewSkinCustomiser.SetWoolMaterial(selectedMaterial);
+            _previewSkinCustomiser.SetSkin(selectedSkin);
         }
 
         // Update name, cost and unlock status.
@@ -143,7 +144,7 @@ public class ColorCarousel : MonoBehaviour
         Debug.Log("Selected wool color: " + selectedSkin.SkinName);
     }
 
-    // Send the selected color to the central outfit preview.
+    // Send the complete selected skin to the central outfit preview.
     private void UpdateCentralColor()
     {
         if (_centralOutfitPreview == null)
@@ -157,10 +158,7 @@ public class ColorCarousel : MonoBehaviour
 
         SheepSkinData selectedSkin = _skinData[_selectedIndex];
 
-        _centralOutfitPreview.SetWoolColor(
-            selectedSkin.SkinId,
-            selectedSkin.WoolMaterial
-        );
+        _centralOutfitPreview.SetSkin(selectedSkin);
     }
 
     // Update the displayed item name, ID and cost.
