@@ -1,12 +1,15 @@
+using PurrNet;
+using PurrNet.Packing;
 using UnityEngine;
 
-public class SheepSkinCustomiser : MonoBehaviour
+public class SheepSkinCustomiser : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private Renderer _bodyRenderer;
     [SerializeField] private Renderer _woolRenderer;
 
     [Header("Available Skins")]
+    [SerializeField] private int _defaultSkinIndex = 0; 
     [SerializeField] private SheepSkinData[] _skins;
 
     public string CurrentSkinId =>
@@ -16,12 +19,47 @@ public class SheepSkinCustomiser : MonoBehaviour
         _skins[_currentSkinIndex] != null
             ? _skins[_currentSkinIndex].SkinId
             : null;
+
+    public int CurrentSkinIndex => _remoteSkinIndex.value;
+
+    private int _currentSkinIndex;
+    internal SyncVar<int> _remoteSkinIndex = new(0, ownerAuth: true);
+
+    protected override void OnSpawned(bool asServer) {
+        base.OnSpawned(asServer);
+
+        //add the SetSkin method to the delegate so your skin will also change for other players
+        _remoteSkinIndex.onChanged -= SetSkin;
+        _remoteSkinIndex.onChanged += SetSkin;
+
+        SetSkin(_remoteSkinIndex);
+    }
+
+    //whenever a player joins, this function will run from you and will send the current skinindex to the other player
+    protected override void OnDespawned(bool asServer) {
+        base.OnDespawned(asServer);
+
+        _remoteSkinIndex.onChanged -= SetSkin;
+    }
     
-    private int _currentSkinIndex = 0;
+    //whenever a player joins, this function will run on the joining client and receive the current skinindex for each player
+    protected override void OnSerialize(BitPacker packer) {
+        base.OnSerialize(packer);
+        packer.WriteInteger(_currentSkinIndex, 32);
+    }
+    
+    protected override void OnDeserialize(BitPacker packer) {
+        base.OnDeserialize(packer);
+        long readIndex = 0;
+        packer.ReadInteger(ref readIndex, 4);
+        _currentSkinIndex = (int)readIndex;
+        _remoteSkinIndex.value = _currentSkinIndex;
+    }
 
     private void Start()
     {
-        UpdateSkin();
+        _currentSkinIndex = _defaultSkinIndex;
+        SetSkin(_currentSkinIndex);
     }
 
     public void NextSkin()
@@ -50,21 +88,24 @@ public class SheepSkinCustomiser : MonoBehaviour
         UpdateSkin();
     }
 
-    private void UpdateSkin()
-    {
+    private void UpdateSkin() {
+        _remoteSkinIndex.value = _currentSkinIndex;
+    }
+    
+    internal void SetSkin(int index){
         if (_skins == null ||
-            _skins.Length == 0 ||
+        _skins.Length == 0 ||
             _bodyRenderer == null ||
             _woolRenderer == null)
         {
             return;
         }
-        
-        if (!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
-        SheepSkinData skin = _skins[_currentSkinIndex];
+        if(!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
-        if (!skin) return;
+        SheepSkinData skin = _skins[index];
+
+        if(!skin) return;
 
         _bodyRenderer.material = skin.BodyMaterial;
         _woolRenderer.material = skin.WoolMaterial;

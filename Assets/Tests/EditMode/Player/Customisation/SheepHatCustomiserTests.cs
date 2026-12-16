@@ -43,12 +43,18 @@ public class SheepHatCustomiserTests
         hatsProperty.GetArrayElementAtIndex(0).objectReferenceValue = _firstHat;
         hatsProperty.GetArrayElementAtIndex(1).objectReferenceValue = _secondHat;
 
+        _hatCustomiser.GetComponent<SheepHatCustomiser>()._remoteHatIndex.onChanged -= _hatCustomiser.SetHat;
+        _hatCustomiser.GetComponent<SheepHatCustomiser>()._remoteHatIndex.onChanged += _hatCustomiser.SetHat;
+        
         serializedObject.ApplyModifiedProperties();
+        
     }
 
     [TearDown]
     public void TearDown()
     {
+        _hatCustomiser.GetComponent<SheepHatCustomiser>()._remoteHatIndex.onChanged -= _hatCustomiser.SetHat;
+
         Object.DestroyImmediate(_gameObject);
         Object.DestroyImmediate(_firstHatPrefab);
         Object.DestroyImmediate(_secondHatPrefab);
