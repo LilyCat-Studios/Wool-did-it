@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -139,7 +138,7 @@ public class VotingManager : NetworkBehaviour
     }
 
     // Observers RPCs
-    [ObserversRpc]
+    [ObserversRpc(bufferLast: true)]
     private void SetAvailableColorsObserversRpc(SheepColor[] colors)
     {
         // The server already updated its own copy.
