@@ -138,7 +138,7 @@ public class VotingManager : NetworkBehaviour
     }
 
     // Observers RPCs
-    [ObserversRpc(bufferLast: true)]
+    [ObserversRpc]
     private void SetAvailableColorsObserversRpc(SheepColor[] colors)
     {
         // The server already updated its own copy.
