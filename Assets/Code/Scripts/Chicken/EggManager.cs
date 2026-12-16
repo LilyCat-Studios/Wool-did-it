@@ -1,3 +1,4 @@
+using PurrNet;
 using UnityEngine;
 
 public class EggManager : MonoBehaviour
@@ -41,11 +42,18 @@ public class EggManager : MonoBehaviour
 
         Debug.Log($"Active eggs: {_activeEggCount}");
 
+        // Ask the GameManager to register the destroyed egg.
+        if (GameManager.Instance != null)
+            GameManager.Instance.RequestEggDestroyed();
+
         ChickenAI[] chickens = FindObjectsByType<ChickenAI>(FindObjectsSortMode.None);
 
         foreach (ChickenAI chicken in chickens)
         {
-            float distance = Vector3.Distance(eggPosition, chicken.transform.position);
+            float distance = Vector3.Distance(
+                eggPosition,
+                chicken.transform.position
+            );
 
             if (distance <= _angerRadius)
                 chicken.BecomeAngry(player);
