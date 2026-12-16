@@ -6,6 +6,7 @@ public class Basket : NetworkBehaviour, IInteractable
     
     // Server writes these. They synchronize to all clients.
     [SerializeField] private SyncVar<SheepController> _carrier = new();
+    [SerializeField] private int maxEggs = 5;
 
     private NetworkTransform _networkTransform;
     private Rigidbody _rigidbody;
@@ -140,7 +141,7 @@ public class Basket : NetworkBehaviour, IInteractable
         }
     }
     
-    public bool CanAddEgg => _eggCount.value < 5;
+    public bool CanAddEgg => _eggCount.value < maxEggs;
 
     internal bool AddEggToBasketServer()
     {
@@ -153,7 +154,7 @@ public class Basket : NetworkBehaviour, IInteractable
             Debug.Log($"Egg added to basket. Total eggs: {_eggCount.value}");
             return true;
         }
-        Debug.Log($"Basket is full: {_eggCount.value}/5");
+        Debug.Log($"Basket is full: {_eggCount.value}/{maxEggs}");
         return false;
     }
     
