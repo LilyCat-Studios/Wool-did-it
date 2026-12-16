@@ -53,10 +53,6 @@ public class VotingManager : NetworkBehaviour
         // Send the available colors to all connected clients.
         SetAvailableColorsObserversRpc(availableColors);
 
-        Debug.Log(
-            $"Voting started. Available sheep colors: {string.Join(", ", availableColors)}"
-        );
-
         return true;
     }
 
@@ -66,6 +62,31 @@ public class VotingManager : NetworkBehaviour
             return;
 
         _hasVotedEnded = true;
+    }
+    
+    public void LogAllVotes()
+    {
+        if (!isServer)
+            return;
+
+        Debug.Log("========== FINAL VOTING RESULTS ==========");
+
+        if (_votes.Count == 0)
+        {
+            Debug.Log("No votes have been submitted.");
+            return;
+        }
+
+        foreach (KeyValuePair<PlayerID, Solution> vote in _votes)
+        {
+            Debug.Log(
+                $"Player {vote.Key} voted:\n" +
+                $"Who: {vote.Value.SheepColor}; What: {vote.Value.Weapon}; Where: {vote.Value.Location}"
+            );
+        }
+
+        Debug.Log($"Total votes: {_votes.Count}/{_requiredVoteCount}");
+        Debug.Log("==========================================");
     }
 
     public void SubmitVote(Solution solution)
@@ -153,10 +174,6 @@ public class VotingManager : NetworkBehaviour
     {
         _receivedAvailableColors = colors.ToArray();
 
-        Debug.Log(
-            $"Available sheep colors received: {string.Join(", ", _receivedAvailableColors)}"
-        );
-
         OnAvailableColorsReceived?.Invoke();
     }
 
@@ -175,13 +192,6 @@ public class VotingManager : NetworkBehaviour
         }
 
         _votes.Add(playerId, solution);
-
-        Debug.Log(
-            $"Player {playerId} voted! " +
-            $"Who: {solution.SheepColor}, " +
-            $"What: {solution.Weapon}, " +
-            $"Where: {solution.Location}"
-        );
 
         Debug.Log($"Votes received: {_votes.Count}/{_requiredVoteCount}");
 

@@ -139,15 +139,8 @@ public class RotatingImages : MonoBehaviour
     {
         if (_votingManager == null || _panels == null || _panels.Length != 3)
             return;
-
-        Debug.Log("Refreshing Who options...");
-
+        
         SheepColor[] availableColors = _votingManager.GetAvailableColors();
-
-        Debug.Log(
-            $"Colors received from VotingManager: " +
-            $"{(availableColors == null ? "NULL" : string.Join(", ", availableColors))}"
-        );
 
         if (availableColors == null || availableColors.Length == 0)
         {
@@ -163,8 +156,6 @@ public class RotatingImages : MonoBehaviour
         );
 
         _panels[0].SetOptions(whoLabels);
-
-        Debug.Log($"Who options updated: {string.Join(", ", whoLabels)}");
     }
     
     public void Confirm()

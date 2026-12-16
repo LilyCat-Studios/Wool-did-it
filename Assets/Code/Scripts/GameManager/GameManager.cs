@@ -275,11 +275,6 @@ public class GameManager : NetworkBehaviour
     // Voting
     public void StartVoting()
     {
-        Debug.Log("StartVoting() was called!");
-
-        Debug.Log($"Is Server: {isServer}");
-        Debug.Log($"Current Game State: {CurrentGameState}");
-
         if (!isServer)
         {
             Debug.LogWarning("Cannot start voting: this player is not the server!");
@@ -293,9 +288,7 @@ public class GameManager : NetworkBehaviour
         }
 
         int playerCount = networkManager.players.Count;
-
-        Debug.Log($"Players connected: {playerCount}");
-
+        
         if (playerCount <= 0)
         {
             Debug.LogWarning("Cannot start voting: no players found!");
@@ -319,7 +312,9 @@ public class GameManager : NetworkBehaviour
             return;
 
         _votingManager.VoteHasEnded();
-
+        
+        _votingManager.LogAllVotes();
+        
         Debug.Log("Voting phase has ended!");
     }
 
