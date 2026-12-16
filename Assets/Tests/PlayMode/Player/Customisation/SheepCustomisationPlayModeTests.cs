@@ -9,7 +9,7 @@ public class SheepCustomisationPlayModeTests
 {
     private GameObject _rootObject;
     private readonly List<Object> _testAssets = new();
-
+    
     [UnityTearDown]
     public IEnumerator TearDown()
     {
@@ -49,6 +49,7 @@ public class SheepCustomisationPlayModeTests
 
         SheepHatCustomiser hatCustomiser =
             _rootObject.AddComponent<SheepHatCustomiser>();
+        hatCustomiser._remoteHatIndex.onChanged += hatCustomiser.SetHat;
 
         SetField(hatCustomiser, "_hatHolder", hatHolder);
         SetField(hatCustomiser, "_hats", new[]
@@ -74,6 +75,7 @@ public class SheepCustomisationPlayModeTests
             "SecondHatPrefab(Clone)",
             hatHolder.GetChild(0).name
         );
+        hatCustomiser._remoteHatIndex.onChanged -= hatCustomiser.SetHat;
     }
 
     [UnityTest]
@@ -116,6 +118,7 @@ public class SheepCustomisationPlayModeTests
 
         SheepSkinCustomiser skinCustomiser =
             _rootObject.AddComponent<SheepSkinCustomiser>();
+        skinCustomiser._remoteSkinIndex.onChanged += skinCustomiser.SetSkin;
 
         SetField(skinCustomiser, "_bodyRenderer", bodyRenderer);
         SetField(skinCustomiser, "_woolRenderer", woolRenderer);
@@ -155,6 +158,7 @@ public class SheepCustomisationPlayModeTests
             secondWoolMaterial,
             woolRenderer.sharedMaterial
         );
+        skinCustomiser._remoteSkinIndex.onChanged -= skinCustomiser.SetSkin;
     }
 
     private void CreateRootObject()
@@ -176,7 +180,7 @@ public class SheepCustomisationPlayModeTests
     {
         SheepHatData hatData =
             ScriptableObject.CreateInstance<SheepHatData>();
-
+        
         _testAssets.Add(hatData);
 
         SetField(hatData, "_hatId", hatId);
