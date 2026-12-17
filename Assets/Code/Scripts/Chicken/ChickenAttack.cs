@@ -14,6 +14,8 @@ public class ChickenAttack : MonoBehaviour
 
     public bool IsAttacking => _isAttacking;
     
+    public event System.Action Pecked;  //used in chickensounds.cs
+    
     private Transform _target;
 
     private float _attackTimer;
@@ -126,6 +128,7 @@ public class ChickenAttack : MonoBehaviour
             _peckTimer = 0f;
 
             Debug.Log($"{gameObject.name} is pecking the player!");
+            Pecked?.Invoke(); //used in chickensounds.cs
         }
     }
 }
