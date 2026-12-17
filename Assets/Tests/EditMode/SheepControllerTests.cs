@@ -59,5 +59,29 @@ public class SheepControllerTests
             () => _sheep.RequestDropItem());
     }
 
+    [Test]
+    public void RequestPickupBasket_WithNullBasket_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(() => _sheep.RequestPickupBasket(null));
+    }
+
+    [Test]
+    public void RequestDropBasket_WithNullBasket_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(() => _sheep.RequestDropBasket(null));
+    }
+
+    [Test]
+    public void RequestCollectEgg_WithNullBasketOrEgg_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(() => _sheep.RequestCollectEgg(null, null));
+    }
+
+    [Test]
+    public void RequestDepositEggs_WithNullBasketOrDeposit_DoesNotThrow()
+    {
+        Assert.DoesNotThrow(() => _sheep.RequestDepositEggs(null, null));
+    }
+
     #endregion
 }
