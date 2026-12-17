@@ -1,135 +1,421 @@
 using System.Reflection;
-using Code.Scripts.GameManager;
 using NUnit.Framework;
 using PurrNet;
 using UnityEngine;
 
-public class VotingManagerTests
+public class GameManagerTests
 {
-    private GameObject _gameObject;
-    private VotingManager _votingManager;
+    private static readonly PlayerID _playerOne = new(1, false);
+    private static readonly PlayerID _playerTwo = new(2, false);
+    private static readonly PlayerID _playerThree = new(3, false);
+
+    private GameObject _gameManagerObject;
+    private GameManager _gameManager;
 
     [SetUp]
     public void SetUp()
     {
-        _gameObject = new GameObject("VotingManager");
-        _votingManager = _gameObject.AddComponent<VotingManager>();
-
-        // VotingHasStarted gebruikt isServer.
-        // In EditMode-tests stellen we de benodigde state rechtstreeks in.
-        SetPrivateField(_votingManager, "_hasVotedStarted", true);
-        SetPrivateField(_votingManager, "_hasVotedEnded", false);
-        SetPrivateField(_votingManager, "_requiredVoteCount", 2);
+        _gameManagerObject = new GameObject("GameManager");
+        _gameManager = _gameManagerObject.AddComponent<GameManager>();
     }
 
     [TearDown]
     public void TearDown()
     {
-        Object.DestroyImmediate(_gameObject);
+        if (_gameManagerObject != null)
+            Object.DestroyImmediate(_gameManagerObject);
     }
 
-    [Test]
-    public void ReceiveVote_StoresPlayerVote()
+    // Helper to test private host-side methods without requiring a network session.
+    private void InvokePrivateMethod(string methodName, params object[] parameters)
     {
-        // Arrange
-        PlayerID playerID = new PlayerID(1, false);
-        Solution solution = CreateSolution();
-
-        // Act
-        InvokePrivateMethod(
-            _votingManager,
-            "ReceiveVote",
-            playerID,
-            solution
-        );
-
-        // Assert
-        Assert.IsTrue(_votingManager.HasPlayerVoted(playerID));
-        Assert.AreEqual(1, _votingManager.GetVoteCount());
-    }
-
-    [Test]
-    public void ReceiveVote_IgnoresExistingVote()
-    {
-        // Arrange
-        PlayerID playerID = new PlayerID(1, false);
-        Solution solution = CreateSolution();
-
-        // Act
-        InvokePrivateMethod(
-            _votingManager,
-            "ReceiveVote",
-            playerID,
-            solution
-        );
-
-        InvokePrivateMethod(
-            _votingManager,
-            "ReceiveVote",
-            playerID,
-            solution
-        );
-
-        // Assert
-        Assert.AreEqual(1, _votingManager.GetVoteCount());
-        Assert.IsTrue(_votingManager.HasPlayerVoted(playerID));
-    }
-
-    [Test]
-    public void HasPlayerVoted_ReturnsFalseForUnknownPlayer()
-    {
-        // Arrange
-        PlayerID playerID = new PlayerID(99, false);
-
-        // Act
-        bool hasVoted = _votingManager.HasPlayerVoted(playerID);
-
-        // Assert
-        Assert.IsFalse(hasVoted);
-    }
-
-    private Solution CreateSolution()
-    {
-        return new Solution(
-            SheepColor.White,
-            Weapon.Axe,
-            MurderLocation.Pond
-        );
-    }
-
-    private void InvokePrivateMethod(
-        object target,
-        string methodName,
-        params object[] parameters)
-    {
-        MethodInfo method = target.GetType().GetMethod(
+        MethodInfo method = typeof(GameManager).GetMethod(
             methodName,
             BindingFlags.Instance | BindingFlags.NonPublic
         );
 
-        Assert.IsNotNull(
-            method,
-            $"Method {methodName} was not found."
-        );
+        Assert.IsNotNull(method, $"Method {methodName} was not found.");
 
-        method.Invoke(target, parameters);
+        method.Invoke(_gameManager, parameters);
     }
 
-    private void SetPrivateField(
-        object target,
-        string fieldName,
-        object value)
+    // Player statistics - Tasks
+    [Test]
+    public void RegisterTaskCompleted_IncreasesTaskCount()
     {
-        FieldInfo field = target.GetType().GetField(
-            fieldName,
-            BindingFlags.Instance | BindingFlags.NonPublic
+        InvokePrivateMethod(
+            "RegisterTaskCompletedOnServer",
+            _playerOne,
+            Task.CollectingEggs
         );
 
-        Assert.IsNotNull(
-            field,
-            $"Field {fieldName} was not found."
+        InvokePrivateMethod(
+            "RegisterTaskCompletedOnServer",
+            _playerOne,
+            Task.CollectingEggs
         );
 
-        field.SetValue(target, value);
+        Assert.AreEqual(
+            2,
+            _gameManager.GetTasksCompleted(_playerOne, Task.CollectingEggs)
+        );
+    }
+
+    [Test]
+    public void RegisterTaskCompleted_TracksPlayersSeparately()
+    {
+        InvokePrivateMethod(
+            "RegisterTaskCompletedOnServer",
+            _playerOne,
+            Task.CollectingEggs
+        );
+
+        InvokePrivateMethod(
+            "RegisterTaskCompletedOnServer",
+            _playerTwo,
+            Task.CollectingEggs
+        );
+
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerOne, Task.CollectingEggs));
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerTwo, Task.CollectingEggs));
+    }
+
+    [Test]
+    public void GetTasksCompleted_ReturnsZeroForUnknownPlayer()
+    {
+        Assert.AreEqual(
+            0,
+            _gameManager.GetTasksCompleted(_playerThree, Task.CollectingEggs)
+        );
+    }
+
+    [Test]
+    public void RegisterTaskCompleted_TracksDifferentTasksSeparately()
+    {
+        InvokePrivateMethod(
+            "RegisterTaskCompletedOnServer",
+            _playerOne,
+            Task.CollectingEggs
+        );
+
+        InvokePrivateMethod(
+            "RegisterTaskCompletedOnServer",
+            _playerOne,
+            Task.CleaningTheBarn
+        );
+
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerOne, Task.CollectingEggs));
+        Assert.AreEqual(1, _gameManager.GetTasksCompleted(_playerOne, Task.CleaningTheBarn));
+    }
+
+    // Player statistics - Eggs
+    [Test]
+    public void RegisterEggDestroyed_IncreasesEggCount()
+    {
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+
+        Assert.AreEqual(2, _gameManager.GetEggsDestroyed(_playerOne));
+    }
+
+    [Test]
+    public void RegisterEggDestroyed_TracksPlayersSeparately()
+    {
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerTwo);
+
+        Assert.AreEqual(1, _gameManager.GetEggsDestroyed(_playerOne));
+        Assert.AreEqual(1, _gameManager.GetEggsDestroyed(_playerTwo));
+    }
+
+    [Test]
+    public void GetEggsDestroyed_ReturnsZeroForUnknownPlayer()
+    {
+        Assert.AreEqual(0, _gameManager.GetEggsDestroyed(_playerThree));
+    }
+
+    [Test]
+    public void RegisterEggDestroyed_IgnoresDefaultPlayerId()
+    {
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", default(PlayerID));
+
+        Assert.AreEqual(0, _gameManager.GetEggsDestroyed(default));
+    }
+
+    // Player statistics - Dog
+    [Test]
+    public void RegisterDogDrag_IncreasesDogDragCount()
+    {
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
+
+        Assert.AreEqual(2, _gameManager.GetDogDragCount(_playerOne));
+    }
+
+    [Test]
+    public void RegisterDogDrag_TracksPlayersSeparately()
+    {
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerTwo);
+
+        Assert.AreEqual(1, _gameManager.GetDogDragCount(_playerOne));
+        Assert.AreEqual(1, _gameManager.GetDogDragCount(_playerTwo));
+    }
+
+    [Test]
+    public void GetDogDragCount_ReturnsZeroForUnknownPlayer()
+    {
+        Assert.AreEqual(0, _gameManager.GetDogDragCount(_playerThree));
+    }
+
+    [Test]
+    public void GetPersonalStatsForPlayer_AggregatesPlayerStatisticsAndCluePickups()
+    {
+        InvokePrivateMethod("RegisterTaskCompletedOnServer", _playerOne, Task.CollectingEggs);
+        InvokePrivateMethod("RegisterTaskCompletedOnServer", _playerOne, Task.CleaningTheBarn);
+        InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
+        InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
+
+        GameObject clue = new("Clue");
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+
+        PersonalEndGameStats stats = _gameManager.GetPersonalStatsForPlayer(_playerOne);
+
+        Assert.AreEqual(2, stats.TasksCompleted.Count);
+        Assert.AreEqual(10, stats.TasksCompleted.Points);
+        Assert.AreEqual(1, stats.EggsDestroyed.Count);
+        Assert.AreEqual(1, stats.TimesDraggedByDog.Count);
+        Assert.AreEqual(2, stats.CluesPickedUp.Count);
+        Assert.AreEqual(30, stats.TotalPoints);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    // Clues
+    [Test]
+    public void RegisterCluePickup_StoresPickupHistory()
+    {
+        GameObject clue = new GameObject("Clue");
+
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+
+        var history = _gameManager.GetCluePickupHistory(clue);
+
+        Assert.AreEqual(1, history.Count);
+        Assert.AreEqual(_playerOne, history[0].PlayerId);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    [Test]
+    public void RegisterClueDrop_StoresDropHistory()
+    {
+        GameObject clue = new GameObject("Clue");
+
+        _gameManager.RegisterClueDrop(_playerOne, clue, null);
+
+        var history = _gameManager.GetClueDropHistory(clue);
+
+        Assert.AreEqual(1, history.Count);
+        Assert.AreEqual(_playerOne, history[0].PlayerId);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    [Test]
+    public void RegisterCluePickup_AllowsMultiplePickups()
+    {
+        GameObject clue = new GameObject("Clue");
+
+        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+        _gameManager.RegisterCluePickup(_playerTwo, clue, null);
+
+        var history = _gameManager.GetCluePickupHistory(clue);
+
+        Assert.AreEqual(2, history.Count);
+        Assert.AreEqual(_playerOne, history[0].PlayerId);
+        Assert.AreEqual(_playerTwo, history[1].PlayerId);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    [Test]
+    public void RegisterClueDestroyed_StoresDestroyingPlayer()
+    {
+        GameObject clue = new GameObject("Clue");
+
+        _gameManager.RegisterClueDestroyed(_playerOne, clue);
+
+        var destroyedBy = _gameManager.GetClueDestroyedBy(clue);
+
+        CollectionAssert.Contains(destroyedBy, _playerOne);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    [Test]
+    public void RegisterClueDestroyed_DoesNotStoreSamePlayerTwice()
+    {
+        GameObject clue = new GameObject("Clue");
+
+        _gameManager.RegisterClueDestroyed(_playerOne, clue);
+        _gameManager.RegisterClueDestroyed(_playerOne, clue);
+
+        Assert.AreEqual(1, _gameManager.GetClueDestroyedBy(clue).Count);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    [Test]
+    public void GetCluePickupHistory_ReturnsEmptyForUnknownClue()
+    {
+        GameObject clue = new GameObject("Clue");
+
+        Assert.AreEqual(0, _gameManager.GetCluePickupHistory(clue).Count);
+
+        Object.DestroyImmediate(clue);
+    }
+
+    // Votes
+    [Test]
+    public void RegisterVote_StoresPlayerVote()
+    {
+        InvokePrivateMethod(
+            "RegisterVoteOnServer",
+            _playerOne,
+            _playerTwo
+        );
+
+        Assert.AreEqual(_playerTwo, _gameManager.GetPlayerVote(_playerOne));
+    }
+
+    [Test]
+    public void RegisterVote_UpdatesExistingVote()
+    {
+        InvokePrivateMethod(
+            "RegisterVoteOnServer",
+            _playerOne,
+            _playerTwo
+        );
+
+        InvokePrivateMethod(
+            "RegisterVoteOnServer",
+            _playerOne,
+            _playerThree
+        );
+
+        Assert.AreEqual(_playerThree, _gameManager.GetPlayerVote(_playerOne));
+    }
+
+    [Test]
+    public void GetPlayerVote_ReturnsDefaultForUnknownPlayer()
+    {
+        Assert.AreEqual(default(PlayerID), _gameManager.GetPlayerVote(_playerThree));
+    }
+
+    // Chaos
+    [Test]
+    public void IncreaseChaos_IncreasesChaosLevel()
+    {
+        InvokePrivateMethod("IncreaseChaosOnServer", 10f);
+
+        Assert.AreEqual(10f, _gameManager.ChaosLevel);
+    }
+
+    [Test]
+    public void DecreaseChaos_DoesNotGoBelowZero()
+    {
+        InvokePrivateMethod("IncreaseChaosOnServer", 5f);
+        InvokePrivateMethod("DecreaseChaosOnServer", 10f);
+
+        Assert.AreEqual(0f, _gameManager.ChaosLevel);
+    }
+
+    [Test]
+    public void IncreaseChaos_IgnoresNegativeAmount()
+    {
+        InvokePrivateMethod("IncreaseChaosOnServer", -10f);
+
+        Assert.AreEqual(0f, _gameManager.ChaosLevel);
+    }
+
+    [Test]
+    public void DecreaseChaos_IgnoresNegativeAmount()
+    {
+        InvokePrivateMethod("IncreaseChaosOnServer", 10f);
+        InvokePrivateMethod("DecreaseChaosOnServer", -5f);
+
+        Assert.AreEqual(10f, _gameManager.ChaosLevel);
+    }
+
+    [Test]
+    public void HasReachedChaosThreshold_ReturnsTrueWhenThresholdReached()
+    {
+        _gameManager.Settings.ChaosLevelThreshold = 10f;
+
+        InvokePrivateMethod("IncreaseChaosOnServer", 10f);
+
+        Assert.IsTrue(_gameManager.HasReachedChaosThreshold());
+    }
+
+    [Test]
+    public void HasReachedChaosThreshold_ReturnsFalseBelowThreshold()
+    {
+        _gameManager.Settings.ChaosLevelThreshold = 10f;
+
+        InvokePrivateMethod("IncreaseChaosOnServer", 5f);
+
+        Assert.IsFalse(_gameManager.HasReachedChaosThreshold());
+    }
+
+    // Paths
+    [Test]
+    public void SetPathOwner_StoresOwner()
+    {
+        GameObject pathObject = new GameObject("Path");
+        PathConnection path = pathObject.AddComponent<PathConnection>();
+
+        _gameManager.SetPathOwner(path, _playerOne);
+
+        Assert.AreEqual(_playerOne, _gameManager.GetPathOwner(path));
+
+        Object.DestroyImmediate(pathObject);
+    }
+
+    [Test]
+    public void RegisterClueOnPath_StoresClue()
+    {
+        GameObject pathObject = new GameObject("Path");
+        GameObject clueObject = new GameObject("Clue");
+
+        PathConnection path = pathObject.AddComponent<PathConnection>();
+        ClueLocation clue = clueObject.AddComponent<ClueLocation>();
+
+        _gameManager.RegisterClueOnPath(path, clue);
+
+        Assert.AreEqual(1, _gameManager.GetCluesOnPath(path).Count);
+        Assert.AreSame(clue, _gameManager.GetCluesOnPath(path)[0]);
+
+        Object.DestroyImmediate(pathObject);
+        Object.DestroyImmediate(clueObject);
+    }
+
+    [Test]
+    public void RemoveClueFromPath_RemovesClue()
+    {
+        GameObject pathObject = new GameObject("Path");
+        GameObject clueObject = new GameObject("Clue");
+
+        PathConnection path = pathObject.AddComponent<PathConnection>();
+        ClueLocation clue = clueObject.AddComponent<ClueLocation>();
+
+        _gameManager.RegisterClueOnPath(path, clue);
+        _gameManager.RemoveClueFromPath(path, clue);
+
+        Assert.AreEqual(0, _gameManager.GetCluesOnPath(path).Count);
+
+        Object.DestroyImmediate(pathObject);
+        Object.DestroyImmediate(clueObject);
     }
 }
