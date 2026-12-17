@@ -3,7 +3,12 @@ guid: 20cb0f7dc462d400a8ec5999c204f0dc
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wool
+    second: {fileID: 2100000, guid: 2082352aebf2c2c4cbb9ff4a1e41fc23, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
