@@ -110,20 +110,20 @@ public class SheepSkinCustomiser : NetworkBehaviour
         SheepSkinData activeSkin = CurrentSkinData;
     }
     
-    internal void SetSkin(int index){
+    internal void SetSkin(int index)
+    {
         if (_skins == null ||
-        _skins.Length == 0 ||
+            _skins.Length == 0 ||
+            index < 0 ||
+            index >= _skins.Length ||
             _bodyRenderer == null ||
             _woolRenderer == null)
-        {
             return;
-        }
-
-        if(!_bodyRenderer || !_woolRenderer || _skins.Length == 0) return;
 
         SheepSkinData skin = _skins[index];
 
-        if(!skin) return;
+        if (skin == null)
+            return;
 
         _bodyRenderer.material = skin.BodyMaterial;
         _woolRenderer.material = skin.WoolMaterial;
