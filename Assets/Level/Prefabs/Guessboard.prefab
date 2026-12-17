@@ -3548,8 +3548,44 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30a17ec2d279406dbf23f64b3021c49d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::RotatingImagesWho
-  _panels: []
+  _panels:
+  - _saveKey: 
+    _text: {fileID: 5372947534884920026}
+    _options:
+    - Brown
+    - White
+    - Blue
+    - Orange
+    - Light Brown
+    - Grey
+    - Pink
+    - Purple
+    - Green
+    - Dark Blue
+    _previousButton: {fileID: 2389565858972604704}
+    _nextButton: {fileID: 4895066011568990370}
+  - _saveKey: 
+    _text: {fileID: 9099387671202913398}
+    _options:
+    - Rake
+    - Shovel
+    - Axe
+    - Mushrooms
+    - Flower
+    - Pitchfork
+    - Hammer
+    - Shears
+    _previousButton: {fileID: 7073850765335618594}
+    _nextButton: {fileID: 6159198557247383500}
+  - _saveKey: 
+    _text: {fileID: 5140599790788386057}
+    _options:
+    - Pond
+    - Toolshed
+    - Cornfield
+    _previousButton: {fileID: 5032845872768076312}
+    _nextButton: {fileID: 2564921681596806468}
   _whoOptions: 00000000010000000200000003000000040000000500000006000000070000000800000009000000
   _whatOptions: 0000000001000000020000000300000004000000050000000600000007000000
-  _whereOptions: 0000000001000000
+  _whereOptions: 000000000100000002000000
   _votingManager: {fileID: 1724838262716380031}
