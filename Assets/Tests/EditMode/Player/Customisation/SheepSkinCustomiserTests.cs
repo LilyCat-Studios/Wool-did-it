@@ -29,6 +29,7 @@ public class SheepSkinCustomiserTests
         _woolObject.transform.SetParent(_gameObject.transform);
 
         _skinCustomiser = _gameObject.AddComponent<SheepSkinCustomiser>();
+        _skinCustomiser._remoteSkinIndex.onChanged += _skinCustomiser.SetSkin;
 
         _firstBodyMaterial = CreateMaterial();
         _firstWoolMaterial = CreateMaterial();
@@ -72,6 +73,7 @@ public class SheepSkinCustomiserTests
     [TearDown]
     public void TearDown()
     {
+        _skinCustomiser._remoteSkinIndex.onChanged -= _skinCustomiser.SetSkin;
         Object.DestroyImmediate(_gameObject);
 
         Object.DestroyImmediate(_firstSkin);
