@@ -202,6 +202,7 @@ GameObject:
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 7547179542708671855}
   - component: {fileID: 6514956766667668583}
+  - component: {fileID: 7629556917645726130}
   - component: {fileID: 4903131506640466281}
   - component: {fileID: 7380684128379992358}
   m_Layer: 3
@@ -679,6 +680,20 @@ MonoBehaviour:
     _ownerAuth: 0
     _ownerOnly: 0
     _sendIntervalInSeconds: 0
+--- !u!114 &7629556917645726130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 947361057c1be364696a2bb7a9743b58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepSlideOff
+  _minTopNormalY: 0.1
+  _slideOffSpeed: 3
 --- !u!114 &4903131506640466281
 MonoBehaviour:
   m_ObjectHideFlags: 0
