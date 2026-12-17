@@ -171,6 +171,7 @@ GameObject:
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 7547179542708671855}
   - component: {fileID: 6514956766667668583}
+  - component: {fileID: 7075287304855970846}
   m_Layer: 3
   m_Name: Sheep
   m_TagString: Player
@@ -470,6 +471,7 @@ MonoBehaviour:
   _invertedPathToNearestParent: 
   _directChildren: []
   _hatHolder: {fileID: 7982327993774467299}
+  _defaultHatIndex: 0
   _hats:
   - {fileID: 11400000, guid: be64623bca60fe34f81522c76c035af2, type: 2}
   - {fileID: 11400000, guid: 4fc74a88d1df49646a1a8e0465cc9875, type: 2}
@@ -487,8 +489,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ddabb6775964a14d95e25d7ad2b87cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::SheepSkinCustomiser
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
   _bodyRenderer: {fileID: 9203950126807738828}
   _woolRenderer: {fileID: 4919831360736570552}
+  _defaultSkinIndex: 0
   _skins:
   - {fileID: 11400000, guid: 2e67ae8bc78b34c4eaf73baaf675d049, type: 2}
   - {fileID: 11400000, guid: 67e6557d252e37746b10f4317699b17d, type: 2}
@@ -630,6 +644,32 @@ MonoBehaviour:
     _ownerAuth: 0
     _ownerOnly: 0
     _sendIntervalInSeconds: 0
+--- !u!114 &7075287304855970846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e9c62db9334f442919619d9a5d35f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _isSetup: 0
+  _prefabId: -2147483648
+  _hasPrefabScope: 0
+  _prefabScope: 0
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _notebookPrefab: {fileID: 919132149155446097, guid: ae5a5a040dff4f5408ada56c00027acb, type: 3}
+  _notebookParent: {fileID: 6798672188171118762}
+  _notebookUIPrefab: {fileID: 2926571455796253708, guid: caa70ad90abcfa14e97f57784dfc3866, type: 3}
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
