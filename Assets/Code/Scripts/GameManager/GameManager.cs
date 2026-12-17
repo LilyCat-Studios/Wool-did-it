@@ -8,6 +8,9 @@ public class GameManager : NetworkBehaviour
     [Header("Session Settings")]
     [SerializeField] private SessionSettings _sessionSettings = new();
 
+    [Header("Managers")]
+    [SerializeField] private VotingManager _votingManager;
+    
     public SessionSettings Settings => _sessionSettings;
 
     public static GameManager Instance { get; private set; }
@@ -64,12 +67,12 @@ public class GameManager : NetworkBehaviour
         public List<ClueLocation> Clues = new();
     }
 
-    private SyncVar<GameState> _currentGameState = new(GameState.InLobby);
+    // NEEDS TO BE INLOBBY AT THE START, THIS WAS FOR TESTING
+    private SyncVar<GameState> _currentGameState = new(GameState.Playing);
     private SyncVar<float> _chaosLevel = new(0f);
     
     private Dictionary<string, PlayerStatistics> _playerStatistics = new();
     private Dictionary<GameObject, CluePickupData> _cluePickupData = new();
-    private Dictionary<string, string> _playerVotes = new();
     private Dictionary<PathConnection, PathData> _pathData = new();
 
     // Game state and solution
@@ -270,34 +273,59 @@ public class GameManager : NetworkBehaviour
     }
 
     // Voting
-    [ServerRpc(requireOwnership: false)]
-    public void RequestVote(string votedSheepId, RPCInfo info = default)
+    public void StartVoting()
     {
-        if (!info.asServer)
+        if (!isServer)
+        {
+            Debug.LogWarning("Cannot start voting: this player is not the server!");
             return;
+        }
 
-        string playerId = info.sender.ToString();
+        if (CurrentGameState != GameState.Playing)
+        {
+            Debug.LogWarning($"Cannot start voting: game state is {CurrentGameState}!");
+            return;
+        }
 
-        RegisterVoteOnServer(playerId, votedSheepId);
+        int playerCount = networkManager.players.Count;
+        
+        if (playerCount <= 0)
+        {
+            Debug.LogWarning("Cannot start voting: no players found!");
+            return;
+        }
+
+        if (!_votingManager.VoteHasStarted(playerCount))
+        {
+            Debug.LogWarning("Voting could not start!");
+            return;
+        }
+
+        SetGameState(GameState.Voting); 
+
+        Debug.Log($"Voting phase has started! Players: {playerCount}");
     }
 
-    private void RegisterVoteOnServer(string playerId, string votedSheepId)
+    public void EndVoting()
     {
-        if (string.IsNullOrWhiteSpace(playerId) ||
-            string.IsNullOrWhiteSpace(votedSheepId))
+        if (!isServer || CurrentGameState != GameState.Voting)
             return;
 
-        _playerVotes[playerId] = votedSheepId;
+        _votingManager.VoteHasEnded();
+        
+        _votingManager.LogAllVotes();
+        
+        Debug.Log("Voting phase has ended!");
     }
 
-    public string GetPlayerVote(string playerId)
+    public void FinishGame()
     {
-        if (string.IsNullOrWhiteSpace(playerId))
-            return null;
+        if (!isServer)
+            return;
 
-        return _playerVotes.TryGetValue(playerId, out string votedSheepId)
-            ? votedSheepId
-            : null;
+        SetGameState(GameState.Finished);
+
+        Debug.Log("Game has finished!");
     }
 
     // Paths
@@ -425,12 +453,6 @@ public class GameManager : NetworkBehaviour
     // Unity methods
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
         Instance = this;
     }
 
@@ -469,5 +491,17 @@ public class GameManager : NetworkBehaviour
             _pathData[path] = new PathData();
 
         return _pathData[path];
+    }
+    
+    private void OnEnable()
+    {
+        if (_votingManager != null)
+            _votingManager.OnAllVotesReceived += EndVoting;
+    }
+
+    private void OnDisable()
+    {
+        if (_votingManager != null)
+            _votingManager.OnAllVotesReceived -= EndVoting;
     }
 }

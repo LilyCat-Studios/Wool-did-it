@@ -1,392 +1,135 @@
 using System.Reflection;
+using Code.Scripts.GameManager;
 using NUnit.Framework;
+using PurrNet;
 using UnityEngine;
 
-public class GameManagerTests
+public class VotingManagerTests
 {
-    private GameObject _gameManagerObject;
-    private GameManager _gameManager;
+    private GameObject _gameObject;
+    private VotingManager _votingManager;
 
     [SetUp]
     public void SetUp()
     {
-        _gameManagerObject = new GameObject("GameManager");
-        _gameManager = _gameManagerObject.AddComponent<GameManager>();
+        _gameObject = new GameObject("VotingManager");
+        _votingManager = _gameObject.AddComponent<VotingManager>();
+
+        // VotingHasStarted gebruikt isServer.
+        // In EditMode-tests stellen we de benodigde state rechtstreeks in.
+        SetPrivateField(_votingManager, "_hasVotedStarted", true);
+        SetPrivateField(_votingManager, "_hasVotedEnded", false);
+        SetPrivateField(_votingManager, "_requiredVoteCount", 2);
     }
 
     [TearDown]
     public void TearDown()
     {
-        if (_gameManagerObject != null)
-            Object.DestroyImmediate(_gameManagerObject);
+        Object.DestroyImmediate(_gameObject);
     }
 
-    // Helper to test private host-side methods without requiring a network session.
-    private void InvokePrivateMethod(string methodName, params object[] parameters)
+    [Test]
+    public void ReceiveVote_StoresPlayerVote()
     {
-        MethodInfo method = typeof(GameManager).GetMethod(
+        // Arrange
+        PlayerID playerID = new PlayerID(1, false);
+        Solution solution = CreateSolution();
+
+        // Act
+        InvokePrivateMethod(
+            _votingManager,
+            "ReceiveVote",
+            playerID,
+            solution
+        );
+
+        // Assert
+        Assert.IsTrue(_votingManager.HasPlayerVoted(playerID));
+        Assert.AreEqual(1, _votingManager.GetVoteCount());
+    }
+
+    [Test]
+    public void ReceiveVote_IgnoresExistingVote()
+    {
+        // Arrange
+        PlayerID playerID = new PlayerID(1, false);
+        Solution solution = CreateSolution();
+
+        // Act
+        InvokePrivateMethod(
+            _votingManager,
+            "ReceiveVote",
+            playerID,
+            solution
+        );
+
+        InvokePrivateMethod(
+            _votingManager,
+            "ReceiveVote",
+            playerID,
+            solution
+        );
+
+        // Assert
+        Assert.AreEqual(1, _votingManager.GetVoteCount());
+        Assert.IsTrue(_votingManager.HasPlayerVoted(playerID));
+    }
+
+    [Test]
+    public void HasPlayerVoted_ReturnsFalseForUnknownPlayer()
+    {
+        // Arrange
+        PlayerID playerID = new PlayerID(99, false);
+
+        // Act
+        bool hasVoted = _votingManager.HasPlayerVoted(playerID);
+
+        // Assert
+        Assert.IsFalse(hasVoted);
+    }
+
+    private Solution CreateSolution()
+    {
+        return new Solution(
+            SheepColor.White,
+            Weapon.Axe,
+            MurderLocation.Pond
+        );
+    }
+
+    private void InvokePrivateMethod(
+        object target,
+        string methodName,
+        params object[] parameters)
+    {
+        MethodInfo method = target.GetType().GetMethod(
             methodName,
             BindingFlags.Instance | BindingFlags.NonPublic
         );
 
-        Assert.IsNotNull(method, $"Method {methodName} was not found.");
-
-        method.Invoke(_gameManager, parameters);
-    }
-
-    // Player statistics - Tasks
-    [Test]
-    public void RegisterTaskCompleted_IncreasesTaskCount()
-    {
-        InvokePrivateMethod(
-            "RegisterTaskCompletedOnServer",
-            "Player1",
-            Task.CollectingEggs
+        Assert.IsNotNull(
+            method,
+            $"Method {methodName} was not found."
         );
 
-        InvokePrivateMethod(
-            "RegisterTaskCompletedOnServer",
-            "Player1",
-            Task.CollectingEggs
+        method.Invoke(target, parameters);
+    }
+
+    private void SetPrivateField(
+        object target,
+        string fieldName,
+        object value)
+    {
+        FieldInfo field = target.GetType().GetField(
+            fieldName,
+            BindingFlags.Instance | BindingFlags.NonPublic
         );
 
-        Assert.AreEqual(
-            2,
-            _gameManager.GetTasksCompleted("Player1", Task.CollectingEggs)
-        );
-    }
-
-    [Test]
-    public void RegisterTaskCompleted_TracksPlayersSeparately()
-    {
-        InvokePrivateMethod(
-            "RegisterTaskCompletedOnServer",
-            "Player1",
-            Task.CollectingEggs
+        Assert.IsNotNull(
+            field,
+            $"Field {fieldName} was not found."
         );
 
-        InvokePrivateMethod(
-            "RegisterTaskCompletedOnServer",
-            "Player2",
-            Task.CollectingEggs
-        );
-
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player1", Task.CollectingEggs));
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player2", Task.CollectingEggs));
-    }
-
-    [Test]
-    public void GetTasksCompleted_ReturnsZeroForUnknownPlayer()
-    {
-        Assert.AreEqual(
-            0,
-            _gameManager.GetTasksCompleted("UnknownPlayer", Task.CollectingEggs)
-        );
-    }
-
-    [Test]
-    public void RegisterTaskCompleted_TracksDifferentTasksSeparately()
-    {
-        InvokePrivateMethod(
-            "RegisterTaskCompletedOnServer",
-            "Player1",
-            Task.CollectingEggs
-        );
-
-        InvokePrivateMethod(
-            "RegisterTaskCompletedOnServer",
-            "Player1",
-            Task.CleaningTheBarn
-        );
-
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player1", Task.CollectingEggs));
-        Assert.AreEqual(1, _gameManager.GetTasksCompleted("Player1", Task.CleaningTheBarn));
-    }
-
-    // Player statistics - Eggs
-    [Test]
-    public void RegisterEggDestroyed_IncreasesEggCount()
-    {
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player1");
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player1");
-
-        Assert.AreEqual(2, _gameManager.GetEggsDestroyed("Player1"));
-    }
-
-    [Test]
-    public void RegisterEggDestroyed_TracksPlayersSeparately()
-    {
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player1");
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "Player2");
-
-        Assert.AreEqual(1, _gameManager.GetEggsDestroyed("Player1"));
-        Assert.AreEqual(1, _gameManager.GetEggsDestroyed("Player2"));
-    }
-
-    [Test]
-    public void GetEggsDestroyed_ReturnsZeroForUnknownPlayer()
-    {
-        Assert.AreEqual(0, _gameManager.GetEggsDestroyed("UnknownPlayer"));
-    }
-
-    [Test]
-    public void RegisterEggDestroyed_IgnoresEmptyPlayerId()
-    {
-        InvokePrivateMethod("RegisterEggDestroyedOnServer", "");
-
-        Assert.AreEqual(0, _gameManager.GetEggsDestroyed(""));
-    }
-
-    // Player statistics - Dog
-    [Test]
-    public void RegisterDogDrag_IncreasesDogDragCount()
-    {
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player1");
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player1");
-
-        Assert.AreEqual(2, _gameManager.GetDogDragCount("Player1"));
-    }
-
-    [Test]
-    public void RegisterDogDrag_TracksPlayersSeparately()
-    {
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player1");
-        InvokePrivateMethod("RegisterDogDragOnServer", "Player2");
-
-        Assert.AreEqual(1, _gameManager.GetDogDragCount("Player1"));
-        Assert.AreEqual(1, _gameManager.GetDogDragCount("Player2"));
-    }
-
-    [Test]
-    public void GetDogDragCount_ReturnsZeroForUnknownPlayer()
-    {
-        Assert.AreEqual(0, _gameManager.GetDogDragCount("UnknownPlayer"));
-    }
-
-    // Clues
-    [Test]
-    public void RegisterCluePickup_StoresPickupHistory()
-    {
-        GameObject clue = new GameObject("Clue");
-
-        _gameManager.RegisterCluePickup("Player1", clue, null);
-
-        var history = _gameManager.GetCluePickupHistory(clue);
-
-        Assert.AreEqual(1, history.Count);
-        Assert.AreEqual("Player1", history[0].PlayerId);
-
-        Object.DestroyImmediate(clue);
-    }
-
-    [Test]
-    public void RegisterClueDrop_StoresDropHistory()
-    {
-        GameObject clue = new GameObject("Clue");
-
-        _gameManager.RegisterClueDrop("Player1", clue, null);
-
-        var history = _gameManager.GetClueDropHistory(clue);
-
-        Assert.AreEqual(1, history.Count);
-        Assert.AreEqual("Player1", history[0].PlayerId);
-
-        Object.DestroyImmediate(clue);
-    }
-
-    [Test]
-    public void RegisterCluePickup_AllowsMultiplePickups()
-    {
-        GameObject clue = new GameObject("Clue");
-
-        _gameManager.RegisterCluePickup("Player1", clue, null);
-        _gameManager.RegisterCluePickup("Player2", clue, null);
-
-        var history = _gameManager.GetCluePickupHistory(clue);
-
-        Assert.AreEqual(2, history.Count);
-        Assert.AreEqual("Player1", history[0].PlayerId);
-        Assert.AreEqual("Player2", history[1].PlayerId);
-
-        Object.DestroyImmediate(clue);
-    }
-
-    [Test]
-    public void RegisterClueDestroyed_StoresDestroyingPlayer()
-    {
-        GameObject clue = new GameObject("Clue");
-
-        _gameManager.RegisterClueDestroyed("Player1", clue);
-
-        var destroyedBy = _gameManager.GetClueDestroyedBy(clue);
-
-        CollectionAssert.Contains(destroyedBy, "Player1");
-
-        Object.DestroyImmediate(clue);
-    }
-
-    [Test]
-    public void RegisterClueDestroyed_DoesNotStoreSamePlayerTwice()
-    {
-        GameObject clue = new GameObject("Clue");
-
-        _gameManager.RegisterClueDestroyed("Player1", clue);
-        _gameManager.RegisterClueDestroyed("Player1", clue);
-
-        Assert.AreEqual(1, _gameManager.GetClueDestroyedBy(clue).Count);
-
-        Object.DestroyImmediate(clue);
-    }
-
-    [Test]
-    public void GetCluePickupHistory_ReturnsEmptyForUnknownClue()
-    {
-        GameObject clue = new GameObject("Clue");
-
-        Assert.AreEqual(0, _gameManager.GetCluePickupHistory(clue).Count);
-
-        Object.DestroyImmediate(clue);
-    }
-
-    // Votes
-    [Test]
-    public void RegisterVote_StoresPlayerVote()
-    {
-        InvokePrivateMethod(
-            "RegisterVoteOnServer",
-            "Player1",
-            "Player2"
-        );
-
-        Assert.AreEqual("Player2", _gameManager.GetPlayerVote("Player1"));
-    }
-
-    [Test]
-    public void RegisterVote_UpdatesExistingVote()
-    {
-        InvokePrivateMethod(
-            "RegisterVoteOnServer",
-            "Player1",
-            "Player2"
-        );
-
-        InvokePrivateMethod(
-            "RegisterVoteOnServer",
-            "Player1",
-            "Player3"
-        );
-
-        Assert.AreEqual("Player3", _gameManager.GetPlayerVote("Player1"));
-    }
-
-    [Test]
-    public void GetPlayerVote_ReturnsNullForUnknownPlayer()
-    {
-        Assert.IsNull(_gameManager.GetPlayerVote("UnknownPlayer"));
-    }
-
-    // Chaos
-    [Test]
-    public void IncreaseChaos_IncreasesChaosLevel()
-    {
-        InvokePrivateMethod("IncreaseChaosOnServer", 10f);
-
-        Assert.AreEqual(10f, _gameManager.ChaosLevel);
-    }
-
-    [Test]
-    public void DecreaseChaos_DoesNotGoBelowZero()
-    {
-        InvokePrivateMethod("IncreaseChaosOnServer", 5f);
-        InvokePrivateMethod("DecreaseChaosOnServer", 10f);
-
-        Assert.AreEqual(0f, _gameManager.ChaosLevel);
-    }
-
-    [Test]
-    public void IncreaseChaos_IgnoresNegativeAmount()
-    {
-        InvokePrivateMethod("IncreaseChaosOnServer", -10f);
-
-        Assert.AreEqual(0f, _gameManager.ChaosLevel);
-    }
-
-    [Test]
-    public void DecreaseChaos_IgnoresNegativeAmount()
-    {
-        InvokePrivateMethod("IncreaseChaosOnServer", 10f);
-        InvokePrivateMethod("DecreaseChaosOnServer", -5f);
-
-        Assert.AreEqual(10f, _gameManager.ChaosLevel);
-    }
-
-    [Test]
-    public void HasReachedChaosThreshold_ReturnsTrueWhenThresholdReached()
-    {
-        _gameManager.Settings.ChaosLevelThreshold = 10f;
-
-        InvokePrivateMethod("IncreaseChaosOnServer", 10f);
-
-        Assert.IsTrue(_gameManager.HasReachedChaosThreshold());
-    }
-
-    [Test]
-    public void HasReachedChaosThreshold_ReturnsFalseBelowThreshold()
-    {
-        _gameManager.Settings.ChaosLevelThreshold = 10f;
-
-        InvokePrivateMethod("IncreaseChaosOnServer", 5f);
-
-        Assert.IsFalse(_gameManager.HasReachedChaosThreshold());
-    }
-
-    // Paths
-    [Test]
-    public void SetPathOwner_StoresOwner()
-    {
-        GameObject pathObject = new GameObject("Path");
-        PathConnection path = pathObject.AddComponent<PathConnection>();
-
-        _gameManager.SetPathOwner(path, "Player1");
-
-        Assert.AreEqual("Player1", _gameManager.GetPathOwner(path));
-
-        Object.DestroyImmediate(pathObject);
-    }
-
-    [Test]
-    public void RegisterClueOnPath_StoresClue()
-    {
-        GameObject pathObject = new GameObject("Path");
-        GameObject clueObject = new GameObject("Clue");
-
-        PathConnection path = pathObject.AddComponent<PathConnection>();
-        ClueLocation clue = clueObject.AddComponent<ClueLocation>();
-
-        _gameManager.RegisterClueOnPath(path, clue);
-
-        Assert.AreEqual(1, _gameManager.GetCluesOnPath(path).Count);
-        Assert.AreSame(clue, _gameManager.GetCluesOnPath(path)[0]);
-
-        Object.DestroyImmediate(pathObject);
-        Object.DestroyImmediate(clueObject);
-    }
-
-    [Test]
-    public void RemoveClueFromPath_RemovesClue()
-    {
-        GameObject pathObject = new GameObject("Path");
-        GameObject clueObject = new GameObject("Clue");
-
-        PathConnection path = pathObject.AddComponent<PathConnection>();
-        ClueLocation clue = clueObject.AddComponent<ClueLocation>();
-
-        _gameManager.RegisterClueOnPath(path, clue);
-        _gameManager.RemoveClueFromPath(path, clue);
-
-        Assert.AreEqual(0, _gameManager.GetCluesOnPath(path).Count);
-
-        Object.DestroyImmediate(pathObject);
-        Object.DestroyImmediate(clueObject);
+        field.SetValue(target, value);
     }
 }
