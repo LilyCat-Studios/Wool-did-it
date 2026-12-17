@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 107eb2aa04c0b744f9b5dd2e3a337ced
+guid: c6e54cdad29ada74f9389ced254ad4c0
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
@@ -8,12 +8,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Sheep_Body
-    second: {fileID: 2100000, guid: 52a3c6aa9879e904c8a86a040f80bda5, type: 2}
+    second: {fileID: 2100000, guid: cfc7e6af8aeaf5c129a78b2c71710990, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Sheep_Wool
-    second: {fileID: 2100000, guid: 93d12815e325bab43b7c00a62aea4222, type: 2}
+    second: {fileID: 2100000, guid: 0f392988ba5da8f0ca44f86cd860aed0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
