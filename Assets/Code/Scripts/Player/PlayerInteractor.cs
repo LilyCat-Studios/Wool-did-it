@@ -26,6 +26,7 @@ public class PlayerInteractor : NetworkBehaviour
     internal CinemachineBrain _cinemachineBrain;
     internal CinemachineInputAxisController _camInputController;
     internal IInteractable _activeCanvas;
+    internal IInteractable _activeHoldTarget;
 
     // Public property so Clues can easily call SheepController methods
     public SheepController Sheep { get; private set; }
@@ -54,6 +55,11 @@ public class PlayerInteractor : NetworkBehaviour
         Cursor.visible = lockPlayer;
 
         _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
+    }
+    
+    public void SetActiveHoldTarget(IInteractable interactable)
+    {
+        _activeHoldTarget = interactable;
     }
 
     internal void Awake()
@@ -185,6 +191,27 @@ public class PlayerInteractor : NetworkBehaviour
 
         // Find the closest interactable object around the player
         IInteractable closest = GetClosestInteractable();
+
+        // If currently holding a clue or basket, pressing E interacts with it (drops it)
+        if (_activeHoldTarget != null)
+        {
+            if (_activeHoldTarget is Basket)
+            {
+                // if holding basket, interact with egg or egg deposit if nearby.
+                if (closest is Egg)
+                {
+                    closest.Interact(this);
+                    return;
+                }
+                if (closest is EggDeposit)
+                {
+                    closest.Interact(this);
+                    return;
+                }
+            }
+            _activeHoldTarget.Interact(this);
+                return;
+        }
 
         if (closest != null && closest.InteractionPriority > 0)
         {
