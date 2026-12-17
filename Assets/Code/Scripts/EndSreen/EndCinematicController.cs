@@ -67,15 +67,18 @@ public class EndCinematicController : MonoBehaviour
 
         if (_votedOutSheepPuppet)
         {
-            bool hasVotedOut = _appearances.TryGetValue(votedOutSheepId, out (int skin, int hat) votedLook);
+            (int skin, int hat) votedLook = default;
+            bool hasVotedOut = votedOutSheepId != default &&
+                _appearances.TryGetValue(votedOutSheepId, out votedLook);
             _votedOutSheepPuppet.gameObject.SetActive(hasVotedOut);
+
             if (hasVotedOut) _votedOutSheepPuppet.ApplyAppearance(votedLook.skin, votedLook.hat);
         }
 
         if (!_puppetPrefab || _puppetSpawnPoints == null || _puppetSpawnPoints.Length == 0) return;
 
         foreach (KeyValuePair<PlayerID, (int skin, int hat)> kvp in _appearances)
-            if (kvp.Key != votedOutSheepId)
+            if (votedOutSheepId == default || kvp.Key != votedOutSheepId)
                 _remaining.Add(kvp);
 
         _remaining.Sort((a, b) => a.Key.id.ToString().CompareTo(b.Key.id.ToString()));

@@ -3474,7 +3474,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2477844161721584948, guid: e3de6e4982c271c4db4d25bc51445d81, type: 3}
       propertyPath: m_Name
-      value: KillerSheep
+      value: VotedOutSheep
       objectReference: {fileID: 0}
     - target: {fileID: 2965834276584593294, guid: e3de6e4982c271c4db4d25bc51445d81, type: 3}
       propertyPath: m_LocalPosition.x

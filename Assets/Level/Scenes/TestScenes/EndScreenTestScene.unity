@@ -7287,34 +7287,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: EndCutScene_CameraRig
       objectReference: {fileID: 0}
-    - target: {fileID: 7928663885253709203, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7928663885253709203, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7928663885253709203, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7928663885253709203, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7928663885253709203, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7928663885253709203, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8188489843912978194, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
-      propertyPath: m_fontSize
-      value: 18
-      objectReference: {fileID: 0}
     - target: {fileID: 8281979887405446163, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
