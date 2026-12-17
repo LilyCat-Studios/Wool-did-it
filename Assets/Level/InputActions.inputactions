@@ -852,35 +852,6 @@
                     "isPartOfComposite": false
                 }
             ]
-        },
-        {
-            "name": "Cinematic",
-            "id": "bdf1c86f-ecfc-47e6-b495-3ca6ba548b68",
-            "actions": [
-                {
-                    "name": "Skip",
-                    "type": "PassThrough",
-                    "id": "568363f7-c993-4e8d-864f-626a8148fd74",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                }
-            ],
-            "bindings": [
-                {
-                    "name": "",
-                    "id": "48482a91-8f13-4076-a180-7a213031fe25",
-                    "path": "<Keyboard>/e",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Skip",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                }
-            ]
         }
     ],
     "controlSchemes": [

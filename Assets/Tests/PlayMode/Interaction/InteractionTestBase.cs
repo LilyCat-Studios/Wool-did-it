@@ -161,7 +161,6 @@ public abstract class InteractionTestBase
         _assets.Add(asset);
         AddMap(asset, "Player");
         AddMap(asset, "UI");
-        AddMap(asset, "Cinematic");
 
         GameObject go = Track(new GameObject("PlayerInput (test)"));
         go.SetActive(false);

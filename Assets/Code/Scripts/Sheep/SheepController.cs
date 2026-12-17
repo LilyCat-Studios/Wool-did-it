@@ -16,22 +16,18 @@ public class SheepController : NetworkBehaviour
     // Server-authoritative: the clue currently carried (null if none).
     [SerializeField] private SyncVar<Clue> _carried = new();
 
-    private SheepMovement _movement;
+    // Only ever filled on the owning client (via TargetRpc).
+    private Clue _attached;
 
-    public event Action<Clue> OnCarriedChanged;
+    public event Action<Clue> OnCarriedChanged;    // everyone
 
     public Clue Carried => _carried.value;
     public Transform CarryPoint => _carryPoint;
     public Transform CarryPointBasket => _carryPointBasket;
 
-    public static SheepController Instance { get; private set; }
-
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
-
-        if (!asServer && isOwner)
-            Instance = this;
 
         // "-=" first: a host receives OnSpawned twice and would otherwise subscribe twice.
         _carried.onChanged -= HandleCarriedChanged;
@@ -43,9 +39,6 @@ public class SheepController : NetworkBehaviour
 
     protected override void OnDespawned(bool asServer)
     {
-        if (!asServer && Instance == this)
-            Instance = null;
-
         if (asServer)
         {
             if (_carried.value != null)
@@ -57,10 +50,6 @@ public class SheepController : NetworkBehaviour
 
         base.OnDespawned(asServer);
     }
-
-    private void Awake() => _movement = GetComponent<SheepMovement>();
-
-    public void Teleport(Vector3 pos, Quaternion rot) => _movement.Teleport(pos, rot);
 
     #region Clues
 
