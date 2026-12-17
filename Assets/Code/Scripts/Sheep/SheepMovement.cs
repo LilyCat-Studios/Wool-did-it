@@ -43,6 +43,8 @@ public class SheepMovement : NetworkBehaviour
     [Tooltip("Distance threshold for ignoring large position snaps (e.g., spawns or teleports) when estimating remote velocity.")]
     [SerializeField] private float _teleportDistance = 3f;
 
+    [SerializeField] private Animator animator;
+
     // Normalized forward/backward speed for animator blend trees
     public float ForwardSpeed { get; private set; }
 
@@ -148,6 +150,9 @@ public class SheepMovement : NetworkBehaviour
 
         if (isOwner) OwnerUpdate(Time.deltaTime);
         else RemoteUpdate(Time.deltaTime);
+
+        float speed = new Vector3(_moveInput.x, 0, _moveInput.y).magnitude;
+        animator.SetFloat("Speed", speed);
     }
 
     // Owner-authoritative movement, rotation and gravity.
