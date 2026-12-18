@@ -3,7 +3,17 @@ guid: 509fd34505ce094aca1f23af28458526
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sheep_Body
+    second: {fileID: 2100000, guid: cfc7e6af8aeaf5c129a78b2c71710990, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sheep_Wool
+    second: {fileID: 2100000, guid: 0f392988ba5da8f0ca44f86cd860aed0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
