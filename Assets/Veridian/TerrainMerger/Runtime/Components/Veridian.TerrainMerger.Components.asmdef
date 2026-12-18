@@ -1,0 +1,16 @@
+{
+    "name": "Veridian.TerrainMerger.Components",
+    "rootNamespace": "",
+    "references": [
+        "GUID:a5cbad9f47e6f6e49ba2b834de54372b"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

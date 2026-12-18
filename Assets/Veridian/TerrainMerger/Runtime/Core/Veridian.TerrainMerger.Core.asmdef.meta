@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: a5cbad9f47e6f6e49ba2b834de54372b
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 372378
+  packageName: 'Terrain Merger: Combine N to 1'
+  packageVersion: 1.0
+  assetPath: Assets/Veridian/TerrainMerger/Runtime/Core/Veridian.TerrainMerger.Core.asmdef
+  uploadId: 900472

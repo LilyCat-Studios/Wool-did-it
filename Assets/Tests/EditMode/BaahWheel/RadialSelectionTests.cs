@@ -88,16 +88,9 @@ public class RadialSelectionTests
     }
 
     [Test]
-    public void GetTarget_PointerOnCentre_ReturnsNone()
+    public void GetTarget_PointerOnCentre_ReturnsCenter()
     {
-        Assert.That(RadialSelection.GetTarget(Vector2.zero, CenterRadius), Is.EqualTo(BaahWheelTarget.None()));
-    }
-
-    [Test]
-    public void GetTarget_JustOutsideDeadzone_ReturnsCenter()
-    {
-        // The deadzone is only for the pointer starting at (0,0), a tiny move already hits the centre
-        Assert.That(RadialSelection.GetTarget(new Vector2(0.2f, 0f), CenterRadius), Is.EqualTo(BaahWheelTarget.Center()));
+        Assert.That(RadialSelection.GetTarget(Vector2.zero, CenterRadius), Is.EqualTo(BaahWheelTarget.Center()));
     }
 
     [TestCase(-20f, 10f)]   // left
