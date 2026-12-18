@@ -66,6 +66,7 @@ public class GameManager : NetworkBehaviour
 
     private SyncVar<GameState> _currentGameState = new(GameState.InLobby);
     private SyncVar<float> _chaosLevel = new(0f);
+    private SyncVar<int> _applesRotted = new(0);
     
     private Dictionary<string, PlayerStatistics> _playerStatistics = new();
     private Dictionary<GameObject, CluePickupData> _cluePickupData = new();
@@ -159,6 +160,30 @@ public class GameManager : NetworkBehaviour
         return _playerStatistics.TryGetValue(playerId, out PlayerStatistics statistics)
             ? statistics.EggsDestroyed
             : 0;
+    }
+    
+    // Apples
+    [ServerRpc(requireOwnership: false)]
+    public void RequestAppleRotted(RPCInfo info = default)
+    {
+        if (!info.asServer)
+            return;
+        
+        RegisterAppleRottedOnServer();
+    }
+
+    private void RegisterAppleRottedOnServer()
+    {
+
+        _applesRotted.value++;
+        _chaosLevel.value += _sessionSettings.ChaosIncreasePerAppleRotted;
+
+        Debug.Log($"An apple rotted. Total: {_applesRotted.value}");
+    }
+
+    public int GetApplesDestroyed()
+    {
+        return _applesRotted.value;
     }
 
     // Dog drag

@@ -11,6 +11,7 @@ public class SessionSettings
     [Header("Chaos Settings")]
     [Min(0)]
     public float ChaosLevelThreshold = 100f;
+    public float ChaosIncreasePerAppleRotted = 1f;
 
     [Header("Night Sheep & Weapons")]
     [Min(0)]
