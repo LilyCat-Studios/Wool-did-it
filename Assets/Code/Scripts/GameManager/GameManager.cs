@@ -22,11 +22,10 @@ public class GameManager : NetworkBehaviour
         public Vector3 Position { get; }
         public ClueLocation Location { get; }
 
-        public CluePickupEvent(PlayerID playerId, Vector3 position, ClueLocation location)
+        public CluePickupEvent(PlayerID playerId, Vector3 position)
         {
             PlayerId = playerId;
             Position = position;
-            Location = location;
         }
     }
 
@@ -34,13 +33,11 @@ public class GameManager : NetworkBehaviour
     {
         public PlayerID PlayerId { get; }
         public Vector3 Position { get; }
-        public ClueLocation Location { get; }
 
-        public ClueDropEvent(PlayerID playerId, Vector3 position, ClueLocation location)
+        public ClueDropEvent(PlayerID playerId, Vector3 position)
         {
             PlayerId = playerId;
             Position = position;
-            Location = location;
         }
     }
 
@@ -68,7 +65,7 @@ public class GameManager : NetworkBehaviour
     private SyncVar<float> _chaosLevel = new(0f);
 
     private Dictionary<PlayerID, PlayerStatistics> _playerStatistics = new();
-    private Dictionary<GameObject, CluePickupData> _cluePickupData = new();
+    private Dictionary<Clue, CluePickupData> _cluePickupData = new();
     private Dictionary<PlayerID, PlayerID> _playerVotes = new();
     private Dictionary<PathConnection, PathData> _pathData = new();
 
@@ -186,77 +183,75 @@ public class GameManager : NetworkBehaviour
     }
 
     // Clue pickup, drop and destruction
-    public void RegisterCluePickup(PlayerID playerId, GameObject clueObject, ClueLocation location)
+    public void RegisterCluePickup(PlayerID playerId, Clue clue)
     {
-        if (playerId == default || clueObject == null)
+        if (playerId == default || clue == null)
             return;
 
-        CluePickupData data = GetOrCreateClueData(clueObject);
+        CluePickupData data = GetOrCreateClueData(clue);
 
         CluePickupEvent pickupEvent = new CluePickupEvent(
             playerId,
-            clueObject.transform.position,
-            location
+            clue.transform.position
         );
 
         data.PickupHistory.Add(pickupEvent);
     }
 
-    public void RegisterClueDrop(PlayerID playerId, GameObject clueObject, ClueLocation location)
+    public void RegisterClueDrop(PlayerID playerId, Clue clue)
     {
-        if (playerId == default || clueObject == null)
+        if (playerId == default || clue == null)
             return;
 
-        CluePickupData data = GetOrCreateClueData(clueObject);
+        CluePickupData data = GetOrCreateClueData(clue);
 
         ClueDropEvent dropEvent = new ClueDropEvent(
             playerId,
-            clueObject.transform.position,
-            location
+            clue.transform.position
         );
 
         data.DropHistory.Add(dropEvent);
     }
 
-    public void RegisterClueDestroyed(PlayerID playerId, GameObject clueObject)
+    public void RegisterClueDestroyed(PlayerID playerId, Clue clue)
     {
-        if (playerId == default || clueObject == null)
+        if (playerId == default || clue == null)
             return;
 
-        CluePickupData data = GetOrCreateClueData(clueObject);
+        CluePickupData data = GetOrCreateClueData(clue);
 
         if (!data.DestroyedBy.Contains(playerId))
             data.DestroyedBy.Add(playerId);
     }
 
-    public IReadOnlyList<CluePickupEvent> GetCluePickupHistory(GameObject clueObject)
+    public IReadOnlyList<CluePickupEvent> GetCluePickupHistory(Clue clue)
     {
-        if (clueObject == null)
+        if (clue == null)
             return new List<CluePickupEvent>();
 
-        if (!_cluePickupData.TryGetValue(clueObject, out CluePickupData data))
+        if (!_cluePickupData.TryGetValue(clue, out CluePickupData data))
             return new List<CluePickupEvent>();
 
         return data.PickupHistory;
     }
 
-    public IReadOnlyList<ClueDropEvent> GetClueDropHistory(GameObject clueObject)
+    public IReadOnlyList<ClueDropEvent> GetClueDropHistory(Clue clue)
     {
-        if (clueObject == null)
+        if (clue == null)
             return new List<ClueDropEvent>();
 
-        if (!_cluePickupData.TryGetValue(clueObject, out CluePickupData data))
+        if (!_cluePickupData.TryGetValue(clue, out CluePickupData data))
             return new List<ClueDropEvent>();
 
         return data.DropHistory;
     }
 
-    public IReadOnlyList<PlayerID> GetClueDestroyedBy(GameObject clueObject)
+    public IReadOnlyList<PlayerID> GetClueDestroyedBy(Clue clue)
     {
-        if (clueObject == null)
+        if (clue == null)
             return new List<PlayerID>();
 
-        if (!_cluePickupData.TryGetValue(clueObject, out CluePickupData data))
+        if (!_cluePickupData.TryGetValue(clue, out CluePickupData data))
             return new List<PlayerID>();
 
         return data.DestroyedBy;
@@ -516,12 +511,12 @@ public class GameManager : NetworkBehaviour
         return _playerStatistics[playerId];
     }
 
-    private CluePickupData GetOrCreateClueData(GameObject clueObject)
+    private CluePickupData GetOrCreateClueData(Clue clue)
     {
-        if (!_cluePickupData.ContainsKey(clueObject))
-            _cluePickupData[clueObject] = new CluePickupData();
+        if (!_cluePickupData.ContainsKey(clue))
+            _cluePickupData[clue] = new CluePickupData();
 
-        return _cluePickupData[clueObject];
+        return _cluePickupData[clue];
     }
 
     private PathData GetOrCreatePathData(PathConnection path)

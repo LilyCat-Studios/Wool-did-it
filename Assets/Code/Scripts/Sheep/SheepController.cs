@@ -84,10 +84,10 @@ public class SheepController : NetworkBehaviour
             CheckClueServer(clue);
     }
 
-    public void RequestDropItem()
+    public void RequestDropItem(Clue clue)
     {
         if (isOwner && _carried.value != null)
-            DropItemServer();
+            DropItemServer(clue);
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -98,7 +98,7 @@ public class SheepController : NetworkBehaviour
         // Assigning replaces the old clue; HandleCarriedChanged drops it first.
         clue.SetCarrierServer(this);
         _carried.value = clue;
-        Collect(clue);
+        RegisterCluePickup(clue);
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -106,7 +106,10 @@ public class SheepController : NetworkBehaviour
     {
         if (!CanInteract(clue) || !clue.Data.CanBeDestroyed || clue.IsHeld) return;
 
-        Collect(clue);
+        RegisterCluePickup(clue);
+        // Register clue Destroyed
+        GameManager.Instance.RegisterClueDestroyed(owner.Value, clue);
+
         clue.SetDestroyedServer();
     }
 
@@ -114,25 +117,26 @@ public class SheepController : NetworkBehaviour
     private void CheckClueServer(Clue clue)
     {
         if (CanInteract(clue))
-            Collect(clue);
+            RegisterCluePickup(clue);
     }
 
     [ServerRpc(requireOwnership: true)]
-    private void DropItemServer()
+    private void DropItemServer(Clue clue)
     {
         if (_carried.value != null)
             _carried.value.SetCarrierServer(null);
 
         _carried.value = null;
+
+        GameManager.Instance.RegisterClueDrop(owner.Value, clue);
     }
 
-    // Records the first finder and adds the clue to this player's list.
-    private void Collect(Clue clue)
+    private void RegisterCluePickup(Clue clue)
     {
         if (clue == null || !owner.HasValue) return;
 
-        // Gives the gamemanger the clue id and the player id.
-        // GameManager.Instance.RegisterClue(owner.Value, clue);
+        // Gives the gamemanger the clue and the player id.
+        GameManager.Instance.RegisterClueDrop(owner.Value, clue);
     }
 
     private bool CanInteract(Clue clue) =>
@@ -144,7 +148,7 @@ public class SheepController : NetworkBehaviour
     }
 
     #endregion
-    
+
     #region Basket
     // Called the interaction script on the owner's client.
     public void RequestPickupBasket(Basket basket)
@@ -157,14 +161,14 @@ public class SheepController : NetworkBehaviour
     private void PickupBasketServer(Basket basket)
     {
         if (basket.IsHeld) return;
-        
+
         basket.SetCarrierServer(this);
-        
+
         PlayerInteractor player = GetComponent<PlayerInteractor>();
         player.SetActiveHoldTarget(basket);
-        
+
     }
-    
+
     public void RequestDropBasket(Basket basket)
     {
         if (isOwner && basket != null)
@@ -177,12 +181,12 @@ public class SheepController : NetworkBehaviour
         if (basket.IsHeld)
         {
             basket.SetCarrierServer(null);
-            
+
             PlayerInteractor player = GetComponent<PlayerInteractor>();
             player.SetActiveHoldTarget(null);
         }
     }
-    
+
     #endregion
 
     private bool InRange(Vector3 pos) =>

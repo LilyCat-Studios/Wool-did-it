@@ -12,6 +12,7 @@ public class SheepSkinCustomiserTests
 
     private SheepSkinData _firstSkin;
     private SheepSkinData _secondSkin;
+    private SheepCustomizationDatabase _database;
 
     private Material _firstBodyMaterial;
     private Material _firstWoolMaterial;
@@ -48,6 +49,9 @@ public class SheepSkinCustomiserTests
             _secondWoolMaterial
         );
 
+        _database = ScriptableObject.CreateInstance<SheepCustomizationDatabase>();
+        _database.Skins = new[] { _firstSkin, _secondSkin };
+
         SerializedObject serializedObject =
             new SerializedObject(_skinCustomiser);
 
@@ -57,15 +61,8 @@ public class SheepSkinCustomiserTests
         serializedObject.FindProperty("_woolRenderer").objectReferenceValue =
             _woolObject.GetComponent<Renderer>();
 
-        SerializedProperty skinsProperty =
-            serializedObject.FindProperty("_skins");
-
-        skinsProperty.arraySize = 2;
-        skinsProperty.GetArrayElementAtIndex(0).objectReferenceValue =
-            _firstSkin;
-
-        skinsProperty.GetArrayElementAtIndex(1).objectReferenceValue =
-            _secondSkin;
+        serializedObject.FindProperty("_database").objectReferenceValue =
+            _database;
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -78,6 +75,7 @@ public class SheepSkinCustomiserTests
 
         Object.DestroyImmediate(_firstSkin);
         Object.DestroyImmediate(_secondSkin);
+        Object.DestroyImmediate(_database);
 
         Object.DestroyImmediate(_firstBodyMaterial);
         Object.DestroyImmediate(_firstWoolMaterial);

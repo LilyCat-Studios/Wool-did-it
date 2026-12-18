@@ -47,16 +47,17 @@ public class SheepCustomisationPlayModeTests
             secondHatPrefab
         );
 
+        SheepCustomizationDatabase database =
+            ScriptableObject.CreateInstance<SheepCustomizationDatabase>();
+        _testAssets.Add(database);
+        database.Hats = new[] { firstHat, secondHat };
+
         SheepHatCustomiser hatCustomiser =
             _rootObject.AddComponent<SheepHatCustomiser>();
         hatCustomiser._remoteHatIndex.onChanged += hatCustomiser.SetHat;
 
         SetField(hatCustomiser, "_hatHolder", hatHolder);
-        SetField(hatCustomiser, "_hats", new[]
-        {
-            firstHat,
-            secondHat
-        });
+        SetField(hatCustomiser, "_database", database);
 
         yield return null;
 
@@ -116,6 +117,11 @@ public class SheepCustomisationPlayModeTests
             secondWoolMaterial
         );
 
+        SheepCustomizationDatabase database =
+            ScriptableObject.CreateInstance<SheepCustomizationDatabase>();
+        _testAssets.Add(database);
+        database.Skins = new[] { firstSkin, secondSkin };
+
         SheepSkinCustomiser skinCustomiser =
             _rootObject.AddComponent<SheepSkinCustomiser>();
         skinCustomiser._remoteSkinIndex.onChanged += skinCustomiser.SetSkin;
@@ -123,11 +129,7 @@ public class SheepCustomisationPlayModeTests
         SetField(skinCustomiser, "_bodyRenderer", bodyRenderer);
         SetField(skinCustomiser, "_woolRenderer", woolRenderer);
 
-        SetField(skinCustomiser, "_skins", new[]
-        {
-            firstSkin,
-            secondSkin
-        });
+        SetField(skinCustomiser, "_database", database);
 
         yield return null;
 

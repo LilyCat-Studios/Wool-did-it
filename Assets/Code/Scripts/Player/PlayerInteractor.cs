@@ -213,6 +213,12 @@ public class PlayerInteractor : NetworkBehaviour
         // Find the closest interactable object around the player
         IInteractable closest = GetClosestInteractable();
 
+        if (closest != null && closest.InteractionPriority > 0)
+        {
+            closest.Interact(this);
+            return;
+        }
+
         // If currently holding a clue or basket, pressing E interacts with it (drops it)
         if (_activeHoldTarget != null)
         {
@@ -248,15 +254,9 @@ public class PlayerInteractor : NetworkBehaviour
             
         }
 
-        if (closest != null && closest.InteractionPriority > 0)
-        {
-            closest.Interact(this);
-            return;
-        }
-
         if (Sheep != null && Sheep.Carried != null)
         {
-            Sheep.RequestDropItem();
+            Sheep.RequestDropItem(Sheep.Carried);
             return;
         }
 

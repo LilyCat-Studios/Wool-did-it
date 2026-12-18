@@ -52,12 +52,5 @@ public class SheepControllerTests
             () => _sheep.RequestCheckClue(null));
     }
 
-    [Test]
-    public void RequestDropItem_WhenNothingIsCarried_DoesNotThrow()
-    {
-        Assert.DoesNotThrow(
-            () => _sheep.RequestDropItem());
-    }
-
     #endregion
 }

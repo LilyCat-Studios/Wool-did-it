@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using PurrNet;
@@ -9,6 +10,7 @@ public class GameManagerTests
     private static readonly PlayerID _playerTwo = new(2, false);
     private static readonly PlayerID _playerThree = new(3, false);
 
+    private readonly List<GameObject> _createdClueObjects = new();
     private GameObject _gameManagerObject;
     private GameManager _gameManager;
 
@@ -22,8 +24,23 @@ public class GameManagerTests
     [TearDown]
     public void TearDown()
     {
+        foreach (GameObject clueObject in _createdClueObjects)
+        {
+            if (clueObject != null)
+                Object.DestroyImmediate(clueObject);
+        }
+
+        _createdClueObjects.Clear();
+
         if (_gameManagerObject != null)
             Object.DestroyImmediate(_gameManagerObject);
+    }
+
+    private Clue CreateClue()
+    {
+        GameObject clueObject = new("TestClue");
+        _createdClueObjects.Add(clueObject);
+        return clueObject.AddComponent<Clue>();
     }
 
     // Helper to test private host-side methods without requiring a network session.
@@ -176,9 +193,10 @@ public class GameManagerTests
         InvokePrivateMethod("RegisterEggDestroyedOnServer", _playerOne);
         InvokePrivateMethod("RegisterDogDragOnServer", _playerOne);
 
-        GameObject clue = new("Clue");
-        _gameManager.RegisterCluePickup(_playerOne, clue, null);
-        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+        Clue clue = CreateClue();
+
+        _gameManager.RegisterCluePickup(_playerOne, clue);
+        _gameManager.RegisterCluePickup(_playerOne, clue);
 
         PersonalEndGameStats stats = _gameManager.GetPersonalStatsForPlayer(_playerOne);
 
@@ -188,93 +206,79 @@ public class GameManagerTests
         Assert.AreEqual(1, stats.TimesDraggedByDog.Count);
         Assert.AreEqual(2, stats.CluesPickedUp.Count);
         Assert.AreEqual(30, stats.TotalPoints);
-
-        Object.DestroyImmediate(clue);
     }
 
     // Clues
     [Test]
     public void RegisterCluePickup_StoresPickupHistory()
     {
-        GameObject clue = new GameObject("Clue");
+        Clue clue = CreateClue();
 
-        _gameManager.RegisterCluePickup(_playerOne, clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue);
 
         var history = _gameManager.GetCluePickupHistory(clue);
 
         Assert.AreEqual(1, history.Count);
         Assert.AreEqual(_playerOne, history[0].PlayerId);
-
-        Object.DestroyImmediate(clue);
     }
 
     [Test]
     public void RegisterClueDrop_StoresDropHistory()
     {
-        GameObject clue = new GameObject("Clue");
+        Clue clue = CreateClue();
 
-        _gameManager.RegisterClueDrop(_playerOne, clue, null);
+        _gameManager.RegisterClueDrop(_playerOne, clue);
 
         var history = _gameManager.GetClueDropHistory(clue);
 
         Assert.AreEqual(1, history.Count);
         Assert.AreEqual(_playerOne, history[0].PlayerId);
-
-        Object.DestroyImmediate(clue);
     }
 
     [Test]
     public void RegisterCluePickup_AllowsMultiplePickups()
     {
-        GameObject clue = new GameObject("Clue");
+        Clue clue = CreateClue();
 
-        _gameManager.RegisterCluePickup(_playerOne, clue, null);
-        _gameManager.RegisterCluePickup(_playerTwo, clue, null);
+        _gameManager.RegisterCluePickup(_playerOne, clue);
+        _gameManager.RegisterCluePickup(_playerTwo, clue);
 
         var history = _gameManager.GetCluePickupHistory(clue);
 
         Assert.AreEqual(2, history.Count);
         Assert.AreEqual(_playerOne, history[0].PlayerId);
         Assert.AreEqual(_playerTwo, history[1].PlayerId);
-
-        Object.DestroyImmediate(clue);
     }
 
     [Test]
     public void RegisterClueDestroyed_StoresDestroyingPlayer()
     {
-        GameObject clue = new GameObject("Clue");
+        Clue clue = CreateClue();
 
         _gameManager.RegisterClueDestroyed(_playerOne, clue);
 
         var destroyedBy = _gameManager.GetClueDestroyedBy(clue);
 
         CollectionAssert.Contains(destroyedBy, _playerOne);
-
-        Object.DestroyImmediate(clue);
     }
 
     [Test]
     public void RegisterClueDestroyed_DoesNotStoreSamePlayerTwice()
     {
-        GameObject clue = new GameObject("Clue");
+        Clue clue = CreateClue();
 
         _gameManager.RegisterClueDestroyed(_playerOne, clue);
         _gameManager.RegisterClueDestroyed(_playerOne, clue);
 
         Assert.AreEqual(1, _gameManager.GetClueDestroyedBy(clue).Count);
-
-        Object.DestroyImmediate(clue);
     }
 
     [Test]
     public void GetCluePickupHistory_ReturnsEmptyForUnknownClue()
     {
-        GameObject clue = new GameObject("Clue");
+        Clue clue = CreateClue();
 
         Assert.AreEqual(0, _gameManager.GetCluePickupHistory(clue).Count);
-
-        Object.DestroyImmediate(clue);
     }
 
     // Votes
