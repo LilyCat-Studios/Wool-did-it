@@ -10,9 +10,11 @@ public class SheepHatData : ScriptableObject
 
     [Header("Hat Prefab")]
     [SerializeField] private GameObject _hatPrefab;
+    [SerializeField] private Transform _hatOffset;
 
     public string HatId => _hatId;
     public string HatName => _hatName;
     public int UnlockCost => _unlockCost;
     public GameObject HatPrefab => _hatPrefab;
+    public Transform HatOffset => _hatOffset;
 }
