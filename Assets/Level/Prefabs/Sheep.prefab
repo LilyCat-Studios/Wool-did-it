@@ -171,6 +171,7 @@ GameObject:
   - component: {fileID: 3750042891585206895}
   - component: {fileID: 7547179542708671855}
   - component: {fileID: 6514956766667668583}
+  - component: {fileID: 7629556917645726130}
   m_Layer: 3
   m_Name: Sheep
   m_TagString: Player
@@ -474,7 +475,7 @@ MonoBehaviour:
   _database: {fileID: 11400000, guid: 71f6dfe874abf654991955fc21b0e64e, type: 2}
   _hatLayer:
     serializedVersion: 2
-    m_Bits: 8
+    m_Bits: 0
 --- !u!114 &8939232926835501635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -632,6 +633,20 @@ MonoBehaviour:
     _ownerAuth: 0
     _ownerOnly: 0
     _sendIntervalInSeconds: 0
+--- !u!114 &7629556917645726130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6693415516059634508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 947361057c1be364696a2bb7a9743b58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SheepSlideOff
+  _minTopNormalY: 0.1
+  _slideOffSpeed: 3
 --- !u!1 &8734578163286921225
 GameObject:
   m_ObjectHideFlags: 0
