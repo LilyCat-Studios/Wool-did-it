@@ -1,0 +1,20 @@
+using UnityEngine;
+
+public class AppleManager : MonoBehaviour
+{
+    
+    [Header("Apple Settings")]
+    [SerializeField] private int _maxAppleCount = 100;
+    
+    private int _currentAppleCount = 0;
+    
+    public bool RequestSpawnApple()
+    {
+        if (_currentAppleCount >= _maxAppleCount)
+            return false;
+
+        _currentAppleCount++;
+        Debug.Log($"Current apples: {_currentAppleCount}");
+        return true;
+    }
+}
