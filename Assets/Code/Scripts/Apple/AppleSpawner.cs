@@ -12,12 +12,6 @@ public class AppleSpawner : NetworkBehaviour
     [SerializeField] private float _appleSpawnInterval = 10f;
 
     private float _appleSpawnTimer;
-    
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
     // Update is called once per frame
     void Update()

@@ -17,4 +17,12 @@ public class AppleManager : MonoBehaviour
         Debug.Log($"Current apples: {_currentAppleCount}");
         return true;
     }
+    
+    public void DestroyApple()
+    {
+        if (_currentAppleCount > 0)
+            _currentAppleCount--;
+
+        Debug.Log($"Current apples: {_currentAppleCount}");
+    }
 }
