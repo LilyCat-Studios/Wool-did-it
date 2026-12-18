@@ -48,6 +48,8 @@ public class GameManager : NetworkBehaviour
     {
         public Dictionary<Task, int> TasksCompleted = new();
         public int EggsDestroyed;
+        public int EggsPickedUp;
+        public int EggsDeposited;
         public int TimesDraggedByDog;
     }
 
@@ -184,6 +186,74 @@ public class GameManager : NetworkBehaviour
     public int GetApplesDestroyed()
     {
         return _applesRotted.value;
+    }
+
+    // Egg collecting task
+
+    [ServerRpc(requireOwnership: false)]
+    public void RequestEggPickUp(RPCInfo info = default)
+    {
+        if (!info.asServer)
+            return;
+
+        RegisterEggPickUpOnServer(info.sender.ToString());
+    }
+
+    private void RegisterEggPickUpOnServer(string playerId)
+    {
+        if (string.IsNullOrWhiteSpace(playerId))
+            return;
+
+        GetOrCreatePlayerStatistics(playerId).EggsPickedUp++;
+    }
+
+    internal void RegisterEggPickUpFromServer(string playerId)
+    {
+        if (isServer)
+            RegisterEggPickUpOnServer(playerId);
+    }
+
+    [ServerRpc(requireOwnership: false)]
+    public void RequestEggDeposit(int eggCount, RPCInfo info = default)
+    {
+        if (!info.asServer || eggCount <= 0)
+            return;
+
+        RegisterEggDepositOnServer(info.sender.ToString(), eggCount);
+    }
+
+    private void RegisterEggDepositOnServer(string playerId, int eggCount)
+    {
+        if (string.IsNullOrWhiteSpace(playerId) || eggCount <= 0)
+            return;
+
+        GetOrCreatePlayerStatistics(playerId).EggsDeposited += eggCount;
+    }
+
+    internal void RegisterEggDepositFromServer(string playerId, int eggCount)
+    {
+        if (isServer)
+            RegisterEggDepositOnServer(playerId, eggCount);
+    }
+
+    public int GetEggsPickedUp(string playerId)
+    {
+        if (string.IsNullOrWhiteSpace(playerId))
+            return 0;
+
+        return _playerStatistics.TryGetValue(playerId, out PlayerStatistics statistics)
+            ? statistics.EggsPickedUp
+            : 0;
+    }
+
+    public int GetEggsDeposited(string playerId)
+    {
+        if (string.IsNullOrWhiteSpace(playerId))
+            return 0;
+
+        return _playerStatistics.TryGetValue(playerId, out PlayerStatistics statistics)
+            ? statistics.EggsDeposited
+            : 0;
     }
 
     // Dog drag

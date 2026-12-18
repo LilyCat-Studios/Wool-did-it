@@ -28,8 +28,6 @@ public class EggManager : MonoBehaviour
 
         _activeEggCount++;
         _totalEggCount++;
-
-        Debug.Log($"Active eggs: {_activeEggCount} | Total laid: {_totalEggCount}");
     }
 
     public void HandleEggStepped(Vector3 eggPosition, Transform player)
@@ -39,8 +37,6 @@ public class EggManager : MonoBehaviour
 
         if (_activeEggCount > 0)
             _activeEggCount--;
-
-        Debug.Log($"Active eggs: {_activeEggCount}");
 
         // Ask the GameManager to register the destroyed egg.
         if (GameManager.Instance != null)
@@ -58,5 +54,10 @@ public class EggManager : MonoBehaviour
             if (distance <= _angerRadius)
                 chicken.BecomeAngry(player);
         }
+    }
+    public void HandleEggPickUp()
+    {
+        if (_activeEggCount > 0)
+            _activeEggCount--;
     }
 }
