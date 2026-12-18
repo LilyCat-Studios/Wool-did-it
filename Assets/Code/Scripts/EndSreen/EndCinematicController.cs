@@ -70,7 +70,6 @@ public class EndCinematicController : MonoBehaviour
             (int skin, int hat) votedLook = default;
             bool hasVotedOut = votedOutSheepId != default &&
                 _appearances.TryGetValue(votedOutSheepId, out votedLook);
-            _votedOutSheepPuppet.gameObject.SetActive(hasVotedOut);
 
             if (hasVotedOut) _votedOutSheepPuppet.ApplyAppearance(votedLook.skin, votedLook.hat);
         }
