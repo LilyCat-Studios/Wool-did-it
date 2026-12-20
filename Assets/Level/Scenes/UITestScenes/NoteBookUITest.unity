@@ -356,11 +356,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 519292447360207864, guid: caa70ad90abcfa14e97f57784dfc3866, type: 3}
   m_PrefabInstance: {fileID: 7213549689800344909}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &397163770 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 8979300751455998348, guid: caa70ad90abcfa14e97f57784dfc3866, type: 3}
-  m_PrefabInstance: {fileID: 7213549689800344909}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &397163773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -373,8 +368,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::TabMove
-  _tabAnimator: {fileID: 397163770}
-  CurrentTabUp: 0
+  _tab: {fileID: 0}
+  _highOffset: {x: 0, y: 0, z: 0}
+  _moveTime: 0
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &698877261
 GameObject:
   m_ObjectHideFlags: 0
@@ -1108,11 +1106,11 @@ PrefabInstance:
       objectReference: {fileID: 397163773}
     - target: {fileID: 6132287147401686950, guid: caa70ad90abcfa14e97f57784dfc3866, type: 3}
       propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: SetState
+      value: SetHoverState
       objectReference: {fileID: 0}
     - target: {fileID: 6132287147401686950, guid: caa70ad90abcfa14e97f57784dfc3866, type: 3}
       propertyPath: m_Delegates.Array.data[1].callback.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: SetState
+      value: SetHoverState
       objectReference: {fileID: 0}
     - target: {fileID: 6132287147401686950, guid: caa70ad90abcfa14e97f57784dfc3866, type: 3}
       propertyPath: m_Delegates.Array.data[0].callback.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName

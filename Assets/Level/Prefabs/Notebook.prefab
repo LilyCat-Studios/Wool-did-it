@@ -588,9 +588,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410091271408153058}
   serializedVersion: 2
-  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000008940697, w: 3.3087225e-24}
-  m_LocalPosition: {x: 0, y: -430.2, z: 100.100006}
-  m_LocalScale: {x: 41000.008, y: 41000.008, z: 41000.008}
+  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000011920926, w: 3.3087217e-24}
+  m_LocalPosition: {x: 0, y: -430.20013, z: 100.09989}
+  m_LocalScale: {x: 41000.01, y: 41000.01, z: 41000.01}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 127783157659401961}
@@ -662,7 +662,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410091271408153058}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c4fd64fbb807c7444bc2626f202b9090, type: 2}
   m_CullingMode: 0
@@ -703,9 +703,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519292447360207864}
   serializedVersion: 2
-  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000008940697, w: 3.3087225e-24}
-  m_LocalPosition: {x: 0, y: -430, z: 100}
-  m_LocalScale: {x: 41000.008, y: 41000.008, z: 41000.008}
+  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000011920926, w: 3.3087217e-24}
+  m_LocalPosition: {x: 0, y: -430.00018, z: 99.99989}
+  m_LocalScale: {x: 41000.01, y: 41000.01, z: 41000.01}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8119114341670978559}
@@ -777,7 +777,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519292447360207864}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c4fd64fbb807c7444bc2626f202b9090, type: 2}
   m_CullingMode: 0
@@ -1279,6 +1279,7 @@ GameObject:
   - component: {fileID: 3998080975623114465}
   - component: {fileID: 2964621385761584696}
   - component: {fileID: 4843381045549129145}
+  - component: {fileID: 1648976596403962570}
   m_Layer: 8
   m_Name: Tab3 (Motive)
   m_TagString: Untagged
@@ -1387,74 +1388,14 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3721971511695970543}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 2316865818970149335}
+        m_TargetAssemblyTypeName: NotebookManager, Game
+        m_MethodName: SwitchToPage
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1765828440646443986}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 9030450362447465174}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
-      - m_Target: {fileID: 3528023183462345500}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 5147051471972733705}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4742289904814378018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -1476,26 +1417,26 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 5733717623179549443}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 1648976596403962570}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
             m_StringArgument: TabRise
-            m_BoolArgument: 0
+            m_BoolArgument: 1
           m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 5733717623179549443}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 1648976596403962570}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -1504,6 +1445,23 @@ MonoBehaviour:
             m_StringArgument: TabLower
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!114 &1648976596403962570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962050689938849214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TabMove
+  _tab: {fileID: 3944249386060773798}
+  _highOffset: {x: 0, y: 60, z: 0}
+  _moveTime: 0.2
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &1008984586173041030
 GameObject:
   m_ObjectHideFlags: 0
@@ -1998,9 +1956,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1344247134818743431}
   serializedVersion: 2
-  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000008940697, w: 3.3087225e-24}
-  m_LocalPosition: {x: 0, y: -430.2, z: 100.100006}
-  m_LocalScale: {x: 41000.008, y: 41000.008, z: 41000.008}
+  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000011920926, w: 3.3087217e-24}
+  m_LocalPosition: {x: 0, y: -430.20013, z: 100.09989}
+  m_LocalScale: {x: 41000.01, y: 41000.01, z: 41000.01}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1723715097746588466}
@@ -2072,7 +2030,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1344247134818743431}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c4fd64fbb807c7444bc2626f202b9090, type: 2}
   m_CullingMode: 0
@@ -2503,7 +2461,7 @@ Canvas:
   m_Enabled: 1
   serializedVersion: 3
   m_RenderMode: 0
-  m_Camera: {fileID: 0}
+  m_Camera: {fileID: 4155844383784459092}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
@@ -2781,6 +2739,7 @@ GameObject:
   - component: {fileID: 682157160557898506}
   - component: {fileID: 1657159837861317731}
   - component: {fileID: 3894017348671164230}
+  - component: {fileID: 4098330683528331099}
   m_Layer: 8
   m_Name: Tab6 (Settings)
   m_TagString: Untagged
@@ -2889,74 +2848,14 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3721971511695970543}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 2316865818970149335}
+        m_TargetAssemblyTypeName: NotebookManager, Game
+        m_MethodName: SwitchToPage
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1765828440646443986}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 9030450362447465174}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 3528023183462345500}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 5147051471972733705}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4742289904814378018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 5
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 1
@@ -2978,26 +2877,26 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 3474753150851427009}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 4098330683528331099}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
             m_StringArgument: TabRise
-            m_BoolArgument: 0
+            m_BoolArgument: 1
           m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 3474753150851427009}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 4098330683528331099}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -3006,6 +2905,23 @@ MonoBehaviour:
             m_StringArgument: TabLower
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!114 &4098330683528331099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2625719582725232757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TabMove
+  _tab: {fileID: 3486092356443813310}
+  _highOffset: {x: 0, y: 60, z: 0}
+  _moveTime: 0.2
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &2634800353697690911
 GameObject:
   m_ObjectHideFlags: 0
@@ -3019,6 +2935,7 @@ GameObject:
   - component: {fileID: 6244657969251125717}
   - component: {fileID: 5136546510631797812}
   - component: {fileID: 6132287147401686950}
+  - component: {fileID: 2473165324224205767}
   m_Layer: 8
   m_Name: Tab1 (Clues)
   m_TagString: Untagged
@@ -3127,70 +3044,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3721971511695970543}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
-      - m_Target: {fileID: 1765828440646443986}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 9030450362447465174}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 3528023183462345500}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 5147051471972733705}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4742289904814378018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 2316865818970149335}
+        m_TargetAssemblyTypeName: NotebookManager, Game
+        m_MethodName: SwitchToPage
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -3216,26 +3073,26 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 8979300751455998348}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 2473165324224205767}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
             m_StringArgument: TabRise
-            m_BoolArgument: 0
+            m_BoolArgument: 1
           m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 8979300751455998348}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 2473165324224205767}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -3244,6 +3101,23 @@ MonoBehaviour:
             m_StringArgument: TabLower
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!114 &2473165324224205767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2634800353697690911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TabMove
+  _tab: {fileID: 519292447360207864}
+  _highOffset: {x: 0, y: 60, z: 0}
+  _moveTime: 0.2
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &2670975619890915899
 GameObject:
   m_ObjectHideFlags: 0
@@ -3976,7 +3850,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0.00796, y: 0.00881}
+  m_AnchoredPosition: {x: 0.00782, y: 0.00881}
   m_SizeDelta: {x: 100, y: 50}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &2803966986702708699
@@ -4114,7 +3988,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0, y: 0.14}
+  m_AnchoredPosition: {x: 0, y: 0.12425926}
   m_SizeDelta: {x: 100.73, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!137 &5707238153485821635
@@ -4186,7 +4060,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3260728176074786474}
-  m_Enabled: 0
+  m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 945bb82917740c14c97dcfe080a5a167, type: 2}
   m_CullingMode: 0
@@ -4315,9 +4189,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3486092356443813310}
   serializedVersion: 2
-  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000008940697, w: 3.3087225e-24}
-  m_LocalPosition: {x: 0, y: -430.2, z: 100.100006}
-  m_LocalScale: {x: 41000.008, y: 41000.008, z: 41000.008}
+  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000011920926, w: 3.3087217e-24}
+  m_LocalPosition: {x: 0, y: -430.20013, z: 100.09989}
+  m_LocalScale: {x: 41000.01, y: 41000.01, z: 41000.01}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7212348602750551970}
@@ -4389,7 +4263,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3486092356443813310}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c4fd64fbb807c7444bc2626f202b9090, type: 2}
   m_CullingMode: 0
@@ -5184,9 +5058,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3944249386060773798}
   serializedVersion: 2
-  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000008940697, w: 3.3087225e-24}
-  m_LocalPosition: {x: 0, y: -430.2, z: 100.100006}
-  m_LocalScale: {x: 41000.008, y: 41000.008, z: 41000.008}
+  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000011920926, w: 3.3087217e-24}
+  m_LocalPosition: {x: 0, y: -430.20013, z: 100.09989}
+  m_LocalScale: {x: 41000.01, y: 41000.01, z: 41000.01}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5173753722937350894}
@@ -5258,7 +5132,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3944249386060773798}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c4fd64fbb807c7444bc2626f202b9090, type: 2}
   m_CullingMode: 0
@@ -7664,7 +7538,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.00796, y: 0.01048}
+  m_AnchoredPosition: {x: 0.00782, y: 0.01048}
   m_SizeDelta: {x: 70, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1993208931663861932
@@ -7904,6 +7778,7 @@ GameObject:
   - component: {fileID: 1473738249433308884}
   - component: {fileID: 4962423589188831169}
   - component: {fileID: 128225199509686643}
+  - component: {fileID: 2257551071380698826}
   m_Layer: 8
   m_Name: Tab4 (Notes)
   m_TagString: Untagged
@@ -8012,74 +7887,14 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3721971511695970543}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 2316865818970149335}
+        m_TargetAssemblyTypeName: NotebookManager, Game
+        m_MethodName: SwitchToPage
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1765828440646443986}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 9030450362447465174}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 3528023183462345500}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
-      - m_Target: {fileID: 5147051471972733705}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4742289904814378018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 3
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -8101,26 +7916,26 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 8373785816951968950}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 2257551071380698826}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
             m_StringArgument: TabRise
-            m_BoolArgument: 0
+            m_BoolArgument: 1
           m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 8373785816951968950}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 2257551071380698826}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -8129,6 +7944,23 @@ MonoBehaviour:
             m_StringArgument: TabLower
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!114 &2257551071380698826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6427443558000538807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TabMove
+  _tab: {fileID: 6770675350873522795}
+  _highOffset: {x: 0, y: 60, z: 0}
+  _moveTime: 0.2
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &6592756827265808289
 GameObject:
   m_ObjectHideFlags: 0
@@ -8374,6 +8206,7 @@ GameObject:
   - component: {fileID: 469577306557415474}
   - component: {fileID: 2267155653427101907}
   - component: {fileID: 9202733541182351424}
+  - component: {fileID: 7306719529941857576}
   m_Layer: 8
   m_Name: Tab2 (Map)
   m_TagString: Untagged
@@ -8482,74 +8315,14 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3721971511695970543}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 2316865818970149335}
+        m_TargetAssemblyTypeName: NotebookManager, Game
+        m_MethodName: SwitchToPage
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1765828440646443986}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
-      - m_Target: {fileID: 9030450362447465174}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 3528023183462345500}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 5147051471972733705}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 4742289904814378018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 1
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -8571,26 +8344,26 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 6729138214982295139}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 7306719529941857576}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
             m_StringArgument: TabRise
-            m_BoolArgument: 0
+            m_BoolArgument: 1
           m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 6729138214982295139}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 7306719529941857576}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -8599,6 +8372,23 @@ MonoBehaviour:
             m_StringArgument: TabLower
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!114 &7306719529941857576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6731521998667266552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TabMove
+  _tab: {fileID: 410091271408153058}
+  _highOffset: {x: 0, y: 60, z: 0}
+  _moveTime: 0.2
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &6770675350873522795
 GameObject:
   m_ObjectHideFlags: 0
@@ -8626,9 +8416,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6770675350873522795}
   serializedVersion: 2
-  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000008940697, w: 3.3087225e-24}
-  m_LocalPosition: {x: 0, y: -430.2, z: 100.100006}
-  m_LocalScale: {x: 41000.008, y: 41000.008, z: 41000.008}
+  m_LocalRotation: {x: 6.1232356e-17, y: 1, z: 0.00000011920926, w: 3.3087217e-24}
+  m_LocalPosition: {x: 0, y: -430.20013, z: 100.09989}
+  m_LocalScale: {x: 41000.01, y: 41000.01, z: 41000.01}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6019629862699151432}
@@ -8700,7 +8490,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6770675350873522795}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c4fd64fbb807c7444bc2626f202b9090, type: 2}
   m_CullingMode: 0
@@ -9530,8 +9320,8 @@ Transform:
   m_Children:
   - {fileID: 1157233470324436164}
   - {fileID: 8423540710514856738}
-  - {fileID: 4141557784492119578}
   - {fileID: 4590596143798027903}
+  - {fileID: 4141557784492119578}
   m_Father: {fileID: 8845873121281581851}
   m_LocalEulerAnglesHint: {x: 90, y: 180, z: 0}
 --- !u!1 &7834375107028892620
@@ -10080,6 +9870,7 @@ GameObject:
   - component: {fileID: 7133880385276860921}
   - component: {fileID: 2753303655599752838}
   - component: {fileID: 5107459662015461360}
+  - component: {fileID: 229446951758441332}
   m_Layer: 8
   m_Name: Tab5 (Players)
   m_TagString: Untagged
@@ -10188,74 +9979,14 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3721971511695970543}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 2316865818970149335}
+        m_TargetAssemblyTypeName: NotebookManager, Game
+        m_MethodName: SwitchToPage
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 1765828440646443986}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 9030450362447465174}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 3528023183462345500}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 5147051471972733705}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
-      - m_Target: {fileID: 4742289904814378018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 4
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -10277,26 +10008,26 @@ MonoBehaviour:
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 5323813104924666483}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 229446951758441332}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
             m_IntArgument: 0
             m_FloatArgument: 0
             m_StringArgument: TabRise
-            m_BoolArgument: 0
+            m_BoolArgument: 1
           m_CallState: 2
   - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
-        - m_Target: {fileID: 5323813104924666483}
-          m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-          m_MethodName: Play
-          m_Mode: 5
+        - m_Target: {fileID: 229446951758441332}
+          m_TargetAssemblyTypeName: TabMove, Game
+          m_MethodName: SetHoverState
+          m_Mode: 6
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
             m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -10305,6 +10036,23 @@ MonoBehaviour:
             m_StringArgument: TabLower
             m_BoolArgument: 0
           m_CallState: 2
+--- !u!114 &229446951758441332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8152396946306644905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e134853d49b35345b5266370b643766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::TabMove
+  _tab: {fileID: 1344247134818743431}
+  _highOffset: {x: 0, y: 60, z: 0}
+  _moveTime: 0.2
+  CurrentTabHover: 0
+  CurrentTabPageSelected: 0
 --- !u!1 &8230596832950327328
 GameObject:
   m_ObjectHideFlags: 0
@@ -10546,7 +10294,7 @@ GameObject:
   - component: {fileID: 1792838563439224039}
   - component: {fileID: 5098858947808059190}
   m_Layer: 8
-  m_Name: Tabs
+  m_Name: TabPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10560,7 +10308,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8730792248008240163}
   m_LocalRotation: {x: -0, y: -0.7071068, z: 0.7071068, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: -1.1292683}
+  m_LocalPosition: {x: 0, y: 0, z: -1.1292692}
   m_LocalScale: {x: 0.0024390232, y: 0.0024390235, z: 0.0024390235}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -10580,7 +10328,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0.24404907}
+  m_AnchoredPosition: {x: 0, y: 0.234375}
   m_SizeDelta: {x: 1120, y: 220}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1792838563439224039
@@ -13901,7 +13649,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6757100029149734827, guid: 09dcb37cb1e0de3408565829453f7bc7, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -94
+      value: -93.99994
       objectReference: {fileID: 0}
     - target: {fileID: 8615350048438915176, guid: 09dcb37cb1e0de3408565829453f7bc7, type: 3}
       propertyPath: m_AnchorMax.x

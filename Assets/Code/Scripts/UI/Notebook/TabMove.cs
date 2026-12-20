@@ -4,23 +4,39 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class TabMove : MonoBehaviour {
-    [SerializeField] private Animator _tabAnimator;
+    // [SerializeField] private Animator _tabAnimator;
 
-    // private GameObject _tabButton;
+    [SerializeField] private GameObject _tab;
+    [SerializeField] private Vector3 _highOffset;
+    [SerializeField] private float _moveTime;
+
+    private Vector3 _lowLoc;
+    private Vector3 _highLoc;
+    private float _offsetDist;
+    public bool CurrentTabHover = false;
+    public bool CurrentTabPageSelected = false;
     //
-    // public enum TabState {
-    //     Up,
-    //     Down,
-    // }
+    // private int _animHash;
 
-    public bool CurrentTabUp;
-
-    public void SetState(bool up) {
-        CurrentTabUp = up;
+    public void SetHoverState(bool up) {
+        CurrentTabHover = up;
     }
     
-    private void Update() {
-        _tabAnimator.SetBool(0, CurrentTabUp);
+    private void FixedUpdate() {
+        // Debug.Log(_tab.transform.position - _lowLoc);
+        if(CurrentTabHover || CurrentTabPageSelected) {
+            _tab.transform.position = Vector3.MoveTowards(_tab.transform.position, _highLoc, (1 / _moveTime)*_offsetDist);
+        } else {
+            _tab.transform.position = Vector3.MoveTowards(_tab.transform.position, _lowLoc, (1 / _moveTime)*_offsetDist);
+        } // _tabAnimator.SetBool(_animHash, CurrentTabUp);
+    }
+
+    private void Start() {
+        _lowLoc = _tab.transform.position;
+        _highLoc = _lowLoc + _highOffset;
+        _offsetDist = _highOffset.magnitude;
+        _moveTime /= Time.fixedDeltaTime;
+        // _animHash = _tabAnimator.parameters[0].nameHash; //get the hash for the first parameter (hash based is faster than string based)
     }
 
     // public void MoveTab(TabState tabDir) {
