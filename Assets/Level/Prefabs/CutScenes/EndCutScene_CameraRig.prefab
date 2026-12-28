@@ -1266,7 +1266,7 @@ Transform:
   m_GameObject: {fileID: 6333865178569129502}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -65, y: 500, z: -20}
+  m_LocalPosition: {x: 0, y: 500, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1307,7 +1307,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 180
+  orthographic size: 200
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -1689,7 +1689,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6943991728544597890}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.040988833, y: 0.34169456, z: -0.014918711, w: 0.93879825}
+  m_LocalRotation: {x: 0.040989, y: 0.34169456, z: -0.0149187725, w: 0.93879825}
   m_LocalPosition: {x: -2, y: 1, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2002,6 +2002,12 @@ MonoBehaviour:
     - {x: 150, y: 0, z: 200}
     - {x: 400, y: 0, z: 150}
     - {x: 50, y: 0, z: 20}
+  - SheepName: 
+    RouteColor: {r: 0, g: 1, b: 0.044051647, a: 1}
+    WorldNodes:
+    - {x: 0, y: 0, z: 0}
+    - {x: -100, y: 0, z: 0}
+    - {x: -400, y: 0, z: 0}
 --- !u!114 &4177677373137794201
 MonoBehaviour:
   m_ObjectHideFlags: 0
