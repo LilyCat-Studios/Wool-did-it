@@ -247,6 +247,47 @@ public class PlayerInteractorTests : InteractionTestBase
         Assert.IsNull(player._activeCanvas);
     }
 
+    [Test]
+    public void SetCinematic_Active_DisablesMovementAndSelectsCinematicMap()
+    {
+        PlayerInteractor player = CreatePlayer();
+        player._camInputController = CreateCamInputController();
+        player._camInputController.enabled = true;
+
+        player.SetCinematic(true);
+
+        Assert.IsFalse(player._movement.InputEnabled);
+        Assert.IsFalse(player._camInputController.enabled);
+        Assert.AreEqual("Cinematic", player._playerInput.currentActionMap.name);
+    }
+
+    [Test]
+    public void SetCinematic_Inactive_RestoresMovementAndPlayerMap()
+    {
+        PlayerInteractor player = CreatePlayer();
+        player._camInputController = CreateCamInputController();
+        player.SetCinematic(true);
+
+        player.SetCinematic(false);
+
+        Assert.IsTrue(player._movement.InputEnabled);
+        Assert.IsTrue(player._camInputController.enabled);
+        Assert.AreEqual("Player", player._playerInput.currentActionMap.name);
+    }
+
+    [Test]
+    public void SetCinematic_Active_ExitsAnOpenCanvas()
+    {
+        PlayerInteractor player = CreatePlayer();
+        TestInteractable canvas = CreateInteractable(_near, priority: 20);
+        player._activeCanvas = canvas;
+
+        player.SetCinematic(true);
+
+        Assert.AreEqual(1, canvas.InteractCount);
+        Assert.AreSame(player, canvas.LastPlayer);
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public void SetActiveCanvas_WithoutCameraInputController_DoesNotThrow(bool lockPlayer)

@@ -8,6 +8,7 @@ public class SheepController : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform _carryPoint;
+    [SerializeField] private Transform _carryPointBasket;
 
     [Header("Validation")]
     [SerializeField] private float _maxInteractDistance = 3.5f;
@@ -15,17 +16,22 @@ public class SheepController : NetworkBehaviour
     // Server-authoritative: the clue currently carried (null if none).
     [SerializeField] private SyncVar<Clue> _carried = new();
 
-    // Only ever filled on the owning client (via TargetRpc).
-    private Clue _attached;
+    private SheepMovement _movement;
 
-    public event Action<Clue> OnCarriedChanged;    // everyone
+    public event Action<Clue> OnCarriedChanged;
 
     public Clue Carried => _carried.value;
     public Transform CarryPoint => _carryPoint;
+    public Transform CarryPointBasket => _carryPointBasket;
+
+    public static SheepController Instance { get; private set; }
 
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
+
+        if (!asServer && isOwner)
+            Instance = this;
 
         // "-=" first: a host receives OnSpawned twice and would otherwise subscribe twice.
         _carried.onChanged -= HandleCarriedChanged;
@@ -37,6 +43,9 @@ public class SheepController : NetworkBehaviour
 
     protected override void OnDespawned(bool asServer)
     {
+        if (!asServer && Instance == this)
+            Instance = null;
+
         if (asServer)
         {
             if (_carried.value != null)
@@ -48,6 +57,10 @@ public class SheepController : NetworkBehaviour
 
         base.OnDespawned(asServer);
     }
+
+    private void Awake() => _movement = GetComponent<SheepMovement>();
+
+    public void Teleport(Vector3 pos, Quaternion rot) => _movement.Teleport(pos, rot);
 
     #region Clues
 
@@ -71,10 +84,10 @@ public class SheepController : NetworkBehaviour
             CheckClueServer(clue);
     }
 
-    public void RequestDropItem()
+    public void RequestDropItem(Clue clue)
     {
         if (isOwner && _carried.value != null)
-            DropItemServer();
+            DropItemServer(clue);
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -85,7 +98,7 @@ public class SheepController : NetworkBehaviour
         // Assigning replaces the old clue; HandleCarriedChanged drops it first.
         clue.SetCarrierServer(this);
         _carried.value = clue;
-        Collect(clue);
+        RegisterCluePickup(clue);
     }
 
     [ServerRpc(requireOwnership: true)]
@@ -93,7 +106,10 @@ public class SheepController : NetworkBehaviour
     {
         if (!CanInteract(clue) || !clue.Data.CanBeDestroyed || clue.IsHeld) return;
 
-        Collect(clue);
+        RegisterCluePickup(clue);
+        // Register clue Destroyed
+        GameManager.Instance.RegisterClueDestroyed(owner.Value, clue);
+
         clue.SetDestroyedServer();
     }
 
@@ -101,25 +117,26 @@ public class SheepController : NetworkBehaviour
     private void CheckClueServer(Clue clue)
     {
         if (CanInteract(clue))
-            Collect(clue);
+            RegisterCluePickup(clue);
     }
 
     [ServerRpc(requireOwnership: true)]
-    private void DropItemServer()
+    private void DropItemServer(Clue clue)
     {
         if (_carried.value != null)
             _carried.value.SetCarrierServer(null);
 
         _carried.value = null;
+
+        GameManager.Instance.RegisterClueDrop(owner.Value, clue);
     }
 
-    // Records the first finder and adds the clue to this player's list.
-    private void Collect(Clue clue)
+    private void RegisterCluePickup(Clue clue)
     {
         if (clue == null || !owner.HasValue) return;
 
-        // Gives the gamemanger the clue id and the player id.
-        // GameManager.Instance.RegisterClue(owner.Value, clue);
+        // Gives the gamemanger the clue and the player id.
+        GameManager.Instance.RegisterClueDrop(owner.Value, clue);
     }
 
     private bool CanInteract(Clue clue) =>
@@ -128,6 +145,46 @@ public class SheepController : NetworkBehaviour
     private void HandleCarriedChanged(Clue newClue)
     {
         OnCarriedChanged?.Invoke(newClue);
+    }
+
+    #endregion
+
+    #region Basket
+    // Called the interaction script on the owner's client.
+    public void RequestPickupBasket(Basket basket)
+    {
+        if (isOwner && basket != null)
+            PickupBasketServer(basket);
+    }
+
+    [ServerRpc(requireOwnership: true)]
+    private void PickupBasketServer(Basket basket)
+    {
+        if (basket.IsHeld) return;
+
+        basket.SetCarrierServer(this);
+
+        PlayerInteractor player = GetComponent<PlayerInteractor>();
+        player.SetActiveHoldTarget(basket);
+
+    }
+
+    public void RequestDropBasket(Basket basket)
+    {
+        if (isOwner && basket != null)
+            DropBasketServer(basket);
+    }
+
+    [ServerRpc(requireOwnership: true)]
+    private void DropBasketServer(Basket basket)
+    {
+        if (basket.IsHeld)
+        {
+            basket.SetCarrierServer(null);
+
+            PlayerInteractor player = GetComponent<PlayerInteractor>();
+            player.SetActiveHoldTarget(null);
+        }
     }
 
     #endregion

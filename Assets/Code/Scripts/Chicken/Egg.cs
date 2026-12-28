@@ -1,6 +1,7 @@
+using PurrNet;
 using UnityEngine;
 
-public class Egg : MonoBehaviour
+public class Egg : NetworkBehaviour, IInteractable
 {
     private EggManager _eggManager;
     private bool _hasBeenTriggered;
@@ -32,5 +33,11 @@ public class Egg : MonoBehaviour
         );
 
         Destroy(gameObject);
+    }
+
+    public int InteractionPriority { get; }
+    public void Interact(PlayerInteractor player)
+    {
+        _eggManager.HandleEggPickUp(this);
     }
 }

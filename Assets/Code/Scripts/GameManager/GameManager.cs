@@ -18,29 +18,26 @@ public class GameManager : NetworkBehaviour
 
     public class CluePickupEvent
     {
-        public string PlayerId { get; }
+        public PlayerID PlayerId { get; }
         public Vector3 Position { get; }
         public ClueLocation Location { get; }
 
-        public CluePickupEvent(string playerId, Vector3 position, ClueLocation location)
+        public CluePickupEvent(PlayerID playerId, Vector3 position)
         {
             PlayerId = playerId;
             Position = position;
-            Location = location;
         }
     }
 
     public class ClueDropEvent
     {
-        public string PlayerId { get; }
+        public PlayerID PlayerId { get; }
         public Vector3 Position { get; }
-        public ClueLocation Location { get; }
 
-        public ClueDropEvent(string playerId, Vector3 position, ClueLocation location)
+        public ClueDropEvent(PlayerID playerId, Vector3 position)
         {
             PlayerId = playerId;
             Position = position;
-            Location = location;
         }
     }
 
@@ -55,21 +52,21 @@ public class GameManager : NetworkBehaviour
     {
         public List<CluePickupEvent> PickupHistory = new();
         public List<ClueDropEvent> DropHistory = new();
-        public List<string> DestroyedBy = new();
+        public List<PlayerID> DestroyedBy = new();
     }
 
     private class PathData
     {
-        public string OwnerSheepId;
+        public PlayerID OwnerSheepId;
         public List<ClueLocation> Clues = new();
     }
 
     private SyncVar<GameState> _currentGameState = new(GameState.InLobby);
     private SyncVar<float> _chaosLevel = new(0f);
-    
-    private Dictionary<string, PlayerStatistics> _playerStatistics = new();
-    private Dictionary<GameObject, CluePickupData> _cluePickupData = new();
-    private Dictionary<string, string> _playerVotes = new();
+
+    private Dictionary<PlayerID, PlayerStatistics> _playerStatistics = new();
+    private Dictionary<Clue, CluePickupData> _cluePickupData = new();
+    private Dictionary<PlayerID, PlayerID> _playerVotes = new();
     private Dictionary<PathConnection, PathData> _pathData = new();
 
     // Game state and solution
@@ -97,14 +94,12 @@ public class GameManager : NetworkBehaviour
         if (!info.asServer)
             return;
 
-        string playerId = info.sender.ToString();
-
-        RegisterTaskCompletedOnServer(playerId, taskType);
+        RegisterTaskCompletedOnServer(info.sender, taskType);
     }
 
-    private void RegisterTaskCompletedOnServer(string playerId, Task taskType)
+    private void RegisterTaskCompletedOnServer(PlayerID playerId, Task taskType)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
+        if (playerId == default)
             return;
 
         PlayerStatistics statistics = GetOrCreatePlayerStatistics(playerId);
@@ -115,9 +110,9 @@ public class GameManager : NetworkBehaviour
         statistics.TasksCompleted[taskType]++;
     }
 
-    public int GetTasksCompleted(string playerId, Task taskType)
+    public int GetTasksCompleted(PlayerID playerId, Task taskType)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
+        if (playerId == default)
             return 0;
 
         if (!_playerStatistics.TryGetValue(playerId, out PlayerStatistics statistics))
@@ -135,14 +130,12 @@ public class GameManager : NetworkBehaviour
         if (!info.asServer)
             return;
 
-        string playerId = info.sender.ToString();
-
-        RegisterEggDestroyedOnServer(playerId);
+        RegisterEggDestroyedOnServer(info.sender);
     }
 
-    private void RegisterEggDestroyedOnServer(string playerId)
+    private void RegisterEggDestroyedOnServer(PlayerID playerId)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
+        if (playerId == default)
             return;
 
         PlayerStatistics statistics = GetOrCreatePlayerStatistics(playerId);
@@ -151,9 +144,9 @@ public class GameManager : NetworkBehaviour
         Debug.Log($"Player {playerId} destroyed an egg. Total: {statistics.EggsDestroyed}");
     }
 
-    public int GetEggsDestroyed(string playerId)
+    public int GetEggsDestroyed(PlayerID playerId)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
+        if (playerId == default)
             return 0;
 
         return _playerStatistics.TryGetValue(playerId, out PlayerStatistics statistics)
@@ -168,22 +161,20 @@ public class GameManager : NetworkBehaviour
         if (!info.asServer)
             return;
 
-        string playerId = info.sender.ToString();
-
-        RegisterDogDragOnServer(playerId);
+        RegisterDogDragOnServer(info.sender);
     }
 
-    private void RegisterDogDragOnServer(string playerId)
+    private void RegisterDogDragOnServer(PlayerID playerId)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
+        if (playerId == default)
             return;
 
         GetOrCreatePlayerStatistics(playerId).TimesDraggedByDog++;
     }
 
-    public int GetDogDragCount(string playerId)
+    public int GetDogDragCount(PlayerID playerId)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
+        if (playerId == default)
             return 0;
 
         return _playerStatistics.TryGetValue(playerId, out PlayerStatistics statistics)
@@ -192,131 +183,162 @@ public class GameManager : NetworkBehaviour
     }
 
     // Clue pickup, drop and destruction
-    // These methods currently operate on host-side Unity references.
-    public void RegisterCluePickup(string playerId, GameObject clueObject, ClueLocation location)
+    public void RegisterCluePickup(PlayerID playerId, Clue clue)
     {
-        if (string.IsNullOrWhiteSpace(playerId) || clueObject == null)
+        if (playerId == default || clue == null)
             return;
 
-        CluePickupData data = GetOrCreateClueData(clueObject);
+        CluePickupData data = GetOrCreateClueData(clue);
 
         CluePickupEvent pickupEvent = new CluePickupEvent(
             playerId,
-            clueObject.transform.position,
-            location
+            clue.transform.position
         );
 
         data.PickupHistory.Add(pickupEvent);
     }
 
-    public void RegisterClueDrop(string playerId, GameObject clueObject, ClueLocation location)
+    public void RegisterClueDrop(PlayerID playerId, Clue clue)
     {
-        if (string.IsNullOrWhiteSpace(playerId) || clueObject == null)
+        if (playerId == default || clue == null)
             return;
 
-        CluePickupData data = GetOrCreateClueData(clueObject);
+        CluePickupData data = GetOrCreateClueData(clue);
 
         ClueDropEvent dropEvent = new ClueDropEvent(
             playerId,
-            clueObject.transform.position,
-            location
+            clue.transform.position
         );
 
         data.DropHistory.Add(dropEvent);
     }
 
-    public void RegisterClueDestroyed(string playerId, GameObject clueObject)
+    public void RegisterClueDestroyed(PlayerID playerId, Clue clue)
     {
-        if (string.IsNullOrWhiteSpace(playerId) || clueObject == null)
+        if (playerId == default || clue == null)
             return;
 
-        CluePickupData data = GetOrCreateClueData(clueObject);
+        CluePickupData data = GetOrCreateClueData(clue);
 
         if (!data.DestroyedBy.Contains(playerId))
             data.DestroyedBy.Add(playerId);
     }
 
-    public IReadOnlyList<CluePickupEvent> GetCluePickupHistory(GameObject clueObject)
+    public IReadOnlyList<CluePickupEvent> GetCluePickupHistory(Clue clue)
     {
-        if (clueObject == null)
+        if (clue == null)
             return new List<CluePickupEvent>();
 
-        if (!_cluePickupData.TryGetValue(clueObject, out CluePickupData data))
+        if (!_cluePickupData.TryGetValue(clue, out CluePickupData data))
             return new List<CluePickupEvent>();
 
         return data.PickupHistory;
     }
 
-    public IReadOnlyList<ClueDropEvent> GetClueDropHistory(GameObject clueObject)
+    public IReadOnlyList<ClueDropEvent> GetClueDropHistory(Clue clue)
     {
-        if (clueObject == null)
+        if (clue == null)
             return new List<ClueDropEvent>();
 
-        if (!_cluePickupData.TryGetValue(clueObject, out CluePickupData data))
+        if (!_cluePickupData.TryGetValue(clue, out CluePickupData data))
             return new List<ClueDropEvent>();
 
         return data.DropHistory;
     }
 
-    public IReadOnlyList<string> GetClueDestroyedBy(GameObject clueObject)
+    public IReadOnlyList<PlayerID> GetClueDestroyedBy(Clue clue)
     {
-        if (clueObject == null)
-            return new List<string>();
+        if (clue == null)
+            return new List<PlayerID>();
 
-        if (!_cluePickupData.TryGetValue(clueObject, out CluePickupData data))
-            return new List<string>();
+        if (!_cluePickupData.TryGetValue(clue, out CluePickupData data))
+            return new List<PlayerID>();
 
         return data.DestroyedBy;
     }
 
     // Voting
     [ServerRpc(requireOwnership: false)]
-    public void RequestVote(string votedSheepId, RPCInfo info = default)
+    public void RequestVote(PlayerID votedSheepId, RPCInfo info = default)
     {
         if (!info.asServer)
             return;
 
-        string playerId = info.sender.ToString();
-
-        RegisterVoteOnServer(playerId, votedSheepId);
+        RegisterVoteOnServer(info.sender, votedSheepId);
     }
 
-    private void RegisterVoteOnServer(string playerId, string votedSheepId)
+    private void RegisterVoteOnServer(PlayerID playerId, PlayerID votedSheepId)
     {
-        if (string.IsNullOrWhiteSpace(playerId) ||
-            string.IsNullOrWhiteSpace(votedSheepId))
+        if (playerId == default || votedSheepId == default)
             return;
 
         _playerVotes[playerId] = votedSheepId;
     }
 
-    public string GetPlayerVote(string playerId)
+    public PlayerID GetPlayerVote(PlayerID playerId)
     {
-        if (string.IsNullOrWhiteSpace(playerId))
-            return null;
+        if (playerId == default)
+            return default;
 
-        return _playerVotes.TryGetValue(playerId, out string votedSheepId)
+        return _playerVotes.TryGetValue(playerId, out PlayerID votedSheepId)
             ? votedSheepId
-            : null;
+            : default;
+    }
+
+    public PlayerID GetVotedOutSheepId()
+    {
+        if (_playerVotes.Count == 0)
+            return default;
+
+        Dictionary<PlayerID, int> voteCounts = new();
+        foreach (PlayerID votedSheepId in _playerVotes.Values)
+        {
+            if (votedSheepId == default)
+                continue;
+
+            if (!voteCounts.ContainsKey(votedSheepId))
+                voteCounts[votedSheepId] = 0;
+
+            voteCounts[votedSheepId]++;
+        }
+
+        PlayerID highestVotedId = default;
+        int maxVotes = 0;
+        bool isTie = false;
+
+        foreach (var entry in voteCounts)
+        {
+            if (entry.Value > maxVotes)
+            {
+                maxVotes = entry.Value;
+                highestVotedId = entry.Key;
+                isTie = false;
+            }
+            else if (entry.Value == maxVotes)
+            {
+                isTie = true;
+            }
+        }
+
+        return isTie ? default : highestVotedId;
     }
 
     // Paths
-    // These methods currently operate on host-side Unity references.
-    public void SetPathOwner(PathConnection path, string sheepId)
+    public void SetPathOwner(PathConnection path, PlayerID sheepId)
     {
-        if (path == null || string.IsNullOrWhiteSpace(sheepId))
+        if (path == null || sheepId == default)
             return;
 
         GetOrCreatePathData(path).OwnerSheepId = sheepId;
     }
 
-    public string GetPathOwner(PathConnection path)
+    public PlayerID GetPathOwner(PathConnection path)
     {
         if (path == null)
-            return null;
+            return default;
 
         if (!_pathData.TryGetValue(path, out PathData data))
-            return null;
+            return default;
 
         return data.OwnerSheepId;
     }
@@ -401,19 +423,53 @@ public class GameManager : NetworkBehaviour
         DecreaseChaosOnServer(amount);
     }
 
-    private void IncreaseChaosOnServer(float amount)
+    public PersonalEndGameStats GetPersonalStatsForPlayer(PlayerID playerId)
     {
-        if (amount <= 0f)
-            return;
+        int totalTasks = 0;
+        int eggsDestroyed = 0;
+        int timesDragged = 0;
 
-        _chaosLevel.value += amount;
+        if (_playerStatistics.TryGetValue(playerId, out PlayerStatistics stats))
+        {
+            eggsDestroyed = stats.EggsDestroyed;
+            timesDragged = stats.TimesDraggedByDog;
+
+            foreach (int count in stats.TasksCompleted.Values)
+            {
+                totalTasks += count;
+            }
+        }
+
+        int cluesPickedUp = 0;
+        foreach (CluePickupData clueData in _cluePickupData.Values)
+        {
+            foreach (CluePickupEvent pickup in clueData.PickupHistory)
+            {
+                if (pickup.PlayerId == playerId)
+                {
+                    cluesPickedUp++;
+                }
+            }
+        }
+
+        return new PersonalEndGameStats
+        {
+            TasksCompleted = new StatEntry("Tasks Completed", totalTasks, 5),
+            EggsDestroyed = new StatEntry("Eggs Destroyed", eggsDestroyed, 5),
+            TimesDraggedByDog = new StatEntry("Dragged by Dog", timesDragged, 5),
+            CluesPickedUp = new StatEntry("Clues Picked Up", cluesPickedUp, 5)
+        };
     }
 
+    private void IncreaseChaosOnServer(float amount)
+    {
+        if (amount <= 0f) return;
+        _chaosLevel.value += amount;
+    }
+    
     private void DecreaseChaosOnServer(float amount)
     {
-        if (amount <= 0f)
-            return;
-
+        if (amount <= 0f) return;
         _chaosLevel.value = Mathf.Max(0f, _chaosLevel.value - amount);
     }
 
@@ -430,24 +486,24 @@ public class GameManager : NetworkBehaviour
             Destroy(gameObject);
             return;
         }
-
+        
         Instance = this;
     }
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
-        if (Instance == this)
-            Instance = null;
+        base.OnDestroy();
+
+        if (Instance == this) Instance = null;
     }
 
     private void OnValidate()
     {
-        if (_sessionSettings != null)
-            _sessionSettings.Validate();
+        _sessionSettings?.Validate();
     }
 
     // Private helpers
-    private PlayerStatistics GetOrCreatePlayerStatistics(string playerId)
+    private PlayerStatistics GetOrCreatePlayerStatistics(PlayerID playerId)
     {
         if (!_playerStatistics.ContainsKey(playerId))
             _playerStatistics[playerId] = new PlayerStatistics();
@@ -455,12 +511,12 @@ public class GameManager : NetworkBehaviour
         return _playerStatistics[playerId];
     }
 
-    private CluePickupData GetOrCreateClueData(GameObject clueObject)
+    private CluePickupData GetOrCreateClueData(Clue clue)
     {
-        if (!_cluePickupData.ContainsKey(clueObject))
-            _cluePickupData[clueObject] = new CluePickupData();
+        if (!_cluePickupData.ContainsKey(clue))
+            _cluePickupData[clue] = new CluePickupData();
 
-        return _cluePickupData[clueObject];
+        return _cluePickupData[clue];
     }
 
     private PathData GetOrCreatePathData(PathConnection path)

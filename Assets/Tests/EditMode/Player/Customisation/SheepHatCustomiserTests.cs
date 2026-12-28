@@ -13,6 +13,7 @@ public class SheepHatCustomiserTests
 
     private SheepHatData _firstHat;
     private SheepHatData _secondHat;
+    private SheepCustomizationDatabase _database;
 
     [SetUp]
     public void SetUp()
@@ -30,18 +31,16 @@ public class SheepHatCustomiserTests
         _firstHat = CreateHatData("hat_first", _firstHatPrefab);
         _secondHat = CreateHatData("hat_second", _secondHatPrefab);
 
+        _database = ScriptableObject.CreateInstance<SheepCustomizationDatabase>();
+        _database.Hats = new[] { _firstHat, _secondHat };
+
         SerializedObject serializedObject =
-            new SerializedObject(_hatCustomiser);
+            new(_hatCustomiser);
 
         serializedObject.FindProperty("_hatHolder").objectReferenceValue =
             _hatHolder.transform;
-
-        SerializedProperty hatsProperty =
-            serializedObject.FindProperty("_hats");
-
-        hatsProperty.arraySize = 2;
-        hatsProperty.GetArrayElementAtIndex(0).objectReferenceValue = _firstHat;
-        hatsProperty.GetArrayElementAtIndex(1).objectReferenceValue = _secondHat;
+        serializedObject.FindProperty("_database").objectReferenceValue =
+            _database;
 
         _hatCustomiser.GetComponent<SheepHatCustomiser>()._remoteHatIndex.onChanged -= _hatCustomiser.SetHat;
         _hatCustomiser.GetComponent<SheepHatCustomiser>()._remoteHatIndex.onChanged += _hatCustomiser.SetHat;
@@ -61,6 +60,7 @@ public class SheepHatCustomiserTests
 
         Object.DestroyImmediate(_firstHat);
         Object.DestroyImmediate(_secondHat);
+        Object.DestroyImmediate(_database);
     }
 
     [Test]

@@ -26,6 +26,7 @@ public class PlayerInteractor : NetworkBehaviour
     internal CinemachineBrain _cinemachineBrain;
     internal CinemachineInputAxisController _camInputController;
     internal IInteractable _activeCanvas;
+    internal IInteractable _activeHoldTarget;
 
     // Public property so Clues can easily call SheepController methods
     public SheepController Sheep { get; private set; }
@@ -54,6 +55,26 @@ public class PlayerInteractor : NetworkBehaviour
         Cursor.visible = lockPlayer;
 
         _playerInput.SwitchCurrentActionMap(lockPlayer ? "UI" : "Player");
+    }
+    
+    public void SetActiveHoldTarget(IInteractable interactable)
+    {
+        _activeHoldTarget = interactable;
+    }
+
+    // Called by the end-sequence manager on the local player.
+    public void SetCinematic(bool active)
+    {
+        CancelHold();
+
+        // Standing in a world canvas when the match ends: leave it the same way pressing E does.
+        if (active && _activeCanvas != null)
+            _activeCanvas.Interact(this);
+
+        _movement.InputEnabled = !active;
+        if (_camInputController != null) _camInputController.enabled = !active;
+
+        _playerInput.SwitchCurrentActionMap(active ? "Cinematic" : "Player");
     }
 
     internal void Awake()
@@ -172,6 +193,12 @@ public class PlayerInteractor : NetworkBehaviour
         HandleInteractPressed();
     }
 
+    private void OnSkip(InputValue value)
+    {
+        if (!isOwner) return;
+        EndCinematicController.SetSkipPressed(value.isPressed);
+    }
+
     internal void HandleInteractPressed()
     {
         // If currently locked onto a World Canvas, pressing E exits it
@@ -192,9 +219,44 @@ public class PlayerInteractor : NetworkBehaviour
             return;
         }
 
+        // If currently holding a clue or basket, pressing E interacts with it (drops it)
+        if (_activeHoldTarget != null)
+        {
+            Debug.Log($"Interacting with active hold target: {_activeHoldTarget}");
+            if (_activeHoldTarget is Basket basket)
+            {
+                Debug.Log($"You are holding a basket.");
+                //pick up closest egg. If none, drop basket.
+                Debug.Log($"Closest interactable: {closest?.GetType()}");
+                if (closest != null && closest?.GetType() == typeof(Egg))
+                {
+                    Debug.Log($"Closest interactable is an egg. Trying to add egg to basket.");
+                    if (basket.addEggToBasket())
+                    {
+                        Debug.Log($"Egg added to basket.");
+                        closest.Interact(this);
+                        return;
+                    }
+                    else
+                    {
+                        Debug.Log("Basket is full");
+                    }
+                    return;
+                }
+                else
+                {
+                    Debug.Log("Closest interactable is not an egg. Dropping basket.");
+                    _activeHoldTarget.Interact(this);
+                    return;
+                }
+                
+            }
+            
+        }
+
         if (Sheep != null && Sheep.Carried != null)
         {
-            Sheep.RequestDropItem();
+            Sheep.RequestDropItem(Sheep.Carried);
             return;
         }
 
