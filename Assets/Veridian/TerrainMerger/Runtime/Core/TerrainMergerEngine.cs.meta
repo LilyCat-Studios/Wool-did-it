@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 7ae941f508243b04f9df7d9c03d69d56
+AssetOrigin:
+  serializedVersion: 1
+  productId: 372378
+  packageName: 'Terrain Merger: Combine N to 1'
+  packageVersion: 1.0
+  assetPath: Assets/Veridian/TerrainMerger/Runtime/Core/TerrainMergerEngine.cs
+  uploadId: 900472
