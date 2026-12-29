@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using PurrNet;
 using UnityEngine;
@@ -39,9 +40,16 @@ public class EndCinematicController : MonoBehaviour
         if (_running) return;
         _running = true;
         _held = 0f;
+        LoadingScreen.Instance.FadeThroughBlack(() => BeginCinematic(stats, votedOutSheepId));
+    }
+
+    private void BeginCinematic(PersonalEndGameStats stats, PlayerID votedOutSheepId)
+    {
+        if (!_running) return;
+
         gameObject.SetActive(true);
 
-        if (_mainCamera) _mainCamera.cullingMask &= ~_sheepLayerMask;       // hide sheep during cinematic
+        if (_mainCamera) _mainCamera.cullingMask &= ~_sheepLayerMask;
         if (_statsPanel) _statsPanel.Show(stats);
 
         SetupCinematicPuppets(votedOutSheepId);
@@ -128,12 +136,20 @@ public class EndCinematicController : MonoBehaviour
         _running = false;
         _skipPressed = false;
 
+        LoadingScreen.Instance.FadeThroughBlack(FinishWhileBlack);
+    }
+
+    private void FinishWhileBlack()
+    {
         // Show the "Sheep" layer again when the cinematic ends
         if (_mainCamera != null)
             _mainCamera.cullingMask |= _sheepLayerMask;
 
-        _director.stopped -= OnDirectorStopped;
-        _director.Stop();
+        if (_director != null)
+        {
+            _director.stopped -= OnDirectorStopped;
+            _director.Stop();
+        }
 
         CleanupPuppets();
 
