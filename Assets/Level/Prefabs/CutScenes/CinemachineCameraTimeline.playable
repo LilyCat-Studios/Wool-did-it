@@ -525,9 +525,9 @@ MonoBehaviour:
   m_Clips:
   - m_Version: 1
     m_Start: 8.433333333333334
-    m_ClipIn: 0
+    m_ClipIn: 0.4666666666666668
     m_Asset: {fileID: -5046615669747088894}
-    m_Duration: 3.45
+    m_Duration: 2.9833333333333334
     m_TimeScale: 1
     m_ParentTrack: {fileID: 2768006687338704470}
     m_EaseInDuration: 0
