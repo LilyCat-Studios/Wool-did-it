@@ -33,12 +33,29 @@ public class LoadingScreen : MonoBehaviour
     [ContextMenu("Fade Out")]
     public void FadeOut() => FadeTo(0f);
 
+    public void FadeToBlack(Action actionWhileBlack = null)
+    {
+        CancelTransition();
+        _activeTransition = StartCoroutine(FadeToBlackRoutine(actionWhileBlack));
+    }
+
+    public void FadeFromBlack()
+    {
+        CancelTransition();
+        FadeTo(0f);
+    }
+
     public void FadeThroughBlack(Action actionWhileBlack)
     {
-        if (_activeTransition != null)
-            StopCoroutine(_activeTransition);
-
+        CancelTransition();
         _activeTransition = StartCoroutine(TransitionRoutine(actionWhileBlack));
+    }
+
+    private IEnumerator FadeToBlackRoutine(Action actionWhileBlack)
+    {
+        yield return FadeToAndWait(1f);
+        actionWhileBlack?.Invoke();
+        _activeTransition = null;
     }
 
     private IEnumerator TransitionRoutine(Action actionWhileBlack)
@@ -47,6 +64,15 @@ public class LoadingScreen : MonoBehaviour
         actionWhileBlack?.Invoke();
         yield return null;
         yield return FadeToAndWait(0f);
+        _activeTransition = null;
+    }
+
+    private void CancelTransition()
+    {
+        if (_activeTransition == null)
+            return;
+
+        StopCoroutine(_activeTransition);
         _activeTransition = null;
     }
 

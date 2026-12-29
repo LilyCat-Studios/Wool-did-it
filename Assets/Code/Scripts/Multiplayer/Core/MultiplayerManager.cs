@@ -49,6 +49,7 @@ public class MultiplayerManager : MonoBehaviour
     private bool _isStartingHost;
     private bool _deviceIdRetried;
     private bool _userCreated;
+    private bool _isWaitingForPlayerSpawn;
 
     private static ConnectInterface Connect => EOSManager.Instance.GetEOSConnectInterface();
     private static LobbyInterface Lobby => EOSManager.Instance.GetEOSLobbyInterface();
@@ -265,7 +266,7 @@ public class MultiplayerManager : MonoBehaviour
         if (_transportSwitcher != null)
         {
             Debug.Log("[Network] Switching back to LocalTransport.");
-            _transportSwitcher.StartOffline();
+            StartTransportWithFade(_transportSwitcher.StartOffline);
         }
     }
 
@@ -306,6 +307,8 @@ public class MultiplayerManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        ClearPlayerSpawnTransition();
+
         if (_transportSwitcher != null)
             _transportSwitcher.OnDisconnected -= HandleNetworkDisconnected;
 
@@ -416,6 +419,9 @@ public class MultiplayerManager : MonoBehaviour
 
     private void HandleNetworkDisconnected()
     {
+        if (_isWaitingForPlayerSpawn)
+            CancelPlayerSpawnTransition();
+
         // Only automatically leave if we were a client in an EOS lobby.
         if (!_isInLobby || _isHost)
             return;
@@ -475,7 +481,7 @@ public class MultiplayerManager : MonoBehaviour
         _isStartingHost = true;
 
         Debug.Log("[EOS] Switching to EOS and starting host.");
-        _transportSwitcher.StartEOSHost();
+        StartTransportWithFade(_transportSwitcher.StartEOSHost);
     }
 
     // Search & join
@@ -558,7 +564,7 @@ public class MultiplayerManager : MonoBehaviour
             details.Release();
             _isJoiningLobby = false;
 
-            if (info.ResultCode != Result.Success || string.IsNullOrEmpty(hostPuid))
+            if (info.ResultCode != Result.Success || string.IsNullOrWhiteSpace(hostPuid))
             {
                 Debug.LogError($"[EOS] JoinLobby failed: {info.ResultCode}");
                 return;
@@ -569,8 +575,65 @@ public class MultiplayerManager : MonoBehaviour
             SetLobbyState(true);
 
             Debug.Log($"[EOS] Joined lobby {lobbyId} (host PUID: {hostPuid}). Starting client.");
-            _transportSwitcher.StartEOSClient(hostPuid);
+            StartTransportWithFade(() => _transportSwitcher.StartEOSClient(hostPuid));
         });
+    }
+
+    private void StartTransportWithFade(Action startTransport)
+    {
+        LoadingScreen loadingScreen = LoadingScreen.Instance;
+        if (loadingScreen == null)
+        {
+            Debug.LogError("[Network] LoadingScreen instance is missing; switching transport without a fade.");
+            StartTransport(startTransport);
+            return;
+        }
+
+        loadingScreen.FadeToBlack(() => StartTransport(startTransport));
+    }
+
+    private void StartTransport(Action startTransport)
+    {
+        _isWaitingForPlayerSpawn = true;
+        SheepController.LocalPlayerSpawned += HandleLocalPlayerSpawned;
+        _transportSwitcher.OnConnectionFailed += HandleTransportStartFailed;
+        startTransport();
+    }
+
+    private void HandleLocalPlayerSpawned()
+    {
+        if (!_isWaitingForPlayerSpawn)
+            return;
+
+        ClearPlayerSpawnTransition();
+        if (LoadingScreen.Instance != null)
+            LoadingScreen.Instance.FadeFromBlack();
+    }
+
+    private void HandleTransportStartFailed(string reason)
+    {
+        Debug.LogError($"[Network] Transport failed to start: {reason}");
+        CancelPlayerSpawnTransition();
+        if (_isInLobby)
+            LeaveCurrentLobby();
+    }
+
+    private void CancelPlayerSpawnTransition()
+    {
+        ClearPlayerSpawnTransition();
+        if (LoadingScreen.Instance != null)
+            LoadingScreen.Instance.FadeFromBlack();
+    }
+
+    private void ClearPlayerSpawnTransition()
+    {
+        _isWaitingForPlayerSpawn = false;
+        _isStartingHost = false;
+
+        SheepController.LocalPlayerSpawned -= HandleLocalPlayerSpawned;
+
+        if (_transportSwitcher != null)
+            _transportSwitcher.OnConnectionFailed -= HandleTransportStartFailed;
     }
 
     private static bool TryCopyResult(LobbySearch search, uint index, out LobbyDetails details)

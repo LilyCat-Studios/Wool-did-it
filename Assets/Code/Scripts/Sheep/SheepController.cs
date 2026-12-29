@@ -25,13 +25,17 @@ public class SheepController : NetworkBehaviour
     public Transform CarryPointBasket => _carryPointBasket;
 
     public static SheepController Instance { get; private set; }
+    public static event Action LocalPlayerSpawned;
 
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
 
         if (!asServer && isOwner)
+        {
             Instance = this;
+            LocalPlayerSpawned?.Invoke();
+        }
 
         // "-=" first: a host receives OnSpawned twice and would otherwise subscribe twice.
         _carried.onChanged -= HandleCarriedChanged;
