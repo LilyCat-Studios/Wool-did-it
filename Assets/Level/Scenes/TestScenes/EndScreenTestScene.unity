@@ -1075,7 +1075,7 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  CustomBlends: {fileID: 0}
+  CustomBlends: {fileID: 11400000, guid: 8e1d030a27020a54d8b3630330232a7d, type: 2}
 --- !u!114 &1534540413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1139,7 +1139,7 @@ Camera:
   serializedVersion: 2
   m_ClearFlags: 1
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 2
+  m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
   m_Iso: 200
@@ -1187,8 +1187,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1534540411}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.028616903, y: 0.7539913, z: -0.032919984, w: 0.65543455}
-  m_LocalPosition: {x: 15.999998, y: 2.3, z: 6.0000014}
+  m_LocalRotation: {x: 0.15212339, y: 0, z: 0, w: 0.98836154}
+  m_LocalPosition: {x: 194.5661, y: 1.263, z: 24.297}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1524,6 +1524,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5551420461374918717, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.0000007
+      objectReference: {fileID: 0}
+    - target: {fileID: 5551420461374918717, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5551420461374918717, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -6.000003
+      objectReference: {fileID: 0}
     - target: {fileID: 6687733090677055247, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1571,6 +1583,10 @@ PrefabInstance:
     - target: {fileID: 6804145473240499287, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6943991728544597890, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
+      propertyPath: m_Name
+      value: CinemachineCameraEndCutScene
       objectReference: {fileID: 0}
     - target: {fileID: 7687865685848633448, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1599,6 +1615,10 @@ PrefabInstance:
     - target: {fileID: 7726777193219396501, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
       propertyPath: m_Name
       value: EndCutScene_CameraRig
+      objectReference: {fileID: 0}
+    - target: {fileID: 7726777193219396501, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8281979887405446163, guid: 2d78592f73ecda94aa9e42f5c2fbee59, type: 3}
       propertyPath: m_AnchorMax.y
