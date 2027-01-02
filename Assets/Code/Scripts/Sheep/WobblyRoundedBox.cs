@@ -98,6 +98,16 @@ public class WobblyRoundedBox : MaskableGraphic
         }
     }
 
+    public Color OutlineColor
+    {
+        get => _outlineColor;
+        set
+        {
+            _outlineColor = value;
+            SetVerticesDirty();
+        }
+    }
+
     // Marks the graphic dirty while the wobble is moving; static shapes only rebuild when changed.
     private void Update()
     {
