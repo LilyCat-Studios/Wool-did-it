@@ -17,7 +17,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6891630660214579643
 RectTransform:
   m_ObjectHideFlags: 0
@@ -347,6 +347,15 @@ MonoBehaviour:
       m_Calls: []
   _cornerRadius: 25
   _pointCount: 120
+  _showTail: 1
+  _tailEdge: 0
+  _tailPosition: 0.5
+  _tailWidth: 24
+  _tailLength: 20
+  _tailTipRadius: 3
+  _tailTipOffset: 0
+  _outlineWidth: 4
+  _outlineColor: {r: 0, g: 0, b: 0, a: 1}
   _wobbleAmplitude: 4
   _wobbleSpeed: 0.5
   _wobbleFrequency: 0.15
