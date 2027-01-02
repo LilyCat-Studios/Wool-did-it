@@ -140,7 +140,7 @@ public class SheepController : NetworkBehaviour
         if (clue == null || !owner.HasValue) return;
 
         // Gives the gamemanger the clue and the player id.
-        GameManager.Instance.RegisterClueDrop(owner.Value, clue);
+        GameManager.Instance.RegisterCluePickup(owner.Value, clue);
     }
 
     private bool CanInteract(Clue clue) =>
